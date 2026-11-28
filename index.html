@@ -14571,8 +14571,8 @@
       }).catch(() => {});
     }
 
-    let incomingPlayerRequests = [];
-    let outgoingPlayerRequests = [];
+    var incomingPlayerRequests = [];
+    var outgoingPlayerRequests = [];
     const seenIncomingRequestNames = new Set();
     let playerReqToastTimer = null;
 
@@ -14609,6 +14609,14 @@
       if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
       showPlayerRequestToast(`Request sent to ${clean}! Waiting for them to accept.`, false);
       if (typeof playSFX === 'function') playSFX('eat');
+      // Save to localStorage for instant cross-tab / static-host fallback
+      try {
+        const db = JSON.parse(localStorage.getItem('snakePlayerRequests_v1') || '{"pending":[],"accepted":[]}');
+        if (!db.pending.some(r => r.from.toLowerCase() === myName.toLowerCase() && r.to.toLowerCase() === clean.toLowerCase())) {
+          db.pending.push({ from: myName, to: clean, ts: Date.now() });
+          localStorage.setItem('snakePlayerRequests_v1', JSON.stringify(db));
+        }
+      } catch (e) {}
       if (window.location.protocol !== 'file:') {
         fetch('/api/player_request', {
           method: 'POST',
@@ -14629,6 +14637,14 @@
       }
       renderFriendsUI();
       if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+      if (myName) {
+        try {
+          const db = JSON.parse(localStorage.getItem('snakePlayerRequests_v1') || '{"pending":[],"accepted":[]}');
+          db.pending = (db.pending || []).filter(r => !(r.from.toLowerCase() === senderName.toLowerCase() && r.to.toLowerCase() === myName.toLowerCase()));
+          if (action === 'accept') db.accepted.push({ to: senderName, by: myName, ts: Date.now() });
+          localStorage.setItem('snakePlayerRequests_v1', JSON.stringify(db));
+        } catch (e) {}
+      }
       if (window.location.protocol !== 'file:' && myName) {
         fetch('/api/player_request_respond', {
           method: 'POST',
@@ -14638,39 +14654,58 @@
       }
     }
 
+    function applyPlayerRequestData(inc, out, acc) {
+      inc.forEach(fromName => {
+        const k = fromName.toLowerCase();
+        if (!seenIncomingRequestNames.has(k)) {
+          seenIncomingRequestNames.add(k);
+          showPlayerRequestToast(`${fromName} sent you a player request!`, true);
+          if (typeof playSFX === 'function') playSFX('powerup');
+        }
+      });
+      acc.forEach(byName => {
+        addFriendByName(byName);
+        showPlayerRequestToast(`${byName} accepted your player request!`, false);
+        if (typeof playSFX === 'function') playSFX('powerup');
+      });
+      incomingPlayerRequests = inc;
+      outgoingPlayerRequests = out;
+      renderFriendsUI();
+      if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+    }
+
     function syncPlayerRequests() {
-      if (window.location.protocol === 'file:') return;
       const myName = (playerProfile && playerProfile.name) ? playerProfile.name.trim() : '';
       if (!myName) return;
+      const syncLocalFallback = () => {
+        try {
+          const meLow = myName.toLowerCase();
+          const db = JSON.parse(localStorage.getItem('snakePlayerRequests_v1') || '{"pending":[],"accepted":[]}');
+          const inc = (db.pending || []).filter(r => r.to.toLowerCase() === meLow).map(r => r.from);
+          const out = (db.pending || []).filter(r => r.from.toLowerCase() === meLow).map(r => r.to);
+          const acc = (db.accepted || []).filter(a => a.to.toLowerCase() === meLow).map(a => a.by);
+          if (acc.length) {
+            db.accepted = (db.accepted || []).filter(a => a.to.toLowerCase() !== meLow);
+            localStorage.setItem('snakePlayerRequests_v1', JSON.stringify(db));
+          }
+          applyPlayerRequestData(inc, out, acc);
+        } catch (e) {}
+      };
+      if (window.location.protocol === 'file:') {
+        syncLocalFallback();
+        return;
+      }
       fetch(`/api/player_requests?name=${encodeURIComponent(myName)}`)
         .then(r => r.ok ? r.json() : null)
         .then(data => {
-          if (!data) return;
-          const inc = Array.isArray(data.incoming) ? data.incoming : [];
-          const out = Array.isArray(data.outgoing) ? data.outgoing : [];
-          const acc = Array.isArray(data.accepted) ? data.accepted : [];
-
-          inc.forEach(fromName => {
-            const k = fromName.toLowerCase();
-            if (!seenIncomingRequestNames.has(k)) {
-              seenIncomingRequestNames.add(k);
-              showPlayerRequestToast(`${fromName} sent you a player request!`, true);
-              if (typeof playSFX === 'function') playSFX('powerup');
-            }
-          });
-
-          acc.forEach(byName => {
-            addFriendByName(byName);
-            showPlayerRequestToast(`${byName} accepted your player request!`, false);
-            if (typeof playSFX === 'function') playSFX('powerup');
-          });
-
-          incomingPlayerRequests = inc;
-          outgoingPlayerRequests = out;
-          renderFriendsUI();
-          if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+          if (!data) { syncLocalFallback(); return; }
+          applyPlayerRequestData(
+            Array.isArray(data.incoming) ? data.incoming : [],
+            Array.isArray(data.outgoing) ? data.outgoing : [],
+            Array.isArray(data.accepted) ? data.accepted : []
+          );
         })
-        .catch(() => {});
+        .catch(() => syncLocalFallback());
     }
 
     function syncServerPlayersForFriends() {
