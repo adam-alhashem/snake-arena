@@ -23,11 +23,38 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INDEX_FILE = os.path.join(BASE_DIR, "index.html")
 PLAYERS_DB_FILE = os.path.join(BASE_DIR, "players_db.json")
+REQUESTS_DB_FILE = os.path.join(BASE_DIR, "friend_requests_db.json")
 PORT = int(os.environ.get("PORT", "8080"))
 
 _index_cache = {"mtime": 0, "raw": b"", "gz": b""}
 _index_lock = threading.Lock()
 players_lock = threading.Lock()
+requests_lock = threading.Lock()
+
+
+def load_requests_db():
+    try:
+        if os.path.exists(REQUESTS_DB_FILE):
+            with open(REQUESTS_DB_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    data.setdefault("pending", [])
+                    data.setdefault("accepted", [])
+                    return data
+    except Exception:
+        pass
+    return {"pending": [], "accepted": []}
+
+
+requests_db = load_requests_db()
+
+
+def save_requests_db():
+    try:
+        with open(REQUESTS_DB_FILE, "w", encoding="utf-8") as f:
+            json.dump(requests_db, f)
+    except Exception:
+        pass
 
 
 def load_players_db():
@@ -206,6 +233,23 @@ class GameServerHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "rooms": len(rooms), "players": len(players_db)})
             return
 
+        if path == "/api/player_requests":
+            qs = parse_qs(parsed.query)
+            me = (qs.get("name", [""])[0] or "").strip()[:24]
+            me_low = me.lower()
+            if not me_low:
+                self._send_json(200, {"incoming": [], "outgoing": [], "accepted": []})
+                return
+            with requests_lock:
+                incoming = [r["from"] for r in requests_db["pending"] if r["to"].lower() == me_low]
+                outgoing = [r["to"] for r in requests_db["pending"] if r["from"].lower() == me_low]
+                my_accepted = [a["by"] for a in requests_db["accepted"] if a["to"].lower() == me_low]
+                if my_accepted:
+                    requests_db["accepted"] = [a for a in requests_db["accepted"] if a["to"].lower() != me_low]
+                    save_requests_db()
+            self._send_json(200, {"incoming": incoming, "outgoing": outgoing, "accepted": my_accepted})
+            return
+
         if path == "/api/players":
             qs = parse_qs(parsed.query)
             q = (qs.get("q", [""])[0] or "").strip().lower()
@@ -339,6 +383,41 @@ class GameServerHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         body = self._read_json()
+
+        if path == "/api/player_request":
+            sender = (body.get("from") or "").strip()[:24]
+            target = (body.get("to") or "").strip()[:24]
+            if not sender or not target or sender.lower() == target.lower():
+                self._send_json(400, {"ok": False, "error": "invalid request"})
+                return
+            with requests_lock:
+                exists = any(
+                    r["from"].lower() == sender.lower() and r["to"].lower() == target.lower()
+                    for r in requests_db["pending"]
+                )
+                if not exists:
+                    requests_db["pending"].append({"from": sender, "to": target, "ts": time.time()})
+                    save_requests_db()
+            self._send_json(200, {"ok": True})
+            return
+
+        if path == "/api/player_request_respond":
+            sender = (body.get("from") or "").strip()[:24]
+            target = (body.get("to") or "").strip()[:24]
+            action = (body.get("action") or "").strip().lower()
+            if not sender or not target or action not in ("accept", "decline"):
+                self._send_json(400, {"ok": False, "error": "invalid response"})
+                return
+            with requests_lock:
+                requests_db["pending"] = [
+                    r for r in requests_db["pending"]
+                    if not (r["from"].lower() == sender.lower() and r["to"].lower() == target.lower())
+                ]
+                if action == "accept":
+                    requests_db["accepted"].append({"to": sender, "by": target, "ts": time.time()})
+                save_requests_db()
+            self._send_json(200, {"ok": True, "action": action})
+            return
 
         if path == "/api/claim_name":
             name = (body.get("name") or "").strip()[:24]

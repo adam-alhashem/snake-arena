@@ -818,6 +818,12 @@
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto flex flex-col gap-4">
+        <!-- Incoming Player Requests -->
+        <div id="incomingRequestsSection" class="hidden flex flex-col gap-2 p-3 rounded-2xl bg-amber-50 border-2 border-amber-200">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-800">Player Requests (<span id="incomingRequestsCount">0</span>)</span>
+          <div id="incomingRequestsList" class="flex flex-col gap-1.5"></div>
+        </div>
+
         <!-- Search Players Who Played the Game -->
         <div class="flex flex-col gap-2">
           <div class="flex items-center gap-2">
@@ -840,6 +846,13 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Player Request Notification Banner -->
+  <div id="playerRequestToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[95] px-4 py-2.5 rounded-2xl bg-slate-900 text-white border border-white/20 shadow-2xl flex items-center gap-3 max-w-[92vw]">
+    <span id="playerRequestToastMsg" class="text-xs sm:text-sm font-extrabold">Player request update</span>
+    <button id="btnPlayerRequestToastOpen" type="button" class="hidden px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer shrink-0">View</button>
+    <button id="btnPlayerRequestToastClose" type="button" class="text-slate-400 hover:text-white font-black text-sm cursor-pointer">×</button>
   </div>
 
   <!-- ========================================================================= -->
@@ -14558,8 +14571,111 @@
       }).catch(() => {});
     }
 
+    let incomingPlayerRequests = [];
+    let outgoingPlayerRequests = [];
+    const seenIncomingRequestNames = new Set();
+    let playerReqToastTimer = null;
+
+    function showPlayerRequestToast(msg, showViewBtn) {
+      const box = document.getElementById('playerRequestToast');
+      const txt = document.getElementById('playerRequestToastMsg');
+      const btnOpen = document.getElementById('btnPlayerRequestToastOpen');
+      const btnClose = document.getElementById('btnPlayerRequestToastClose');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      if (btnOpen) {
+        btnOpen.classList.toggle('hidden', !showViewBtn);
+        btnOpen.onclick = () => { box.classList.add('hidden'); openFriendsModal(); };
+      }
+      if (btnClose) btnClose.onclick = () => box.classList.add('hidden');
+      box.classList.remove('hidden');
+      if (playerReqToastTimer) clearTimeout(playerReqToastTimer);
+      playerReqToastTimer = setTimeout(() => box.classList.add('hidden'), 5500);
+    }
+
+    function sendPlayerRequest(targetName) {
+      const clean = (targetName || '').trim().slice(0, 24);
+      const myName = (playerProfile && playerProfile.name) ? playerProfile.name.trim() : '';
+      if (!clean) return;
+      if (!myName) {
+        showPlayerRequestToast('Create a profile first to send player requests!', false);
+        return;
+      }
+      if (friendsList.some(f => f.name.toLowerCase() === clean.toLowerCase())) return;
+      if (!outgoingPlayerRequests.some(n => n.toLowerCase() === clean.toLowerCase())) {
+        outgoingPlayerRequests.push(clean);
+      }
+      renderFriendsUI();
+      if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+      showPlayerRequestToast(`Request sent to ${clean}! Waiting for them to accept.`, false);
+      if (typeof playSFX === 'function') playSFX('eat');
+      if (window.location.protocol !== 'file:') {
+        fetch('/api/player_request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: myName, to: clean })
+        }).catch(() => {});
+      }
+    }
+
+    function respondPlayerRequest(senderName, action) {
+      const myName = (playerProfile && playerProfile.name) ? playerProfile.name.trim() : '';
+      incomingPlayerRequests = incomingPlayerRequests.filter(n => n.toLowerCase() !== senderName.toLowerCase());
+      if (action === 'accept') {
+        addFriendByName(senderName);
+        showPlayerRequestToast(`You accepted ${senderName} — now added to your Players!`, false);
+      } else {
+        showPlayerRequestToast(`Declined request from ${senderName}.`, false);
+      }
+      renderFriendsUI();
+      if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+      if (window.location.protocol !== 'file:' && myName) {
+        fetch('/api/player_request_respond', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: senderName, to: myName, action })
+        }).catch(() => {});
+      }
+    }
+
+    function syncPlayerRequests() {
+      if (window.location.protocol === 'file:') return;
+      const myName = (playerProfile && playerProfile.name) ? playerProfile.name.trim() : '';
+      if (!myName) return;
+      fetch(`/api/player_requests?name=${encodeURIComponent(myName)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          const inc = Array.isArray(data.incoming) ? data.incoming : [];
+          const out = Array.isArray(data.outgoing) ? data.outgoing : [];
+          const acc = Array.isArray(data.accepted) ? data.accepted : [];
+
+          inc.forEach(fromName => {
+            const k = fromName.toLowerCase();
+            if (!seenIncomingRequestNames.has(k)) {
+              seenIncomingRequestNames.add(k);
+              showPlayerRequestToast(`${fromName} sent you a player request!`, true);
+              if (typeof playSFX === 'function') playSFX('powerup');
+            }
+          });
+
+          acc.forEach(byName => {
+            addFriendByName(byName);
+            showPlayerRequestToast(`${byName} accepted your player request!`, false);
+            if (typeof playSFX === 'function') playSFX('powerup');
+          });
+
+          incomingPlayerRequests = inc;
+          outgoingPlayerRequests = out;
+          renderFriendsUI();
+          if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults();
+        })
+        .catch(() => {});
+    }
+
     function syncServerPlayersForFriends() {
       if (window.location.protocol === 'file:') return;
+      syncPlayerRequests();
       fetch('/api/players')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
@@ -14622,8 +14738,45 @@
       const listEl = document.getElementById('friendsListContainer');
       const sugEl = document.getElementById('suggestedFriendsContainer');
 
-      if (badge) badge.textContent = String(friendsList.length);
+      if (badge) badge.textContent = incomingPlayerRequests.length > 0 ? `${friendsList.length} (+${incomingPlayerRequests.length})` : String(friendsList.length);
       if (modalCount) modalCount.textContent = String(friendsList.length);
+
+      const reqSec = document.getElementById('incomingRequestsSection');
+      const reqCnt = document.getElementById('incomingRequestsCount');
+      const reqList = document.getElementById('incomingRequestsList');
+      if (reqSec && reqList) {
+        if (incomingPlayerRequests.length === 0) {
+          reqSec.classList.add('hidden');
+        } else {
+          reqSec.classList.remove('hidden');
+          if (reqCnt) reqCnt.textContent = String(incomingPlayerRequests.length);
+          reqList.innerHTML = '';
+          incomingPlayerRequests.forEach(senderName => {
+            const rRow = document.createElement('div');
+            rRow.className = 'p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2';
+            const rName = document.createElement('span');
+            rName.className = 'text-xs font-black text-slate-900 truncate';
+            rName.textContent = `${senderName} wants to add you`;
+            const rBtns = document.createElement('div');
+            rBtns.className = 'flex items-center gap-1.5 shrink-0';
+            const accBtn = document.createElement('button');
+            accBtn.type = 'button';
+            accBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer';
+            accBtn.textContent = 'Accept';
+            accBtn.addEventListener('click', () => respondPlayerRequest(senderName, 'accept'));
+            const decBtn = document.createElement('button');
+            decBtn.type = 'button';
+            decBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-black cursor-pointer';
+            decBtn.textContent = 'Decline';
+            decBtn.addEventListener('click', () => respondPlayerRequest(senderName, 'decline'));
+            rBtns.appendChild(accBtn);
+            rBtns.appendChild(decBtn);
+            rRow.appendChild(rName);
+            rRow.appendChild(rBtns);
+            reqList.appendChild(rRow);
+          });
+        }
+      }
 
       if (strip) {
         strip.innerHTML = '';
@@ -14729,22 +14882,25 @@
         } else {
           realOthers.forEach(p => {
             const added = friendsList.some(f => f.name.toLowerCase() === p.name.toLowerCase());
+            const pending = !added && outgoingPlayerRequests.some(n => n.toLowerCase() === p.name.toLowerCase());
             const card = document.createElement('button');
             card.type = 'button';
-            card.disabled = added;
+            card.disabled = added || pending;
             card.className = `p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ${
-              added ? 'bg-emerald-50 border-emerald-200 text-emerald-700 cursor-default' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 cursor-pointer active:scale-95'
+              added ? 'bg-emerald-50 border-emerald-200 text-emerald-700 cursor-default' :
+              pending ? 'bg-amber-50 border-amber-200 text-amber-800 cursor-default' :
+              'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 cursor-pointer active:scale-95'
             }`;
             const nm = document.createElement('span');
             nm.className = 'text-xs font-black truncate';
             nm.textContent = p.name;
             const act = document.createElement('span');
-            act.className = `text-[10px] font-black px-2 py-0.5 rounded-lg ${added ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'}`;
-            act.textContent = added ? 'Added' : '+ Add';
+            act.className = `text-[10px] font-black px-2 py-0.5 rounded-lg ${added ? 'bg-emerald-600 text-white' : pending ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'}`;
+            act.textContent = added ? 'Added' : pending ? 'Requested' : '+ Add';
             card.appendChild(nm);
             card.appendChild(act);
-            if (!added) {
-              card.addEventListener('click', () => addFriendByName(p.name));
+            if (!added && !pending) {
+              card.addEventListener('click', () => sendPlayerRequest(p.name));
             }
             sugEl.appendChild(card);
           });
@@ -14808,16 +14964,19 @@
         info.appendChild(nm);
         info.appendChild(tg);
 
+        const pending = !already && outgoingPlayerRequests.some(n => n.toLowerCase() === p.name.toLowerCase());
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.disabled = already;
+        btn.disabled = already || pending;
         btn.className = already
           ? 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black shrink-0'
-          : 'px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer active:scale-95 transition-all shrink-0';
-        btn.textContent = already ? 'Added' : '+ Add';
-        if (!already) {
+          : pending
+            ? 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-black shrink-0'
+            : 'px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer active:scale-95 transition-all shrink-0';
+        btn.textContent = already ? 'Added' : pending ? 'Requested' : '+ Add';
+        if (!already && !pending) {
           btn.addEventListener('click', () => {
-            addFriendByName(p.name);
+            sendPlayerRequest(p.name);
             renderFriendSearchResults();
           });
         }
