@@ -10552,18 +10552,216 @@
       hard_survive_360: { title: 'الأسطورة الخالدة', desc: 'ابقَ حياً لمدة 6 دقائق (360 ثانية)', reward: 'شكل خرافي مجاني + 10,000 طعام' }
     };
 
+    const FULL_UI_DICT = {
+      ar: {
+        "Player Platform": "منصة اللاعبين", "Play": "العب", "← Games": "الألعاب →",
+        "Snake Arena": "ساحة الأفعى", "Mega Obby": "ميجا أوبي", "Money Tycoon": "تايكون المال",
+        "Disaster Survival": "النجاة من الكوارث", "Paris Racing": "سباق باريس", "Arena Fighters": "مقاتلو الحلبة",
+        "Save": "حفظ", "Restart": "إعادة", "Full": "ملء الشاشة", "Sign Out": "تسجيل الخروج",
+        "Customize Avatar": "تخصيص الشخصية", "Add Players": "إضافة لاعبين", "+ Add Players": "+ إضافة لاعبين",
+        "Players": "اللاعبون", "Search": "بحث", "Garage": "الكراج", "Drive in Paris": "قُد في باريس",
+        "Paris Racing Garage": "كراج سباق باريس", "Horn": "بوق", "Rewind (R)": "إرجاع (R)",
+        "Exit Car (X)": "انزل من السيارة (X)", "Enter Car (X)": "اركب السيارة (X)",
+        "Cam: Chase": "كاميرا: خلفية", "Cam: Hood": "كاميرا: أمامية", "Cam: Cockpit": "كاميرا: داخلية",
+        "Paris Day": "نهار باريس", "Seine Sunset": "غروب السين", "Paris Rain": "مطر باريس", "Paris Night": "ليل باريس",
+        "Punch (J)": "لكمة (J)", "Kick (K)": "ركلة (K)", "Block (L)": "صد (L)", "Special (Space)": "ضربة خاصة (Space)",
+        "Continue to Lobby": "المتابعة إلى اللوبي", "Skip Profile": "تخطي الملف الشخصي", "← Back": "رجوع →",
+        "Players Playing With You": "اللاعبون الذين يلعبون معك", "Added Players": "اللاعبون المضافون",
+        "People You Can Add": "أشخاص يمكنك إضافتهم", "Join Room": "دخول الغرفة", "Mic: OFF": "المايك: مغلق",
+        "Mic: ON": "المايك: مفتوح", "Continue →": "متابعة ←", "Choose Your Language": "اختر لغتك"
+      },
+      fr: {
+        "Player Platform": "Plateforme de Jeux", "Play": "Jouer", "← Games": "← Jeux",
+        "Snake Arena": "Arène Serpent", "Mega Obby": "Méga Obby", "Money Tycoon": "Magnat de l'Argent",
+        "Disaster Survival": "Survie Catastrophe", "Paris Racing": "Course à Paris", "Arena Fighters": "Combattants d'Arène",
+        "Save": "Sauver", "Restart": "Rejouer", "Full": "Plein écran", "Sign Out": "Déconnexion",
+        "Customize Avatar": "Personnaliser Avatar", "Add Players": "Ajouter Joueurs", "+ Add Players": "+ Ajouter Joueurs",
+        "Players": "Joueurs", "Search": "Chercher", "Garage": "Garage", "Drive in Paris": "Conduire à Paris",
+        "Paris Racing Garage": "Garage Course à Paris", "Horn": "Klaxon", "Rewind (R)": "Rembobiner (R)",
+        "Exit Car (X)": "Sortir (X)", "Enter Car (X)": "Entrer (X)",
+        "Cam: Chase": "Cam: Poursuite", "Cam: Hood": "Cam: Capot", "Cam: Cockpit": "Cam: Intérieur",
+        "Paris Day": "Paris Jour", "Seine Sunset": "Coucher Seine", "Paris Rain": "Pluie à Paris", "Paris Night": "Paris Nuit",
+        "Punch (J)": "Poing (J)", "Kick (K)": "Pied (K)", "Block (L)": "Parer (L)", "Special (Space)": "Spécial (Space)",
+        "Continue to Lobby": "Continuer au Lobby", "Skip Profile": "Passer le profil", "← Back": "← Retour",
+        "Continue →": "Continuer →", "Choose Your Language": "Choisissez votre langue"
+      },
+      es: {
+        "Player Platform": "Plataforma de Juegos", "Play": "Jugar", "← Games": "← Juegos",
+        "Snake Arena": "Arena Serpiente", "Mega Obby": "Mega Obby", "Money Tycoon": "Magnate del Dinero",
+        "Disaster Survival": "Supervivencia", "Paris Racing": "Carreras en París", "Arena Fighters": "Luchadores de Arena",
+        "Save": "Guardar", "Restart": "Reiniciar", "Full": "Pantalla", "Sign Out": "Cerrar sesión",
+        "Customize Avatar": "Personalizar Avatar", "Add Players": "Añadir Jugadores", "+ Add Players": "+ Añadir Jugadores",
+        "Players": "Jugadores", "Search": "Buscar", "Garage": "Garaje", "Drive in Paris": "Conducir en París",
+        "Paris Racing Garage": "Garaje de París", "Horn": "Bocina", "Rewind (R)": "Rebobinar (R)",
+        "Exit Car (X)": "Salir del auto (X)", "Enter Car (X)": "Entrar al auto (X)",
+        "Paris Day": "París Día", "Seine Sunset": "Atardecer Sena", "Paris Rain": "Lluvia París", "Paris Night": "París Noche",
+        "Punch (J)": "Puño (J)", "Kick (K)": "Patada (K)", "Block (L)": "Bloqueo (L)", "Special (Space)": "Especial (Space)",
+        "Continue to Lobby": "Ir al Lobby", "Skip Profile": "Omitir perfil", "← Back": "← Atrás",
+        "Continue →": "Continuar →", "Choose Your Language": "Elige tu idioma"
+      },
+      de: {
+        "Player Platform": "Spiele-Plattform", "Play": "Spielen", "← Games": "← Spiele",
+        "Snake Arena": "Schlangen-Arena", "Paris Racing": "Paris-Rennen", "Arena Fighters": "Arena-Kämpfer",
+        "Save": "Speichern", "Restart": "Neustart", "Full": "Vollbild", "Sign Out": "Abmelden",
+        "Customize Avatar": "Avatar anpassen", "Add Players": "Spieler hinzufügen", "+ Add Players": "+ Spieler hinzufügen",
+        "Search": "Suchen", "Garage": "Garage", "Drive in Paris": "In Paris fahren", "Horn": "Hupe",
+        "Rewind (R)": "Zurückspulen (R)", "Exit Car (X)": "Aussteigen (X)", "Enter Car (X)": "Einsteigen (X)",
+        "Punch (J)": "Schlag (J)", "Kick (K)": "Tritt (K)", "Block (L)": "Blocken (L)", "Special (Space)": "Spezial (Space)",
+        "Continue to Lobby": "Weiter zur Lobby", "Skip Profile": "Überspringen", "← Back": "← Zurück"
+      },
+      tr: {
+        "Player Platform": "Oyuncu Platformu", "Play": "Oyna", "← Games": "← Oyunlar",
+        "Snake Arena": "Yılan Arenası", "Paris Racing": "Paris Yarışı", "Arena Fighters": "Arena Dövüşçüleri",
+        "Save": "Kaydet", "Restart": "Yeniden", "Full": "Tam Ekran", "Sign Out": "Çıkış",
+        "Customize Avatar": "Avatarı Özelleştir", "Add Players": "Oyuncu Ekle", "+ Add Players": "+ Oyuncu Ekle",
+        "Search": "Ara", "Garage": "Garaj", "Drive in Paris": "Paris'te Sür", "Horn": "Korna",
+        "Rewind (R)": "Geri Sar (R)", "Exit Car (X)": "Arabadan İn (X)", "Enter Car (X)": "Arabaya Bin (X)",
+        "Punch (J)": "Yumruk (J)", "Kick (K)": "Tekme (K)", "Block (L)": "Blok (L)", "Special (Space)": "Özel (Space)",
+        "Continue to Lobby": "Lobiye Devam Et", "Skip Profile": "Profili Atla", "← Back": "← Geri"
+      },
+      pt: {
+        "Player Platform": "Plataforma de Jogos", "Play": "Jogar", "← Games": "← Jogos",
+        "Paris Racing": "Corrida em Paris", "Arena Fighters": "Lutadores de Arena",
+        "Save": "Salvar", "Restart": "Reiniciar", "Full": "Tela Cheia", "Sign Out": "Sair",
+        "Customize Avatar": "Personalizar Avatar", "Add Players": "Adicionar Jogadores", "+ Add Players": "+ Adicionar Jogadores",
+        "Search": "Buscar", "Garage": "Garagem", "Drive in Paris": "Dirigir em Paris", "Horn": "Buzina",
+        "Rewind (R)": "Voltar (R)", "Exit Car (X)": "Sair do Carro (X)", "Enter Car (X)": "Entrar no Carro (X)",
+        "Punch (J)": "Soco (J)", "Kick (K)": "Chute (K)", "Block (L)": "Bloquear (L)", "Special (Space)": "Especial (Space)",
+        "Continue to Lobby": "Ir para o Lobby", "Skip Profile": "Pular perfil", "← Back": "← Voltar"
+      },
+      it: {
+        "Player Platform": "Piattaforma Giochi", "Play": "Gioca", "← Games": "← Giochi",
+        "Paris Racing": "Corse a Parigi", "Arena Fighters": "Combattenti Arena",
+        "Save": "Salva", "Restart": "Riavvia", "Full": "Schermo", "Sign Out": "Esci",
+        "Customize Avatar": "Personalizza Avatar", "Add Players": "Aggiungi Giocatori", "+ Add Players": "+ Aggiungi Giocatori",
+        "Search": "Cerca", "Garage": "Garage", "Drive in Paris": "Guida a Parigi", "Horn": "Clacson",
+        "Rewind (R)": "Riavvolgi (R)", "Exit Car (X)": "Esci dall'auto (X)", "Enter Car (X)": "Entra in auto (X)",
+        "Punch (J)": "Pugno (J)", "Kick (K)": "Calcio (K)", "Block (L)": "Para (L)", "Special (Space)": "Speciale (Space)",
+        "Continue to Lobby": "Vai alla Lobby", "Skip Profile": "Salta profilo", "← Back": "← Indietro"
+      },
+      ru: {
+        "Player Platform": "Игровая Платформа", "Play": "Играть", "← Games": "← Игры",
+        "Paris Racing": "Гонки в Париже", "Arena Fighters": "Бойцы Арены", "Snake Arena": "Арена Змейки",
+        "Save": "Сохранить", "Restart": "Заново", "Full": "Полный экран", "Sign Out": "Выйти",
+        "Customize Avatar": "Аватар", "Add Players": "Добавить игроков", "+ Add Players": "+ Добавить игроков",
+        "Search": "Поиск", "Garage": "Гараж", "Drive in Paris": "Ехать в Париже", "Horn": "Сигнал",
+        "Rewind (R)": "Перемотка (R)", "Exit Car (X)": "Выйти (X)", "Enter Car (X)": "Сесть (X)",
+        "Punch (J)": "Удар (J)", "Kick (K)": "Пинок (K)", "Block (L)": "Блок (L)", "Special (Space)": "Супер (Space)",
+        "Continue to Lobby": "В лобби", "Skip Profile": "Пропустить", "← Back": "← Назад"
+      },
+      zh: {
+        "Player Platform": "游戏平台", "Play": "开始游戏", "← Games": "← 游戏",
+        "Paris Racing": "巴黎赛车", "Arena Fighters": "竞技场格斗", "Snake Arena": "贪吃蛇竞技场",
+        "Save": "保存", "Restart": "重开", "Full": "全屏", "Sign Out": "退出",
+        "Customize Avatar": "自定义角色", "Add Players": "添加玩家", "+ Add Players": "+ 添加玩家",
+        "Search": "搜索", "Garage": "车库", "Drive in Paris": "在巴黎驾驶", "Horn": "喇叭",
+        "Rewind (R)": "倒回 (R)", "Exit Car (X)": "下车 (X)", "Enter Car (X)": "上车 (X)",
+        "Punch (J)": "出拳 (J)", "Kick (K)": "踢腿 (K)", "Block (L)": "格挡 (L)", "Special (Space)": "必杀技 (Space)",
+        "Continue to Lobby": "进入大厅", "Skip Profile": "跳过资料", "← Back": "← 返回"
+      },
+      ja: {
+        "Player Platform": "プレイヤープラットフォーム", "Play": "プレイ", "← Games": "← ゲーム",
+        "Paris Racing": "パリ・レーシング", "Arena Fighters": "アリーナファイター", "Snake Arena": "スネークアリーナ",
+        "Save": "保存", "Restart": "リスタート", "Full": "全画面", "Sign Out": "サインアウト",
+        "Customize Avatar": "アバター設定", "Add Players": "プレイヤー追加", "+ Add Players": "+ プレイヤー追加",
+        "Search": "検索", "Garage": "ガレージ", "Drive in Paris": "パリを走る", "Horn": "クラクション",
+        "Rewind (R)": "巻き戻し (R)", "Exit Car (X)": "降車 (X)", "Enter Car (X)": "乗車 (X)",
+        "Punch (J)": "パンチ (J)", "Kick (K)": "キック (K)", "Block (L)": "ガード (L)", "Special (Space)": "必殺技 (Space)",
+        "Continue to Lobby": "ロビーへ進む", "Skip Profile": "スキップ", "← Back": "← 戻る"
+      },
+      ko: {
+        "Player Platform": "플레이어 플랫폼", "Play": "플레이", "← Games": "← 게임",
+        "Paris Racing": "파리 레이싱", "Arena Fighters": "아레나 파이터", "Snake Arena": "스네이크 아레나",
+        "Save": "저장", "Restart": "재시작", "Full": "전체화면", "Sign Out": "로그아웃",
+        "Customize Avatar": "아바타 꾸미기", "Add Players": "플레이어 추가", "+ Add Players": "+ 플레이어 추가",
+        "Search": "검색", "Garage": "차고", "Drive in Paris": "파리 주행", "Horn": "경적",
+        "Rewind (R)": "되감기 (R)", "Exit Car (X)": "하차 (X)", "Enter Car (X)": "탑승 (X)",
+        "Punch (J)": "펀치 (J)", "Kick (K)": "킥 (K)", "Block (L)": "방어 (L)", "Special (Space)": "필살기 (Space)",
+        "Continue to Lobby": "로비로 이동", "Skip Profile": "건너뛰기", "← Back": "← 뒤로"
+      },
+      hi: {
+        "Player Platform": "प्लेयर प्लेटफॉर्म", "Play": "खेलें", "← Games": "← गेम्स",
+        "Paris Racing": "पेरिस रेसिंग", "Arena Fighters": "एरीना फाइटर्स",
+        "Save": "सेव", "Restart": "रीस्टार्ट", "Full": "फुल स्क्रीन", "Sign Out": "साइन आउट",
+        "Customize Avatar": "अवतार बदलें", "Add Players": "खिलाड़ी जोड़ें", "+ Add Players": "+ खिलाड़ी जोड़ें",
+        "Search": "खोजें", "Garage": "गैरेज", "Drive in Paris": "पेरिस में चलाएं", "Horn": "हॉर्न",
+        "Rewind (R)": "रिवाइंड (R)", "Exit Car (X)": "कार से बाहर (X)", "Enter Car (X)": "कार में बैठें (X)",
+        "Punch (J)": "पंच (J)", "Kick (K)": "किक (K)", "Block (L)": "ब्लॉक (L)", "Special (Space)": "स्पेशल (Space)",
+        "Continue to Lobby": "लॉबी में जाएं", "Skip Profile": "छोड़ें", "← Back": "← वापस"
+      },
+      ur: {
+        "Player Platform": "پلیئر پلیٹ فارم", "Play": "کھیلیں", "← Games": "گیمز →",
+        "Paris Racing": "پیرس ریسنگ", "Arena Fighters": "ایرینا فائٹرز", "Snake Arena": "سانپ ایرینا",
+        "Save": "محفوظ کریں", "Restart": "دوبارہ شروع", "Full": "فل اسکرین", "Sign Out": "سائن آؤٹ",
+        "Customize Avatar": "اوتار سجائیں", "Add Players": "کھلاڑی شامل کریں", "+ Add Players": "+ کھلاڑی شامل کریں",
+        "Search": "تلاش کریں", "Garage": "گیراج", "Drive in Paris": "پیرس میں چلائیں", "Horn": "ہارن",
+        "Rewind (R)": "ریوائنڈ (R)", "Exit Car (X)": "کار سے باہر (X)", "Enter Car (X)": "کار میں بیٹھیں (X)",
+        "Punch (J)": "مکا (J)", "Kick (K)": "لات (K)", "Block (L)": "بلاک (L)", "Special (Space)": "اسپیشل (Space)",
+        "Continue to Lobby": "لابی میں جائیں", "Skip Profile": "چھوڑیں", "← Back": "واپس →"
+      },
+      fa: {
+        "Player Platform": "پلتفرم بازی", "Play": "بازی", "← Games": "بازی‌ها →",
+        "Paris Racing": "مسابقه پاریس", "Arena Fighters": "مبارزان آرنا",
+        "Save": "ذخیره", "Restart": "شروع مجدد", "Full": "تمام صفحه", "Sign Out": "خروج",
+        "Customize Avatar": "سفارشی‌سازی آواتار", "Add Players": "افزودن بازیکن", "+ Add Players": "+ افزودن بازیکن",
+        "Search": "جستجو", "Garage": "گاراژ", "Drive in Paris": "رانندگی در پاریس", "Horn": "بوق",
+        "Rewind (R)": "عقب‌گرد (R)", "Exit Car (X)": "خروج از ماشین (X)", "Enter Car (X)": "سوار شدن (X)",
+        "Punch (J)": "مشت (J)", "Kick (K)": "لگد (K)", "Block (L)": "دفاع (L)", "Special (Space)": "ویژه (Space)",
+        "Continue to Lobby": "ورود به لابی", "Skip Profile": "رد کردن", "← Back": "بازگشت →"
+      },
+      he: {
+        "Player Platform": "פלטפורמת משחקים", "Play": "שחק", "← Games": "משחקים →",
+        "Paris Racing": "מרוץ פריז", "Arena Fighters": "לוחמי הזירה",
+        "Save": "שמור", "Restart": "אתחל", "Full": "מסך מלא", "Sign Out": "התנתק",
+        "Customize Avatar": "עיצוב אווטאר", "Add Players": "הוסף שחקנים", "+ Add Players": "+ הוסף שחקנים",
+        "Search": "חיפוש", "Garage": "מוסך", "Drive in Paris": "נהיגה בפריז", "Horn": "צופר",
+        "Punch (J)": "אגרוף (J)", "Kick (K)": "בעיטה (K)", "Block (L)": "חסימה (L)", "Special (Space)": "מיוחד (Space)"
+      },
+      id: {
+        "Player Platform": "Platform Pemain", "Play": "Main", "← Games": "← Game",
+        "Paris Racing": "Balapan Paris", "Arena Fighters": "Petarung Arena",
+        "Save": "Simpan", "Restart": "Ulangi", "Full": "Layar Penuh", "Sign Out": "Keluar",
+        "Customize Avatar": "Ubah Avatar", "Add Players": "Tambah Pemain", "+ Add Players": "+ Tambah Pemain",
+        "Search": "Cari", "Garage": "Garasi", "Drive in Paris": "Mengemudi di Paris", "Horn": "Klakson",
+        "Punch (J)": "Pukul (J)", "Kick (K)": "Tendang (K)", "Block (L)": "Tangkis (L)", "Special (Space)": "Spesial (Space)"
+      }
+    };
+
+    function translateWholeGameUI(langCode) {
+      const baseCode = (langCode || 'en').split('-')[0];
+      const map = FULL_UI_DICT[langCode] || FULL_UI_DICT[baseCode] || null;
+      const targets = document.querySelectorAll('button, h1, h2, h3, span, p, label');
+      targets.forEach(el => {
+        if (el.children && el.children.length > 0) return;
+        const cur = (el.textContent || '').trim();
+        if (!cur) return;
+        if (!el.dataset) el.dataset = {};
+        if (!el.dataset.origEn) {
+          // Record original English text on first encounter
+          el.dataset.origEn = cur;
+        }
+        const orig = el.dataset.origEn;
+        if (map && map[orig]) {
+          el.textContent = map[orig];
+        } else if (!map || langCode === 'en') {
+          if (orig) el.textContent = orig;
+        }
+      });
+    }
+
     function applyLanguage(lang) {
-      currentLang = I18N[lang] ? lang : 'en';
+      currentLang = lang || 'en';
       try { localStorage.setItem('snakeGameLang', currentLang); } catch (e) {}
 
-      const dict = I18N[currentLang] || I18N.en;
+      const dict = I18N[currentLang] || I18N[currentLang.split('-')[0]] || I18N.en;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         const val = dict[key] || I18N.en[key];
         if (val) el.textContent = val;
       });
 
-      const dir = RTL_LANGS.includes(currentLang) ? 'rtl' : 'ltr';
+      const isRtl = RTL_LANGS.includes(currentLang) || ['ar', 'ur', 'fa', 'he'].includes(currentLang);
+      const dir = isRtl ? 'rtl' : 'ltr';
       [profileSetupPage, platformHomePage, welcomeBlankPage, startChoicePage, deathModal, rewardsModal].forEach(el => {
         if (el) el.setAttribute('dir', dir);
       });
@@ -10590,6 +10788,7 @@
       if (lmT) lmT.textContent = ui[0];
       if (lmS) lmS.textContent = ui[1];
       if (lmC) lmC.textContent = ui[2];
+      translateWholeGameUI(currentLang);
 
       if (langSelect && langSelect.value !== currentLang) {
         langSelect.value = currentLang;
