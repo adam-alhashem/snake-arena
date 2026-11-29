@@ -19922,6 +19922,8 @@
       launchPads: [],
       llamas: [],
       huts: [],
+      wallColliders: [],
+      doors: [],
       sparks: [],
       supplyDrop: null,
       supplyTimer: 16,
@@ -20399,6 +20401,8 @@
       brState.launchPads = [];
       brState.llamas = [];
       brState.huts = [];
+      brState.wallColliders = [];
+      brState.doors = [];
       brState.sparks = [];
     }
 
@@ -20555,6 +20559,7 @@
           g.position.set(hx, 0, hz);
           sc.add(g);
           brState.huts.push({ x: hx, z: hz, r: 3.1, mesh: g });
+          brState.wallColliders.push({ minX: hx - tw/2 - 0.1, maxX: hx + tw/2 + 0.1, minZ: hz - tw/2 - 0.1, maxZ: hz + tw/2 + 0.1, maxY: th });
         } else {
           // Walk-In Fortnite House with Floor, 4 Walls (open front doorway!), Glowing Windows & Gabled Shingled Roof
           const w = 7.4, d = 6.6, h = 4.2, wallT = 0.38;
@@ -20612,9 +20617,42 @@
           const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, d + 0.96), trimMat);
           ridge.position.set(0, h + peakH + 0.08, 0); g.add(ridge);
 
+          // Real 3D Hinged Wooden Door with Golden Handle in the Front Doorway!
+          const doorPivot = new THREE.Group();
+          doorPivot.position.set(-1.02, 0, d / 2);
+          const doorMat = new THREE.MeshStandardMaterial({ color: 0x92400e, map: brState.tex && brState.tex.wood, roughness: 0.78 });
+          const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.02, 2.95, 0.18), doorMat);
+          doorLeaf.position.set(1.01, 1.5, 0);
+          doorLeaf.castShadow = true; doorLeaf.receiveShadow = true;
+          const knobMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
+          const knobFront = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), knobMat);
+          knobFront.position.set(1.76, 1.42, 0.13);
+          const knobBack = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), knobMat);
+          knobBack.position.set(1.76, 1.42, -0.13);
+          doorPivot.add(doorLeaf, knobFront, knobBack);
+          g.add(doorPivot);
+
           g.position.set(hx, 0, hz);
           sc.add(g);
           brState.huts.push({ x: hx, z: hz, r: 0, mesh: g });
+
+          // Solid AABB Wall Colliders (Back, Left, Right, Front-Left, Front-Right) so nobody clips through walls!
+          const halfT = wallT / 2 + 0.08;
+          brState.wallColliders.push(
+            { minX: hx - w/2 - halfT, maxX: hx + w/2 + halfT, minZ: hz - d/2 - halfT, maxZ: hz - d/2 + halfT, maxY: h + 2 },
+            { minX: hx - w/2 - halfT, maxX: hx - w/2 + halfT, minZ: hz - d/2 - halfT, maxZ: hz + d/2 + halfT, maxY: h + 2 },
+            { minX: hx + w/2 - halfT, maxX: hx + w/2 + halfT, minZ: hz - d/2 - halfT, maxZ: hz + d/2 + halfT, maxY: h + 2 },
+            { minX: hx - w/2 - halfT, maxX: hx - 1.0, minZ: hz + d/2 - halfT, maxZ: hz + d/2 + halfT, maxY: h + 2 },
+            { minX: hx + 1.0, maxX: hx + w/2 + halfT, minZ: hz + d/2 - halfT, maxZ: hz + d/2 + halfT, maxY: h + 2 }
+          );
+          const doorObj = {
+            x: hx, z: hz + d / 2,
+            open: false,
+            angle: 0,
+            pivot: doorPivot,
+            collider: { minX: hx - 1.05, maxX: hx + 1.05, minZ: hz + d/2 - halfT, maxZ: hz + d/2 + halfT, maxY: 3.1, isDoor: true }
+          };
+          brState.doors.push(doorObj);
         }
       });
 
@@ -20756,6 +20794,47 @@
       }
     }
 
+    function brResolveWallCollision(pos, radius, yPos) {
+      const checkBox = (box) => {
+        if (yPos > (box.maxY || 5)) return;
+        const cx = Math.max(box.minX, Math.min(pos.x, box.maxX));
+        const cz = Math.max(box.minZ, Math.min(pos.z, box.maxZ));
+        const dx = pos.x - cx, dz = pos.z - cz;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < radius * radius) {
+          if (distSq > 0.00001) {
+            const dist = Math.sqrt(distSq);
+            const push = radius - dist;
+            pos.x += (dx / dist) * push;
+            pos.z += (dz / dist) * push;
+          } else {
+            // Inside box center fallback: push out nearest edge
+            const dl = Math.abs(pos.x - box.minX), dr = Math.abs(box.maxX - pos.x);
+            const dt = Math.abs(pos.z - box.minZ), db = Math.abs(box.maxZ - pos.z);
+            const m = Math.min(dl, dr, dt, db);
+            if (m === dl) pos.x = box.minX - radius;
+            else if (m === dr) pos.x = box.maxX + radius;
+            else if (m === dt) pos.z = box.minZ - radius;
+            else pos.z = box.maxZ + radius;
+          }
+        }
+      };
+      for (const box of brState.wallColliders) checkBox(box);
+      for (const dr of brState.doors) {
+        if (!dr.open) checkBox(dr.collider);
+      }
+    }
+
+    function brPointHitsBuildingWall(x, y, z) {
+      for (const box of brState.wallColliders) {
+        if (y <= (box.maxY || 5) && x >= box.minX && x <= box.maxX && z >= box.minZ && z <= box.maxZ) return true;
+      }
+      for (const dr of brState.doors) {
+        if (!dr.open && y <= dr.collider.maxY && x >= dr.collider.minX && x <= dr.collider.maxX && z >= dr.collider.minZ && z <= dr.collider.maxZ) return true;
+      }
+      return false;
+    }
+
     function brOpenNearbyChest() {
       if (brState.gameOver) return;
       // Check Supply Drop first!
@@ -20807,6 +20886,14 @@
           brPlaySfx('chest');
           brPushKillFeed('Loot Chest Opened! +40 Wood & +1 Shield', true);
           brUpdateHUD();
+          return;
+        }
+      }
+      // Open or close nearby building door!
+      for (const dr of brState.doors) {
+        if (Math.hypot(dr.x - brState.px, dr.z - brState.pz) < 3.6) {
+          dr.open = !dr.open;
+          brPlaySfx('build');
           return;
         }
       }
@@ -20993,6 +21080,10 @@
           brState.px = (brState.px / rDist) * 75;
           brState.pz = (brState.pz / rDist) * 75;
         }
+        // Solid building wall & closed door collision for player
+        const pPos = { x: brState.px, z: brState.pz };
+        brResolveWallCollision(pPos, 0.65, brState.py);
+        brState.px = pPos.x; brState.pz = pPos.z;
 
         // Ramp elevation & Gravity
         let groundY = 0;
@@ -21083,6 +21174,15 @@
             if (!lootLabel && Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) lootLabel = 'Press E / LOOT to Open Golden Chest';
           }
         }
+        // Animate Hinged Doors & show Door prompt when nearby
+        for (const dr of brState.doors) {
+          const targetAng = dr.open ? -Math.PI * 0.58 : 0;
+          dr.angle += (targetAng - dr.angle) * Math.min(1, dt * 10);
+          if (dr.pivot) dr.pivot.rotation.y = dr.angle;
+          if (!lootLabel && Math.hypot(dr.x - brState.px, dr.z - brState.pz) < 3.6) {
+            lootLabel = dr.open ? 'Press E / LOOT to Close Door' : 'Press E / LOOT to Open Door';
+          }
+        }
         const lp = document.getElementById('brLootPrompt');
         if (lp) {
           if (lootLabel) { lp.textContent = lootLabel; lp.classList.remove('hidden'); }
@@ -21159,6 +21259,9 @@
             b.x += Math.sin(b.yaw) * 4.2 * dt;
             b.z += Math.cos(b.yaw) * 4.2 * dt;
           }
+          const bPos = { x: b.x, z: b.z };
+          brResolveWallCollision(bPos, 0.65, 0);
+          b.x = bPos.x; b.z = bPos.z;
           b.mesh.position.set(b.x, 0, b.z);
           b.mesh.rotation.y = b.yaw + Math.PI;
           if (b.parts) {
@@ -21180,7 +21283,7 @@
           bl.life -= dt;
           bl.mesh.position.set(bl.x, bl.y, bl.z);
 
-          let hit = bl.life <= 0 || bl.y < 0;
+          let hit = bl.life <= 0 || bl.y < 0 || brPointHitsBuildingWall(bl.x, bl.y, bl.z);
           // Hit built walls
           if (!hit) {
             for (let j = brState.builds.length - 1; j >= 0; j--) {
