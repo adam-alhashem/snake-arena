@@ -17092,14 +17092,18 @@
         addGlossHighlight();
         g.restore();
       } else if (kind === 2) {
-        // Photorealistic 3D Black Enamel & Sculpted Gold Bull Shield
-        drawShieldPath(0); g.fillStyle = goldGrad; g.fill();
-        drawShieldPath(22);
+        // Photorealistic 3D Black Enamel & Bright Gold Bull Shield (Lamborghini Huracan)
+        drawShieldPath(0); g.fillStyle = '#fde047'; g.fill();
+        drawShieldPath(14); g.fillStyle = goldGrad; g.fill();
+        drawShieldPath(30);
         const blk = g.createRadialGradient(240, 180, 20, 256, 260, 260);
-        blk.addColorStop(0, '#334155'); blk.addColorStop(0.6, '#0f172a'); blk.addColorStop(1, '#020617');
+        blk.addColorStop(0, '#1e293b'); blk.addColorStop(0.6, '#090d16'); blk.addColorStop(1, '#020617');
         g.fillStyle = blk; g.fill();
-        // Sculpted Golden Charging Bull Silhouette
-        g.fillStyle = goldGrad;
+        g.fillStyle = '#fde047';
+        g.font = '900 34px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('LAMBORGHINI', 256, 118);
+        // Bright Sculpted Golden Charging Bull Silhouette
+        g.fillStyle = '#facc15';
         g.beginPath();
         g.moveTo(132, 236); g.quadraticCurveTo(156, 178, 224, 174); g.lineTo(304, 188);
         g.lineTo(356, 152); g.lineTo(372, 164); g.lineTo(342, 204); g.lineTo(384, 226);
@@ -17268,11 +17272,11 @@
       // Real-Life Brand Logo Emblems mounted 100% FLUSH on the front bumper & rear trunk (zero floating!)
       const badgeTex = makeCarBadgeTexture(mIdx);
       const badgeMat = new THREE.MeshStandardMaterial({ map: badgeTex, transparent: true, alphaTest: 0.15, metalness: 0.55, roughness: 0.18, envMapIntensity: 1.5 });
-      const frontGrilleLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
+      const frontGrilleLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.26), badgeMat);
       frontGrilleLogo.rotation.y = Math.PI;
-      frontGrilleLogo.position.set(0, 0.43, -2.275); grp.add(frontGrilleLogo);
-      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
-      rearLogo.position.set(0, 0.57, 2.275); grp.add(rearLogo);
+      frontGrilleLogo.position.set(0, 0.48, -2.285); grp.add(frontGrilleLogo);
+      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.25), badgeMat);
+      rearLogo.position.set(0, 0.67, 2.285); grp.add(rearLogo);
 
       // Side Door Racing Livery Decal flush on both doors
       const sideTex = makeSideLiveryTexture(mIdx);
