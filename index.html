@@ -7969,6 +7969,10 @@
     }
 
     function showPlatformHomePage() {
+      if (playerProfile && playerProfile.name && typeof registerPlayedPlayer === 'function') {
+        registerPlayedPlayer(playerProfile.name, avatarConfig);
+      }
+      if (typeof syncServerPlayersForFriends === 'function') syncServerPlayersForFriends();
       isRunning = false;
       isPaused = false;
       setBoosting(false);
@@ -15162,6 +15166,26 @@
       });
     }
     renderFriendsUI();
+    // Auto-register current player on load & poll every 2.5s so anyone who enters the game immediately appears to add!
+    setTimeout(() => {
+      if (playerProfile && playerProfile.name) registerPlayedPlayer(playerProfile.name, avatarConfig);
+      syncServerPlayersForFriends();
+    }, 600);
+    setInterval(() => {
+      if (playerProfile && playerProfile.name) registerPlayedPlayer(playerProfile.name, avatarConfig);
+      syncServerPlayersForFriends();
+    }, 2500);
+    // Instant cross-tab sync when another player enters or accepts on the same browser/static host
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'snakeRegisteredPlayers_v1') {
+        try {
+          const arr = JSON.parse(ev.newValue || '[]');
+          if (Array.isArray(arr)) { registeredPlayers = arr; renderFriendsUI(); if (typeof renderFriendSearchResults === 'function') renderFriendSearchResults(); }
+        } catch (e) {}
+      } else if (ev.key === 'snakePlayerRequests_v1') {
+        syncPlayerRequests();
+      }
+    });
     if (btnCloseMiniGame) btnCloseMiniGame.addEventListener('click', closeMiniGameModal);
 
     if (tabMiniObby) tabMiniObby.addEventListener('click', () => { miniGameMode = 'obby'; buildObbyStage(obby.stage || 1); updateMiniGameHUD(); });
