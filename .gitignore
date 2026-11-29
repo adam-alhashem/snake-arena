@@ -1,1 +1,4 @@
 .netlify
+players_db.json
+requests_db.json
+__pycache__/

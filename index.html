@@ -1718,6 +1718,10 @@
   <script>
     // One-time reset of all scores, currencies, and game progress across all 4 games
     try {
+      if (!localStorage.getItem('playerPlatformCleanSlateV1')) {
+        try { localStorage.clear(); } catch (e) {}
+        try { localStorage.setItem('playerPlatformCleanSlateV1', '1'); } catch (e) {}
+      }
       if (!localStorage.getItem('snakeScoresResetV2')) {
         const keepKeys = new Set(['snakePlayerProfile_v1', 'snakeAvatarConfig_v1', 'snakeGameLang', 'snakeSoundEnabled', 'snakeFreshStartResetV1']);
         const keysToRemove = [];
