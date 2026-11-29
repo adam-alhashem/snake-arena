@@ -16799,7 +16799,91 @@
       return loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 1, repeatY || 22);
     }
 
-    function build3DSupercarMesh(bodyCol, stripeCol, isPlayer) {
+    function makeCarBadgeTexture(kind) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 128, 128);
+      if (kind === 0) {
+        // Ferrari-style Yellow Scuderia Shield + Italian Tricolore top bar
+        g.fillStyle = '#facc15';
+        g.beginPath(); g.moveTo(20, 14); g.lineTo(108, 14); g.lineTo(104, 78); g.quadraticCurveTo(64, 118, 64, 118); g.quadraticCurveTo(24, 78, 24, 78); g.closePath(); g.fill();
+        g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.stroke();
+        g.fillStyle = '#16a34a'; g.fillRect(24, 18, 27, 14);
+        g.fillStyle = '#ffffff'; g.fillRect(51, 18, 26, 14);
+        g.fillStyle = '#dc2626'; g.fillRect(77, 18, 27, 14);
+        g.fillStyle = '#0f172a'; g.font = '900 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('SF', 64, 72);
+      } else if (kind === 1) {
+        // Nissan GT-R Red & Silver Badge
+        g.fillStyle = '#e2e8f0'; g.fillRect(10, 24, 108, 80);
+        g.strokeStyle = '#334155'; g.lineWidth = 6; g.strokeRect(10, 24, 108, 80);
+        g.fillStyle = '#dc2626'; g.fillRect(72, 30, 40, 68);
+        g.fillStyle = '#0f172a'; g.font = '900 32px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('GT', 42, 66);
+        g.fillStyle = '#ffffff'; g.fillText('R', 92, 66);
+      } else if (kind === 2) {
+        // Lamborghini-style Black & Gold Shield Emblem
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.moveTo(20, 14); g.lineTo(108, 14); g.lineTo(104, 78); g.lineTo(64, 118); g.lineTo(24, 78); g.closePath(); g.fill();
+        g.strokeStyle = '#facc15'; g.lineWidth = 7; g.stroke();
+        g.fillStyle = '#facc15'; g.font = '900 42px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('L', 64, 68);
+      } else if (kind === 3) {
+        // Porsche-style Gold/Red/Black Crest
+        g.fillStyle = '#eab308';
+        g.beginPath(); g.moveTo(22, 14); g.lineTo(106, 14); g.lineTo(102, 78); g.lineTo(64, 116); g.lineTo(26, 78); g.closePath(); g.fill();
+        g.fillStyle = '#dc2626'; g.fillRect(26, 26, 36, 28); g.fillRect(66, 56, 36, 28);
+        g.fillStyle = '#0f172a'; g.fillRect(66, 26, 36, 28); g.fillRect(26, 56, 36, 28);
+        g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.stroke();
+      } else {
+        // Toyota GR Supra Red/White/Black Badge
+        g.fillStyle = '#0f172a'; g.fillRect(8, 28, 112, 72);
+        g.fillStyle = '#dc2626'; g.fillRect(68, 28, 52, 72);
+        g.fillStyle = '#ffffff'; g.font = '900 40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('GR', 64, 66);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeParisPlateTexture(modelTag) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 256, 64);
+      g.fillStyle = '#1d4ed8'; g.fillRect(0, 0, 34, 64); g.fillRect(222, 0, 34, 64);
+      g.fillStyle = '#facc15'; g.fillRect(10, 12, 14, 14);
+      g.fillStyle = '#ffffff'; g.font = '900 18px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('F', 17, 46); g.fillText('75', 239, 34);
+      g.fillStyle = '#0f172a'; g.font = '900 26px system-ui';
+      g.fillText(modelTag || 'PA-750-RS', 128, 34);
+      const tex = new THREE.CanvasTexture(c);
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeSideLiveryTexture(kind) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 256, 64);
+      const labels = ['488 GTB', 'GT-R R35', 'HURACAN', 'GT3 RS', 'GR SUPRA'];
+      const accent = ['#facc15', '#ef4444', '#0f172a', '#dc2626', '#f97316'][kind % 5];
+      g.fillStyle = accent;
+      g.fillRect(0, 42, 256, 12);
+      g.fillRect(0, 16, 256, 4);
+      g.fillStyle = '#ffffff';
+      g.font = '900 22px system-ui';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(labels[kind % 5], 128, 30);
+      const tex = new THREE.CanvasTexture(c);
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function build3DSupercarMesh(bodyCol, stripeCol, isPlayer, modelIdx) {
       const grp = new THREE.Group();
       if (!_cachedCarPaintTex) {
         _cachedCarPaintTex = loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 1, 1);
@@ -16863,11 +16947,45 @@
       exL.rotation.x = Math.PI / 2; exL.position.set(-0.56, 0.26, 2.22); grp.add(exL);
       const exR = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 10), chrome);
       exR.rotation.x = Math.PI / 2; exR.position.set(0.56, 0.26, 2.22); grp.add(exR);
-      // French/Paris Rear License Plate
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.13, 0.04), new THREE.MeshBasicMaterial({ color: '#f8fafc' }));
-      plate.position.set(0, 0.42, 2.17); grp.add(plate);
-      const plateEU = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.13, 0.045), new THREE.MeshBasicMaterial({ color: '#1d4ed8' }));
-      plateEU.position.set(-0.23, 0.42, 2.172); grp.add(plateEU);
+      // Crisp French/Paris Rear License Plate (FR 75) with Car Model Tag!
+      const mIdx = (typeof modelIdx === 'number') ? modelIdx : 0;
+      const plateTags = ['F-488-GT', 'GT-R35-75', 'LB-610-FR', 'GT3-911-P', 'GR-90-PAR'];
+      const plateTex = makeParisPlateTexture(plateTags[mIdx % plateTags.length]);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.15), new THREE.MeshBasicMaterial({ map: plateTex }));
+      plate.position.set(0, 0.40, 2.21); grp.add(plate);
+
+      // Real-Life Brand Logo Emblems (Front Hood Nose + Rear Trunk + Side Fenders!)
+      const badgeTex = makeCarBadgeTexture(mIdx);
+      const badgeMat = new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true });
+      const frontLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
+      frontLogo.rotation.x = -Math.PI / 2 + 0.18;
+      frontLogo.position.set(0, 0.67, -1.90); grp.add(frontLogo);
+      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), badgeMat);
+      rearLogo.position.set(0, 0.72, 2.21); grp.add(rearLogo);
+
+      // Side Door Racing Livery Decal (488 GTB / GT-R R35 / HURACAN / GT3 RS / GR SUPRA)
+      const sideTex = makeSideLiveryTexture(mIdx);
+      const sideMat = new THREE.MeshBasicMaterial({ map: sideTex, transparent: true });
+      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.34), sideMat);
+      sideL.position.set(-1.055, 0.44, -0.05); sideL.rotation.y = -Math.PI / 2; grp.add(sideL);
+      const sideR = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.34), sideMat);
+      sideR.position.set(1.055, 0.44, -0.05); sideR.rotation.y = Math.PI / 2; grp.add(sideR);
+
+      // Rear Engine Deck Louvers & Brand-Specific Racing Stripe Details
+      if (mIdx === 0) {
+        // Ferrari Italian Tricolore Hood/Roof Stripe
+        const sG = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#16a34a' })); sG.position.set(-0.11, 0.76, -0.1);
+        const sW = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); sW.position.set(0, 0.76, -0.1);
+        const sR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#dc2626' })); sR.position.set(0.11, 0.76, -0.1);
+        grp.add(sG, sW, sR);
+      } else if (mIdx === 1 || mIdx === 2) {
+        // Louvered Supercar Rear Engine Slats
+        for (let lv = 0; lv < 4; lv++) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.03, 0.14), dark);
+          slat.position.set(0, 0.79, 1.25 + lv * 0.20);
+          grp.add(slat);
+        }
+      }
 
       // Sleek raked greenhouse cabin + sloped windshield + rear fastback glass
       const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.46, 1.75), glass);
@@ -16917,8 +17035,18 @@
       const headMat = new THREE.MeshBasicMaterial({ color: '#cbd5e1' });
       const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlL.position.set(-0.68, 0.50, -2.17); grp.add(hlL);
       const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlR.position.set(0.68, 0.50, -2.17); grp.add(hlR);
-      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.13, 0.08), brakeLightMat);
-      tailBar.position.set(0, 0.58, 2.17); grp.add(tailBar);
+      if (mIdx === 0 || mIdx === 1) {
+        // Signature Ferrari / GT-R Quad Circular Afterburner Taillights!
+        [-0.70, -0.42, 0.42, 0.70].forEach(tx => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.032, 8, 18), brakeLightMat);
+          ring.position.set(tx, 0.58, 2.21);
+          grp.add(ring);
+        });
+      } else {
+        // Full-Width Supercar LED Lightbar (Porsche / Huracan / Supra)
+        const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.11, 0.08), brakeLightMat);
+        tailBar.position.set(0, 0.58, 2.18); grp.add(tailBar);
+      }
       const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
       const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
       const bFL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.15, 0.12), blinkerLMat); bFL.position.set(-0.88, 0.50, -2.20); grp.add(bFL);
@@ -16951,7 +17079,7 @@
       if (!c3.scene) return;
       if (c3.playerCar) c3.scene.remove(c3.playerCar);
       const spec = FH6_CARS[c3.carIdx % FH6_CARS.length];
-      const built = build3DSupercarMesh(spec.col, spec.stripe, true);
+      const built = build3DSupercarMesh(spec.col, spec.stripe, true, c3.carIdx % FH6_CARS.length);
       c3.playerCar = built.grp;
       c3.wheels = built.wheels;
       c3.brakeLightMat = built.brakeLightMat;
