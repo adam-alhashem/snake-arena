@@ -1356,7 +1356,7 @@
       <div id="obby3DContainer" class="hidden absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"></div>
       <div id="car3DContainer" class="hidden absolute inset-0 w-full h-full touch-none"></div>
       <!-- Forza Horizon 6 Free-Roam HUD: Skill Chain + Minimap + Dashboard (Car / Sky / Cam / Gear / RPM / KM/H) -->
-      <div id="car3DHudOverlay" class="hidden pointer-events-none absolute inset-0 z-20">
+      <div id="car3DHudOverlay" dir="ltr" class="hidden pointer-events-none absolute inset-0 z-20">
         <!-- Forza Skill Chain Banner (Top-Center) -->
         <div id="car3DSkillBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-2xl bg-slate-950/80 backdrop-blur-sm border border-pink-400/50 text-center shadow-xl">
           <div id="car3DSkillLabel" class="text-[11px] font-black uppercase tracking-widest text-pink-300">DRIFT</div>
@@ -17478,13 +17478,13 @@
       };
       document.addEventListener('keydown', (e) => {
         if (!isReal3DCarActive()) return;
-        if (e.key === 'c' || e.key === 'C') cycleCam();
-        if (e.key === 'h' || e.key === 'H') playRealCarHorn();
-        if (e.key === 'r' || e.key === 'R') doForzaRewind();
-        if (e.key === 'q' || e.key === 'Q') shiftGear(-1);
-        if (e.key === 'e' || e.key === 'E') shiftGear(1);
-        if (e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
-        if (e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.code === 'KeyC' || e.key === 'c' || e.key === 'C') cycleCam();
+        if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') playRealCarHorn();
+        if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') doForzaRewind();
+        if (e.code === 'KeyQ' || e.key === 'q' || e.key === 'Q') shiftGear(-1);
+        if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') shiftGear(1);
+        if (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.code === 'KeyG' || e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
       });
     }
 
