@@ -20503,20 +20503,20 @@
           brState.pz += moveZ * dt;
           brState.yaw = Math.atan2(-moveX, -moveZ);
         }
-        // Mega Obby limb walking animation
+        // Mega Obby limb walking animation (exact lLeg/rLeg/lArm/rArm from build3DCharacterGroup!)
         if (brState.pParts) {
           if (moving && brState.onGround) {
-            brState.walkPhase += dt * 13;
-            const sw = Math.sin(brState.walkPhase) * 0.65;
-            if (brState.pParts.leftLeg) brState.pParts.leftLeg.rotation.x = sw;
-            if (brState.pParts.rightLeg) brState.pParts.rightLeg.rotation.x = -sw;
-            if (brState.pParts.leftArm) brState.pParts.leftArm.rotation.x = -sw * 0.7;
-            if (brState.pParts.rightArm) brState.pParts.rightArm.rotation.x = sw * 0.7;
+            brState.walkPhase += dt * 14;
+            const sw = Math.sin(brState.walkPhase) * 0.7;
+            if (brState.pParts.lLeg) brState.pParts.lLeg.rotation.x = sw;
+            if (brState.pParts.rLeg) brState.pParts.rLeg.rotation.x = -sw;
+            if (brState.pParts.lArm) brState.pParts.lArm.rotation.x = -sw * 0.7;
+            if (brState.pParts.rArm) brState.pParts.rArm.rotation.x = sw * 0.7;
           } else {
-            if (brState.pParts.leftLeg) brState.pParts.leftLeg.rotation.x *= 0.8;
-            if (brState.pParts.rightLeg) brState.pParts.rightLeg.rotation.x *= 0.8;
-            if (brState.pParts.leftArm) brState.pParts.leftArm.rotation.x *= 0.8;
-            if (brState.pParts.rightArm) brState.pParts.rightArm.rotation.x *= 0.8;
+            if (brState.pParts.lLeg) brState.pParts.lLeg.rotation.x *= 0.8;
+            if (brState.pParts.rLeg) brState.pParts.rLeg.rotation.x *= 0.8;
+            if (brState.pParts.lArm) brState.pParts.lArm.rotation.x *= 0.8;
+            if (brState.pParts.rArm) brState.pParts.rArm.rotation.x *= 0.8;
           }
         }
 
@@ -20684,7 +20684,7 @@
       // Sync Player Avatar & Mega Obby 3D Smooth Orbit Camera
       if (brState.pGrp) {
         brState.pGrp.position.set(brState.px, brState.py, brState.pz);
-        brState.pGrp.rotation.y = brState.yaw + Math.PI;
+        brState.pGrp.rotation.y = brState.yaw;
       }
       if (brState.camera && brState.renderer && brState.scene) {
         const camDist = 8.4;
