@@ -20576,20 +20576,41 @@
             const fw = new THREE.Mesh(new THREE.BoxGeometry(2.7, h, wallT), useMat);
             fw.position.set(fx, h/2, d/2); fw.castShadow = true; fw.receiveShadow = true; g.add(fw);
           });
-          const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, wallT), useMat);
-          lintel.position.set(0, h - 0.58, d/2); lintel.castShadow = true; g.add(lintel);
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.25, wallT), useMat);
+          lintel.position.set(0, h - 0.62, d/2); lintel.castShadow = true; g.add(lintel);
+          // Solid Interior Ceiling (zero gap when looking up inside)
+          const ceil = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.24, d + 0.1), floorMat);
+          ceil.position.set(0, h, 0); g.add(ceil);
           // Clean Corner Pillars
           [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
-            const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, h + 0.15, 0.48), trimMat);
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.52, h + 0.2, 0.52), trimMat);
             col.position.set(px, h/2, pz); g.add(col);
           });
-          // Sloped Gabled Fortnite Shingled Roof (two clean angled roof panels + ridge)
-          const leftRoof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.28, d + 0.9), shingleMat);
-          leftRoof.position.set(-w * 0.25, h + 1.05, 0); leftRoof.rotation.z = 0.52; leftRoof.castShadow = true; g.add(leftRoof);
-          const rightRoof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.28, d + 0.9), shingleMat);
-          rightRoof.position.set(w * 0.25, h + 1.05, 0); rightRoof.rotation.z = -0.52; rightRoof.castShadow = true; g.add(rightRoof);
-          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, d + 0.95), trimMat);
-          ridge.position.set(0, h + 2.02, 0); g.add(ridge);
+          // Solid Front & Back Triangular Gable Walls (completely seals the roof triangles!)
+          const halfW = w / 2, peakH = 2.05;
+          const gableShape = new THREE.Shape();
+          gableShape.moveTo(-halfW - 0.1, 0);
+          gableShape.lineTo(halfW + 0.1, 0);
+          gableShape.lineTo(0, peakH + 0.05);
+          gableShape.closePath();
+          const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: wallT, bevelEnabled: false });
+          [-d/2 - wallT/2, d/2 - wallT/2].forEach(gz => {
+            const gable = new THREE.Mesh(gableGeo, useMat);
+            gable.position.set(0, h - 0.05, gz);
+            gable.castShadow = true; gable.receiveShadow = true;
+            g.add(gable);
+          });
+          // Gap-Free Sloped Gabled Fortnite Shingled Roof (exact trigonometry match to gable walls)
+          const roofSlope = Math.atan2(peakH, halfW);
+          const panelLen = Math.hypot(halfW, peakH) + 0.55;
+          const leftRoof = new THREE.Mesh(new THREE.BoxGeometry(panelLen, 0.3, d + 0.9), shingleMat);
+          leftRoof.position.set(-halfW / 2 - 0.08, h + peakH / 2 + 0.06, 0);
+          leftRoof.rotation.z = roofSlope; leftRoof.castShadow = true; g.add(leftRoof);
+          const rightRoof = new THREE.Mesh(new THREE.BoxGeometry(panelLen, 0.3, d + 0.9), shingleMat);
+          rightRoof.position.set(halfW / 2 + 0.08, h + peakH / 2 + 0.06, 0);
+          rightRoof.rotation.z = -roofSlope; rightRoof.castShadow = true; g.add(rightRoof);
+          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, d + 0.96), trimMat);
+          ridge.position.set(0, h + peakH + 0.08, 0); g.add(ridge);
 
           g.position.set(hx, 0, hz);
           sc.add(g);
