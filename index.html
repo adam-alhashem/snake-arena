@@ -792,6 +792,49 @@
             <button id="btnHubPlayFight" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm active:scale-95 transition-all cursor-pointer">Play</button>
           </div>
         </div>
+        <!-- Card 7: Battle Island (Fortnite-style 3D Battle Royale) -->
+        <div class="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all overflow-hidden flex flex-col">
+          <div class="h-44 relative bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-800 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 260 150" class="w-full h-full">
+              <defs>
+                <linearGradient id="brSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="55%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#7e22ce"/>
+                </linearGradient>
+              </defs>
+              <rect width="260" height="150" fill="url(#brSkyGrad)"/>
+              <!-- Shrinking Storm Ring Glow -->
+              <circle cx="130" cy="115" r="95" fill="none" stroke="#c084fc" stroke-width="5" stroke-dasharray="10 6" opacity="0.75"/>
+              <!-- Ocean & Island -->
+              <rect x="0" y="106" width="260" height="44" fill="#0284c7" opacity="0.85"/>
+              <ellipse cx="130" cy="116" rx="96" ry="26" fill="#22c55e"/>
+              <polygon points="62,112 96,62 132,112" fill="#15803d"/>
+              <polygon points="118,112 158,52 198,112" fill="#166534"/>
+              <!-- Wooden Ramp & Wall -->
+              <polygon points="110,110 132,88 136,92 114,114" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <rect x="134" y="88" width="18" height="22" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+              <!-- Golden Loot Chest -->
+              <rect x="86" y="100" width="14" height="10" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+              <!-- Flying Battle Bus -->
+              <ellipse cx="186" cy="30" rx="18" ry="12" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/>
+              <rect x="172" y="45" width="28" height="11" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
+              <line x1="178" y1="40" x2="176" y2="45" stroke="#e2e8f0" stroke-width="1.5"/>
+              <line x1="194" y1="40" x2="196" y2="45" stroke="#e2e8f0" stroke-width="1.5"/>
+            </svg>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-purple-600/90 text-white text-[11px] font-black shadow">Battle Royale</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-black text-slate-900">Battle Island</h2>
+                <span id="hubStatBR" class="text-[11px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg">Best: 0 Victory Royales</span>
+              </div>
+              <p class="text-xs font-medium text-slate-500">Drop onto a 3D Battle Royale island with your custom avatar. Loot chests, build walls &amp; ramps, outrun the Storm, and win Victory Royale.</p>
+            </div>
+            <button id="btnHubPlayBR" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm active:scale-95 transition-all cursor-pointer">Play</button>
+          </div>
+        </div>
       </div>
       <div class="h-16 shrink-0"></div>
     </div>
@@ -1391,7 +1434,118 @@
   <!-- ========================================================================= -->
   <!-- FULL-SCREEN GAME STAGE (MEGA OBBY, MONEY TYCOON, DISASTER SURVIVAL)       -->
   <!-- ========================================================================= -->
-  <div id="miniGameModal" class="fixed inset-0 z-[72] bg-slate-950 w-full h-[100dvh] overflow-hidden hidden">
+  
+  <!-- =========================================================================
+       BATTLE ISLAND — 3D FORTNITE-STYLE BATTLE ROYALE MODAL
+       ========================================================================= -->
+  <div id="brGameModal" class="fixed inset-0 z-[74] bg-slate-950 w-full h-[100dvh] overflow-hidden hidden select-none">
+    <div id="br3DContainer" class="absolute inset-0 w-full h-full touch-none"></div>
+
+    <!-- Storm Damage Screen Vignette -->
+    <div id="brStormVignette" class="pointer-events-none absolute inset-0 transition-opacity duration-200 opacity-0" style="box-shadow: inset 0 0 90px 28px rgba(168,85,247,0.75);"></div>
+
+    <!-- Center Reticle -->
+    <div id="brCrosshair" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center">
+      <div class="w-1.5 h-1.5 rounded-full bg-white shadow"></div>
+      <div class="absolute w-5 h-0.5 bg-white/80"></div>
+      <div class="absolute h-5 w-0.5 bg-white/80"></div>
+    </div>
+
+    <!-- Top Roblox-Style HUD Bar -->
+    <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="flex items-center gap-2 pointer-events-auto flex-wrap">
+        <button id="btnCloseBR" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-white text-xs font-black shadow-lg active:scale-95 cursor-pointer">← Games</button>
+        <div class="px-3.5 py-2 rounded-2xl bg-slate-900/85 border border-white/15 text-white text-xs font-black flex items-center gap-3 shadow-lg">
+          <span class="text-sky-300">Battle Island</span>
+          <span class="text-emerald-400">Alive: <b id="brAliveCount">16</b></span>
+          <span class="text-amber-300">Elims: <b id="brElimsCount">0</b></span>
+          <span class="text-orange-300">Wood: <b id="brWoodCount">60</b></span>
+          <span class="text-purple-300">V-Stars: <b id="brStarsCount">0</b></span>
+        </div>
+        <button id="btnBRRestart" type="button" class="px-3 py-2 rounded-2xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-white text-xs font-black shadow-lg active:scale-95 cursor-pointer">Restart</button>
+      </div>
+
+      <!-- Live Storm Minimap -->
+      <div class="flex flex-col items-end gap-1.5 pointer-events-none">
+        <canvas id="brMinimap" width="136" height="136" class="rounded-2xl border-2 border-white/25 bg-slate-900/85 shadow-xl"></canvas>
+        <div id="brStormStatus" class="px-2.5 py-1 rounded-xl bg-purple-950/85 border border-purple-400/40 text-purple-200 text-[11px] font-black shadow">Storm Closing</div>
+      </div>
+    </div>
+
+    <!-- Kill Feed -->
+    <div id="brKillFeed" class="pointer-events-none absolute top-20 left-3 z-20 flex flex-col gap-1 max-w-xs"></div>
+
+    <!-- Action Prompt (Loot Chest) -->
+    <div id="brLootPrompt" class="pointer-events-none hidden absolute bottom-36 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow-lg">Press E to Open Loot Chest</div>
+
+    <!-- Bottom Center: Shield + HP + 4-Slot Fortnite Hotbar -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-[92vw] max-w-md pointer-events-auto">
+      <div class="w-full bg-slate-900/85 border border-white/15 rounded-2xl p-2 flex flex-col gap-1.5 shadow-xl">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-black text-sky-300 w-12">Shield</span>
+          <div class="flex-1 h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="brShieldBar" class="h-full bg-sky-400 transition-all duration-150" style="width: 50%"></div>
+          </div>
+          <span id="brShieldText" class="text-[11px] font-black text-sky-200 w-8 text-right">50</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-black text-emerald-300 w-12">Health</span>
+          <div class="flex-1 h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="brHpBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 100%"></div>
+          </div>
+          <span id="brHpText" class="text-[11px] font-black text-emerald-200 w-8 text-right">100</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 w-full">
+        <button id="brSlot1" type="button" class="py-2 px-2 rounded-xl bg-slate-900/90 border-2 border-slate-600 text-white text-[11px] font-black cursor-pointer active:scale-95">1 Pickaxe</button>
+        <button id="brSlot2" type="button" class="py-2 px-2 rounded-xl bg-sky-600/90 border-2 border-amber-300 text-white text-[11px] font-black cursor-pointer active:scale-95">2 AR</button>
+        <button id="brSlot3" type="button" class="py-2 px-2 rounded-xl bg-slate-900/90 border-2 border-slate-600 text-white text-[11px] font-black cursor-pointer active:scale-95">3 Shotgun</button>
+        <button id="brSlot4" type="button" class="py-2 px-2 rounded-xl bg-slate-900/90 border-2 border-slate-600 text-white text-[11px] font-black cursor-pointer active:scale-95">4 Shield (<span id="brPotionsCount">2</span>)</button>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-3 text-[11px] font-bold text-white/80 bg-slate-950/60 px-3 py-1 rounded-full">
+        <span>WASD Move</span>
+        <span>Space Jump</span>
+        <span>Click / J Shoot</span>
+        <span>Q Build Wall</span>
+        <span>F Build Ramp</span>
+        <span>E Chest</span>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Right-Side Action Buttons -->
+    <div id="brTouchControls" class="absolute right-3 bottom-32 z-20 flex flex-col gap-2 pointer-events-auto">
+      <button id="btnBRFire" type="button" class="w-16 h-16 rounded-full bg-rose-600/90 active:bg-rose-500 border-2 border-rose-300 text-white text-xs font-black shadow-xl">FIRE</button>
+      <div class="flex gap-2">
+        <button id="btnBRWall" type="button" class="w-14 h-11 rounded-xl bg-amber-600/90 active:bg-amber-500 border border-amber-300 text-white text-[11px] font-black shadow-lg">WALL</button>
+        <button id="btnBRRamp" type="button" class="w-14 h-11 rounded-xl bg-amber-700/90 active:bg-amber-600 border border-amber-300 text-white text-[11px] font-black shadow-lg">RAMP</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnBRJump" type="button" class="w-14 h-11 rounded-xl bg-emerald-600/90 active:bg-emerald-500 border border-emerald-300 text-white text-[11px] font-black shadow-lg">JUMP</button>
+        <button id="btnBRChest" type="button" class="w-14 h-11 rounded-xl bg-yellow-500/90 active:bg-yellow-400 border border-yellow-200 text-slate-950 text-[11px] font-black shadow-lg">LOOT</button>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Left Floating Joystick Pad -->
+    <div id="brTouchStickBase" class="sm:hidden absolute left-4 bottom-36 z-20 w-28 h-28 rounded-full bg-slate-900/45 border-2 border-white/30 touch-none flex items-center justify-center">
+      <div id="brTouchStickKnob" class="w-11 h-11 rounded-full bg-white/80 shadow-lg pointer-events-none"></div>
+    </div>
+
+    <!-- Victory Royale / Eliminated Overlay -->
+    <div id="brEndOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-gradient-to-b from-slate-900 to-indigo-950 border-2 border-sky-400/50 rounded-3xl p-6 max-w-sm w-full text-center text-white shadow-2xl flex flex-col gap-4">
+        <div id="brEndBadge" class="text-xs font-black uppercase tracking-widest text-amber-300">#1 / 16</div>
+        <h2 id="brEndTitle" class="text-3xl font-black text-sky-300">VICTORY ROYALE!</h2>
+        <p id="brEndSummary" class="text-sm font-bold text-slate-200">Eliminations: 0 | V-Stars Earned: +100</p>
+        <div class="flex gap-2.5">
+          <button id="btnBRPlayAgain" type="button" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer active:scale-95">Play Again</button>
+          <button id="btnBRBackLobby" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-black text-sm cursor-pointer active:scale-95">← Games</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<div id="miniGameModal" class="fixed inset-0 z-[72] bg-slate-950 w-full h-[100dvh] overflow-hidden hidden">
     <!-- 100% Edge-to-Edge Full-Screen Game Canvas (2D + Real WebGL 3D) -->
     <div class="relative w-full h-full bg-slate-950 overflow-hidden">
       <canvas id="miniGameCanvas" width="580" height="340" class="w-full h-full block cursor-pointer touch-none"></canvas>
@@ -7987,6 +8141,8 @@
       if (sCar && typeof carBestDist !== 'undefined') sCar.textContent = `Best: ${carBestDist}m`;
       const sFight = document.getElementById('hubStatFight');
       if (sFight && typeof fightBestWins !== 'undefined') sFight.textContent = `Best: ${fightBestWins} Wins`;
+      const sBR = document.getElementById('hubStatBR');
+      if (sBR && typeof brBestWins !== 'undefined') sBR.textContent = `Best: ${brBestWins} Victory Royales`;
       if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
       if (typeof renderFriendsUI === 'function') renderFriendsUI();
       if (typeof updateOnlineRoomUI === 'function') updateOnlineRoomUI();
@@ -10572,6 +10728,11 @@
         "Disaster Survival": "النجاة من الكوارث",
         "Paris Racing": "سباق باريس",
         "Arena Fighters": "مقاتلو الحلبة",
+        "Battle Island": "جزيرة المعركة",
+        "Battle Royale": "باتل رويال",
+        "Drop onto a 3D Battle Royale island with your custom avatar. Loot chests, build walls & ramps, outrun the Storm, and win Victory Royale.": "انزل إلى جزيرة باتل رويال ثلاثية الأبعاد بشخصيتك المخصصة. افتح الصناديق، ابنِ الجدران والمنحدرات، اهرب من العاصفة وفز بالنصر الملكي.",
+        "Play Again": "العب مجدداً",
+        "VICTORY ROYALE!": "نصر ملكي!",
         "Save": "حفظ",
         "Restart": "إعادة",
         "Full": "ملء الشاشة",
@@ -10806,6 +10967,7 @@
       const base = (langCode || 'en').split('-')[0];
       if (base === 'ar') {
         if (/^Best:\s*([\d,]+)\s*Wins$/.test(text)) return text.replace(/^Best:\s*([\d,]+)\s*Wins$/, 'الأفضل: $1 انتصارات');
+        if (/^Best:\s*([\d,]+)\s*Victory Royales$/.test(text)) return text.replace(/^Best:\s*([\d,]+)\s*Victory Royales$/, 'الأفضل: $1 فوز ملكي');
         if (/^Best:\s*([\d,]+)s$/.test(text)) return text.replace(/^Best:\s*([\d,]+)s$/, 'الأفضل: $1 ث');
         if (/^Best:\s*([\d,]+)m$/.test(text)) return text.replace(/^Best:\s*([\d,]+)m$/, 'الأفضل: $1 م');
         if (/^Best:\s*([\d,]+)$/.test(text)) return text.replace(/^Best:\s*([\d,]+)$/, 'الأفضل: $1');
@@ -13201,6 +13363,8 @@
       fightCoins = parseInt(localStorage.getItem('snakeHubFightCoins_v1') || '0', 10) || 0;
       fightBestWins = parseInt(localStorage.getItem('snakeHubFightBest_v1') || '0', 10) || 0;
     var fightCoins = parseInt(localStorage.getItem('snakeHubFightCoins_v1') || '0', 10) || 0;
+    var brBestWins = parseInt(localStorage.getItem('snakeBRBestWins_v1') || '0', 10) || 0;
+    var brStars = parseInt(localStorage.getItem('snakeBRStars_v1') || '0', 10) || 0;
     var fightBestWins = parseInt(localStorage.getItem('snakeHubFightBest_v1') || '0', 10) || 0;
     let carCoins = parseInt(localStorage.getItem('snakeHubCarCoins_v1') || '0', 10) || 0;
     let carSavedRun = (() => {
@@ -14903,6 +15067,7 @@
 
     function closeMiniGameModal() {
       if (miniGameModal) miniGameModal.classList.add('hidden');
+      if (typeof closeBRGame === 'function') closeBRGame(true);
       if (typeof stopCarEngineSound === 'function') stopCarEngineSound();
       if (miniGameRafId) {
         cancelAnimationFrame(miniGameRafId);
@@ -14930,6 +15095,8 @@
     if (btnHubPlayCar) btnHubPlayCar.addEventListener('click', () => openMiniGameModal('car'));
     const btnHubPlayFight = document.getElementById('btnHubPlayFight');
     if (btnHubPlayFight) btnHubPlayFight.addEventListener('click', () => openMiniGameModal('fight'));
+    const btnHubPlayBR = document.getElementById('btnHubPlayBR');
+    if (btnHubPlayBR) btnHubPlayBR.addEventListener('click', () => { if (typeof openBRGame === 'function') openBRGame(); });
     if (btnHubEditProfile) btnHubEditProfile.addEventListener('click', showProfileSetupPage);
     if (btnHubSignOut) {
       btnHubSignOut.addEventListener('click', () => {
@@ -19685,6 +19852,948 @@
 
     // Show the World Map Language Picker first before the Player Profile page
     showLanguageMapPage();
+  
+    // =========================================================================
+    // BATTLE ISLAND — 3D FORTNITE-STYLE BATTLE ROYALE ENGINE
+    // =========================================================================
+    const brState = {
+      active: false,
+      inited: false,
+      rafId: null,
+      lastTs: 0,
+      scene: null,
+      camera: null,
+      renderer: null,
+      pGrp: null,
+      px: 0, py: 0, pz: 0,
+      vx: 0, vy: 0, vz: 0,
+      yaw: 0,
+      pitch: 0.22,
+      onGround: true,
+      hp: 100,
+      shield: 50,
+      wood: 60,
+      potions: 2,
+      slot: 2, // 1=Pickaxe, 2=AR, 3=Shotgun, 4=Shield
+      elims: 0,
+      fireCd: 0,
+      buildCd: 0,
+      stormRadius: 78,
+      stormMinRadius: 7,
+      stormCenterX: 0,
+      stormCenterZ: 0,
+      stormMesh: null,
+      stormTick: 0,
+      gameOver: false,
+      keys: {},
+      stickX: 0,
+      stickY: 0,
+      dragging: false,
+      lastMouseX: 0,
+      lastMouseY: 0,
+      trees: [],
+      rocks: [],
+      chests: [],
+      builds: [],
+      bots: [],
+      bullets: [],
+      weaponMesh: null,
+      botNames: ['Nova', 'Vortex', 'Blaze', 'Kairo', 'Zephyr', 'Rift', 'Echo', 'Orion', 'Titan', 'Nyx', 'Valkyrie', 'Drift', 'Shadow', 'Apex', 'Comet']
+    };
+
+    function brPlaySfx(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'ar') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'shotgun') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now); osc.stop(now + 0.19);
+        } else if (type === 'build') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(460, now + 0.07);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'chest') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'elim') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.07);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function brPushKillFeed(text, isPlayer) {
+      const feed = document.getElementById('brKillFeed');
+      if (!feed) return;
+      const item = document.createElement('div');
+      item.className = isPlayer
+        ? 'px-3 py-1 rounded-xl bg-amber-400/90 text-slate-950 text-[11px] font-black shadow'
+        : 'px-3 py-1 rounded-xl bg-slate-900/80 border border-white/10 text-slate-200 text-[11px] font-bold shadow';
+      item.textContent = text;
+      feed.prepend(item);
+      while (feed.children.length > 4) feed.removeChild(feed.lastChild);
+      setTimeout(() => { if (item.parentNode) item.parentNode.removeChild(item); }, 4500);
+    }
+
+    function brSelectSlot(slotNum) {
+      brState.slot = slotNum;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('brSlot' + i);
+        if (!el) continue;
+        if (i === slotNum) {
+          el.className = 'py-2 px-2 rounded-xl bg-sky-600/95 border-2 border-amber-300 text-white text-[11px] font-black cursor-pointer active:scale-95';
+        } else {
+          el.className = 'py-2 px-2 rounded-xl bg-slate-900/90 border-2 border-slate-600 text-white text-[11px] font-black cursor-pointer active:scale-95';
+        }
+      }
+      if (slotNum === 4) brUseShieldPotion();
+    }
+
+    function brUseShieldPotion() {
+      if (brState.gameOver || brState.potions <= 0 || brState.shield >= 100) return;
+      brState.potions--;
+      brState.shield = Math.min(100, brState.shield + 50);
+      brPlaySfx('chest');
+      brUpdateHUD();
+    }
+
+    function brUpdateHUD() {
+      const aliveBots = brState.bots.filter(b => b.alive).length;
+      const aliveTotal = aliveBots + (brState.hp > 0 ? 1 : 0);
+      const elAlive = document.getElementById('brAliveCount');
+      const elElims = document.getElementById('brElimsCount');
+      const elWood = document.getElementById('brWoodCount');
+      const elStars = document.getElementById('brStarsCount');
+      const elPot = document.getElementById('brPotionsCount');
+      const elHpBar = document.getElementById('brHpBar');
+      const elHpTxt = document.getElementById('brHpText');
+      const elShBar = document.getElementById('brShieldBar');
+      const elShTxt = document.getElementById('brShieldText');
+      if (elAlive) elAlive.textContent = String(aliveTotal);
+      if (elElims) elElims.textContent = String(brState.elims);
+      if (elWood) elWood.textContent = String(brState.wood);
+      if (elStars) elStars.textContent = String(brStars);
+      if (elPot) elPot.textContent = String(brState.potions);
+      if (elHpBar) elHpBar.style.width = Math.max(0, Math.round(brState.hp)) + '%';
+      if (elHpTxt) elHpTxt.textContent = String(Math.max(0, Math.round(brState.hp)));
+      if (elShBar) elShBar.style.width = Math.max(0, Math.round(brState.shield)) + '%';
+      if (elShTxt) elShTxt.textContent = String(Math.max(0, Math.round(brState.shield)));
+    }
+
+    function brInit3D() {
+      const container = document.getElementById('br3DContainer');
+      if (brState.inited || typeof THREE === 'undefined' || !container) return;
+      brState.inited = true;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#38bdf8');
+      scene.fog = new THREE.Fog('#7dd3fc', 48, 145);
+
+      const camera = new THREE.PerspectiveCamera(60, Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight), 0.1, 220);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x166534, 0.95);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.25);
+      sun.position.set(45, 75, 35);
+      sun.castShadow = true;
+      sun.shadow.mapSize.width = 1024;
+      sun.shadow.mapSize.height = 1024;
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 190;
+      sun.shadow.camera.left = -85;
+      sun.shadow.camera.right = 85;
+      sun.shadow.camera.top = 85;
+      sun.shadow.camera.bottom = -85;
+      scene.add(sun);
+
+      // Turquoise ocean plane
+      const ocean = new THREE.Mesh(
+        new THREE.PlaneGeometry(420, 420),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, metalness: 0.15 })
+      );
+      ocean.rotation.x = -Math.PI / 2;
+      ocean.position.y = -0.65;
+      scene.add(ocean);
+
+      // Sandy beach ring
+      const beach = new THREE.Mesh(
+        new THREE.CylinderGeometry(82, 86, 0.8, 48),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.95 })
+      );
+      beach.position.y = -0.45;
+      beach.receiveShadow = true;
+      scene.add(beach);
+
+      // Lush grassy island plateau
+      const island = new THREE.Mesh(
+        new THREE.CylinderGeometry(74, 79, 0.8, 48),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 })
+      );
+      island.position.y = -0.35;
+      island.receiveShadow = true;
+      scene.add(island);
+
+      // Decorative dirt roads crossing the island
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.95 });
+      const road1 = new THREE.Mesh(new THREE.BoxGeometry(7, 0.06, 130), roadMat);
+      road1.position.y = 0.06; road1.receiveShadow = true; scene.add(road1);
+      const road2 = new THREE.Mesh(new THREE.BoxGeometry(130, 0.06, 7), roadMat);
+      road2.position.y = 0.06; road2.receiveShadow = true; scene.add(road2);
+
+      // Shrinking purple Storm Cylinder
+      const stormGeo = new THREE.CylinderGeometry(1, 1, 55, 48, 1, true);
+      const stormMat = new THREE.MeshBasicMaterial({
+        color: 0xa855f7, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false
+      });
+      const stormMesh = new THREE.Mesh(stormGeo, stormMat);
+      stormMesh.position.y = 26;
+      scene.add(stormMesh);
+
+      brState.scene = scene;
+      brState.camera = camera;
+      brState.renderer = renderer;
+      brState.stormMesh = stormMesh;
+
+      // Mouse look on canvas
+      renderer.domElement.addEventListener('mousedown', (e) => {
+        if (!brState.active || brState.gameOver) return;
+        if (e.button === 0) {
+          brState.dragging = true;
+          brState.lastMouseX = e.clientX;
+          brState.lastMouseY = e.clientY;
+          brPlayerFire();
+        }
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!brState.active || !brState.dragging) return;
+        const dx = e.clientX - brState.lastMouseX;
+        const dy = e.clientY - brState.lastMouseY;
+        brState.lastMouseX = e.clientX;
+        brState.lastMouseY = e.clientY;
+        brState.yaw -= dx * 0.0055;
+        brState.pitch = Math.max(-0.25, Math.min(0.65, brState.pitch + dy * 0.004));
+      });
+      window.addEventListener('mouseup', () => { brState.dragging = false; });
+
+      // Touch drag to rotate camera on the right half of canvas
+      let touchLookId = null, lastTX = 0, lastTY = 0;
+      renderer.domElement.addEventListener('touchstart', (e) => {
+        if (!brState.active) return;
+        for (const t of e.changedTouches) {
+          if (touchLookId === null && t.clientX > window.innerWidth * 0.35) {
+            touchLookId = t.identifier;
+            lastTX = t.clientX; lastTY = t.clientY;
+          }
+        }
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchmove', (e) => {
+        if (!brState.active || touchLookId === null) return;
+        for (const t of e.changedTouches) {
+          if (t.identifier === touchLookId) {
+            brState.yaw -= (t.clientX - lastTX) * 0.007;
+            brState.pitch = Math.max(-0.2, Math.min(0.6, brState.pitch + (t.clientY - lastTY) * 0.005));
+            lastTX = t.clientX; lastTY = t.clientY;
+          }
+        }
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchend', (e) => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === touchLookId) touchLookId = null;
+        }
+      }, { passive: true });
+    }
+
+    function brClearDynamicObjects() {
+      const sc = brState.scene;
+      if (!sc) return;
+      [...brState.trees, ...brState.rocks, ...brState.chests, ...brState.builds, ...brState.bots, ...brState.bullets].forEach(o => {
+        if (o && o.mesh) sc.remove(o.mesh);
+      });
+      if (brState.pGrp) sc.remove(brState.pGrp);
+      brState.trees = [];
+      brState.rocks = [];
+      brState.chests = [];
+      brState.builds = [];
+      brState.bots = [];
+      brState.bullets = [];
+    }
+
+    function brResetMatch() {
+      brInit3D();
+      brClearDynamicObjects();
+
+      const sc = brState.scene;
+      brState.px = 0; brState.py = 0; brState.pz = 14;
+      brState.vx = 0; brState.vy = 0; brState.vz = 0;
+      brState.yaw = 0; brState.pitch = 0.22;
+      brState.onGround = true;
+      brState.hp = 100; brState.shield = 50;
+      brState.wood = 60; brState.potions = 2;
+      brState.elims = 0; brState.fireCd = 0; brState.buildCd = 0;
+      brState.stormRadius = 78;
+      brState.stormCenterX = (Math.random() - 0.5) * 26;
+      brState.stormCenterZ = (Math.random() - 0.5) * 26;
+      brState.gameOver = false;
+      brState.keys = {};
+      brState.stickX = 0; brState.stickY = 0;
+
+      const endOv = document.getElementById('brEndOverlay');
+      if (endOv) endOv.classList.add('hidden');
+      const feed = document.getElementById('brKillFeed');
+      if (feed) feed.innerHTML = '';
+
+      // Player 3D Custom Avatar
+      if (typeof build3DCharacterGroup === 'function') {
+        const built = build3DCharacterGroup(avatarConfig);
+        brState.pGrp = built.group;
+      } else {
+        brState.pGrp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 1.8, 0.6),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+        );
+      }
+      brState.pGrp.position.set(brState.px, brState.py, brState.pz);
+      sc.add(brState.pGrp);
+
+      // Spawn 34 Pine Trees
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      for (let i = 0; i < 34; i++) {
+        const ang = (i / 34) * Math.PI * 2 + Math.random() * 0.25;
+        const r = 14 + Math.random() * 54;
+        const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+        if (Math.abs(x) < 5 || Math.abs(z) < 5) continue;
+        const g = new THREE.Group();
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 2.8, 7), trunkMat);
+        tr.position.y = 1.4; tr.castShadow = true; g.add(tr);
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.2, 7), leafMat);
+        c1.position.y = 3.6; c1.castShadow = true; g.add(c1);
+        const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.5, 7), leafMat);
+        c2.position.y = 5.3; c2.castShadow = true; g.add(c2);
+        g.position.set(x, 0, z);
+        sc.add(g);
+        brState.trees.push({ x, z, r: 0.9, hp: 60, mesh: g });
+      }
+
+      // Spawn 14 Rocks
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
+      for (let i = 0; i < 14; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = 10 + Math.random() * 56;
+        const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25 + Math.random() * 0.6, 0), rockMat);
+        m.position.set(x, 0.9, z); m.castShadow = true; m.receiveShadow = true;
+        sc.add(m);
+        brState.rocks.push({ x, z, r: 1.4, hp: 80, mesh: m });
+      }
+
+      // Spawn 12 Golden Loot Chests
+      const chestMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.45, roughness: 0.3, emissive: 0x854d0e, emissiveIntensity: 0.35 });
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + 0.2;
+        const r = 10 + Math.random() * 48;
+        const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.95, 0.9), chestMat);
+        m.position.set(x, 0.5, z); m.castShadow = true;
+        sc.add(m);
+        brState.chests.push({ x, z, opened: false, mesh: m });
+      }
+
+      // Spawn 15 AI Battle Royale Bots
+      for (let i = 0; i < 15; i++) {
+        const ang = (i / 15) * Math.PI * 2;
+        const r = 24 + Math.random() * 40;
+        const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+        const bName = brState.botNames[i % brState.botNames.length];
+        let bMesh;
+        if (typeof build3DCharacterGroup === 'function' && typeof generateAvatarForFriendName === 'function') {
+          bMesh = build3DCharacterGroup(generateAvatarForFriendName(bName)).group;
+        } else {
+          bMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.9, 1.8, 0.6),
+            new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+          );
+        }
+        bMesh.position.set(x, 0, z);
+        sc.add(bMesh);
+        brState.bots.push({
+          name: bName, x, y: 0, z, yaw: Math.random() * Math.PI * 2,
+          hp: 100, alive: true, fireCd: 0.8 + Math.random() * 1.5,
+          wanderAngle: Math.random() * Math.PI * 2, wanderTimer: 1 + Math.random() * 2,
+          mesh: bMesh
+        });
+      }
+
+      brSelectSlot(2);
+      brUpdateHUD();
+    }
+
+    function brSpawnBuild(type) {
+      if (brState.gameOver || brState.buildCd > 0) return;
+      if (brState.wood < 10) return;
+      brState.wood -= 10;
+      brState.buildCd = 0.22;
+      const dist = 3.2;
+      const bx = brState.px - Math.sin(brState.yaw) * dist;
+      const bz = brState.pz - Math.cos(brState.yaw) * dist;
+      const woodMat = new THREE.MeshStandardMaterial({ color: type === 'wall' ? 0xb45309 : 0xd97706, roughness: 0.85 });
+      let mesh;
+      if (type === 'wall') {
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.35), woodMat);
+        mesh.position.set(bx, brState.py + 1.6, bz);
+        mesh.rotation.y = brState.yaw;
+      } else {
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.3, 4.4), woodMat);
+        mesh.position.set(bx, brState.py + 1.35, bz);
+        mesh.rotation.order = 'YXZ';
+        mesh.rotation.y = brState.yaw;
+        mesh.rotation.x = 0.56;
+      }
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      brState.scene.add(mesh);
+      brState.builds.push({ type, x: bx, y: brState.py, z: bz, yaw: brState.yaw, hp: 140, mesh });
+      brPlaySfx('build');
+      brUpdateHUD();
+    }
+
+    function brSpawnBullet(x, y, z, dx, dy, dz, owner, dmg, colorHex) {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 6, 6),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      m.position.set(x, y, z);
+      brState.scene.add(m);
+      brState.bullets.push({ x, y, z, dx, dy, dz, owner, dmg, life: 1.4, mesh: m });
+    }
+
+    function brPlayerFire() {
+      if (brState.gameOver || brState.fireCd > 0) return;
+      if (brState.slot === 4) { brUseShieldPotion(); return; }
+
+      const dirX = -Math.sin(brState.yaw) * Math.cos(brState.pitch * 0.4);
+      const dirY = -Math.sin(brState.pitch * 0.45);
+      const dirZ = -Math.cos(brState.yaw) * Math.cos(brState.pitch * 0.4);
+
+      if (brState.slot === 1) {
+        // Pickaxe harvest nearby trees/rocks or melee bots
+        brState.fireCd = 0.32;
+        brPlaySfx('pick');
+        for (let i = brState.trees.length - 1; i >= 0; i--) {
+          const t = brState.trees[i];
+          if (Math.hypot(t.x - brState.px, t.z - brState.pz) < 4.5) {
+            t.hp -= 30;
+            brState.wood += 20;
+            if (t.hp <= 0) { brState.scene.remove(t.mesh); brState.trees.splice(i, 1); }
+            brUpdateHUD();
+            return;
+          }
+        }
+        for (let i = brState.rocks.length - 1; i >= 0; i--) {
+          const r = brState.rocks[i];
+          if (Math.hypot(r.x - brState.px, r.z - brState.pz) < 4.5) {
+            r.hp -= 30;
+            brState.wood += 15;
+            if (r.hp <= 0) { brState.scene.remove(r.mesh); brState.rocks.splice(i, 1); }
+            brUpdateHUD();
+            return;
+          }
+        }
+        brState.bots.forEach(b => {
+          if (b.alive && Math.hypot(b.x - brState.px, b.z - brState.pz) < 3.6) {
+            brDamageBot(b, 30, 'player');
+          }
+        });
+      } else if (brState.slot === 2) {
+        // Assault Rifle
+        brState.fireCd = 0.14;
+        brPlaySfx('ar');
+        brSpawnBullet(brState.px, brState.py + 1.45, brState.pz, dirX * 72, dirY * 72, dirZ * 72, 'player', 22, 0xfef08a);
+      } else if (brState.slot === 3) {
+        // Pump Shotgun (5 pellets)
+        brState.fireCd = 0.62;
+        brPlaySfx('shotgun');
+        for (let p = 0; p < 5; p++) {
+          const sx = (Math.random() - 0.5) * 0.16;
+          const sy = (Math.random() - 0.5) * 0.1;
+          const sz = (Math.random() - 0.5) * 0.16;
+          brSpawnBullet(brState.px, brState.py + 1.4, brState.pz, (dirX + sx) * 58, (dirY + sy) * 58, (dirZ + sz) * 58, 'player', 16, 0xfb923c);
+        }
+      }
+    }
+
+    function brOpenNearbyChest() {
+      if (brState.gameOver) return;
+      for (const c of brState.chests) {
+        if (!c.opened && Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) {
+          c.opened = true;
+          brState.scene.remove(c.mesh);
+          brState.wood += 40;
+          brState.potions += 1;
+          brState.shield = Math.min(100, brState.shield + 25);
+          brPlaySfx('chest');
+          brPushKillFeed('Loot Chest Opened! +40 Wood & +1 Shield', true);
+          brUpdateHUD();
+          return;
+        }
+      }
+    }
+
+    function brDamageBot(bot, dmg, attacker) {
+      if (!bot.alive) return;
+      bot.hp -= dmg;
+      if (bot.hp <= 0) {
+        bot.alive = false;
+        brState.scene.remove(bot.mesh);
+        if (attacker === 'player') {
+          brState.elims++;
+          brState.wood += 30;
+          brState.potions += 1;
+          brStars += 15;
+          try { localStorage.setItem('snakeBRStars_v1', String(brStars)); } catch (e) {}
+          brPlaySfx('elim');
+          const myName = (playerProfile && playerProfile.name) ? playerProfile.name : 'You';
+          brPushKillFeed(`${myName} eliminated ${bot.name}! (+15 V-Stars)`, true);
+        } else {
+          brPushKillFeed(`${attacker} eliminated ${bot.name}`, false);
+        }
+        brUpdateHUD();
+        const remaining = brState.bots.filter(b => b.alive).length;
+        if (remaining === 0 && brState.hp > 0 && !brState.gameOver) {
+          brEndMatch(true);
+        }
+      }
+    }
+
+    function brDamagePlayer(dmg, sourceName) {
+      if (brState.gameOver) return;
+      if (brState.shield > 0) {
+        const absorbed = Math.min(brState.shield, dmg);
+        brState.shield -= absorbed;
+        dmg -= absorbed;
+      }
+      if (dmg > 0) brState.hp = Math.max(0, brState.hp - dmg);
+      brUpdateHUD();
+      if (brState.hp <= 0) {
+        brPushKillFeed(`${sourceName} eliminated you!`, false);
+        brEndMatch(false);
+      }
+    }
+
+    function brEndMatch(won) {
+      brState.gameOver = true;
+      const aliveBots = brState.bots.filter(b => b.alive).length;
+      const rank = won ? 1 : (aliveBots + 1);
+      const bonus = won ? 100 : (brState.elims * 10);
+      if (won) {
+        brBestWins++;
+        brStars += 100;
+        try {
+          localStorage.setItem('snakeBRBestWins_v1', String(brBestWins));
+          localStorage.setItem('snakeBRStars_v1', String(brStars));
+        } catch (e) {}
+        brPlaySfx('chest');
+      }
+      const ov = document.getElementById('brEndOverlay');
+      const badge = document.getElementById('brEndBadge');
+      const title = document.getElementById('brEndTitle');
+      const summary = document.getElementById('brEndSummary');
+      if (badge) badge.textContent = `#${rank} / 16`;
+      if (title) {
+        title.textContent = won ? 'VICTORY ROYALE!' : 'ELIMINATED';
+        title.className = won ? 'text-3xl font-black text-amber-300' : 'text-3xl font-black text-rose-400';
+      }
+      if (summary) summary.textContent = `Eliminations: ${brState.elims} | V-Stars Earned: +${bonus}`;
+      if (ov) ov.classList.remove('hidden');
+      if (typeof updatePlatformHomeStats === 'function') updatePlatformHomeStats();
+      if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
+    }
+
+    function brDrawMinimap() {
+      const cv = document.getElementById('brMinimap');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, sc = (w * 0.44) / 80;
+      ctx.clearRect(0, 0, w, h);
+      // Ocean
+      ctx.fillStyle = '#0369a1';
+      ctx.fillRect(0, 0, w, h);
+      // Island
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.arc(cx, cy, 74 * sc, 0, Math.PI * 2); ctx.fill();
+      // Storm Circle
+      const sx = cx + brState.stormCenterX * sc;
+      const sy = cy + brState.stormCenterZ * sc;
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx, sy, brState.stormRadius * sc, 0, Math.PI * 2); ctx.stroke();
+      // Chests
+      ctx.fillStyle = '#facc15';
+      for (const c of brState.chests) {
+        if (!c.opened) ctx.fillRect(cx + c.x * sc - 1.5, cy + c.z * sc - 1.5, 3, 3);
+      }
+      // Alive bots
+      ctx.fillStyle = '#f43f5e';
+      for (const b of brState.bots) {
+        if (b.alive) {
+          ctx.beginPath(); ctx.arc(cx + b.x * sc, cy + b.z * sc, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Player dot
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx + brState.px * sc, cy + brState.pz * sc, 3.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function brGameLoop(ts) {
+      if (!brState.active) return;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - (brState.lastTs || ts)) / 1000));
+      brState.lastTs = ts;
+
+      if (!brState.gameOver) {
+        brState.fireCd = Math.max(0, brState.fireCd - dt);
+        brState.buildCd = Math.max(0, brState.buildCd - dt);
+
+        // Keyboard yaw rotation
+        if (brState.keys['ArrowLeft']) brState.yaw += 2.3 * dt;
+        if (brState.keys['ArrowRight']) brState.yaw -= 2.3 * dt;
+
+        // Movement input (WASD + Mobile stick)
+        let fwd = 0, strafe = 0;
+        if (brState.keys['KeyW'] || brState.keys['ArrowUp']) fwd += 1;
+        if (brState.keys['KeyS'] || brState.keys['ArrowDown']) fwd -= 1;
+        if (brState.keys['KeyA']) strafe -= 1;
+        if (brState.keys['KeyD']) strafe += 1;
+        fwd -= brState.stickY;
+        strafe += brState.stickX;
+        const mag = Math.hypot(fwd, strafe);
+        if (mag > 1) { fwd /= mag; strafe /= mag; }
+
+        const speed = 13.5;
+        const moveX = (-Math.sin(brState.yaw) * fwd + Math.cos(brState.yaw) * strafe) * speed;
+        const moveZ = (-Math.cos(brState.yaw) * fwd - Math.sin(brState.yaw) * strafe) * speed;
+
+        brState.px += moveX * dt;
+        brState.pz += moveZ * dt;
+
+        // Keep player on the island
+        const rDist = Math.hypot(brState.px, brState.pz);
+        if (rDist > 75) {
+          brState.px = (brState.px / rDist) * 75;
+          brState.pz = (brState.pz / rDist) * 75;
+        }
+
+        // Ramp elevation & Gravity
+        let groundY = 0;
+        for (const b of brState.builds) {
+          if (b.type === 'ramp') {
+            const dx = brState.px - b.x, dz = brState.pz - b.z;
+            if (Math.hypot(dx, dz) < 2.6) {
+              groundY = Math.max(groundY, b.y + 1.5);
+            }
+          }
+        }
+        if (brState.keys['Space'] && brState.onGround) {
+          brState.vy = 10.5;
+          brState.onGround = false;
+        }
+        brState.vy -= 26 * dt;
+        brState.py += brState.vy * dt;
+        if (brState.py <= groundY) {
+          brState.py = groundY;
+          brState.vy = 0;
+          brState.onGround = true;
+        }
+
+        if (brState.keys['KeyJ']) brPlayerFire();
+
+        // Check nearby Loot Chest prompt
+        let nearChest = false;
+        for (const c of brState.chests) {
+          if (!c.opened) {
+            c.mesh.rotation.y += dt * 1.4;
+            if (Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) nearChest = true;
+          }
+        }
+        const lp = document.getElementById('brLootPrompt');
+        if (lp) lp.classList.toggle('hidden', !nearChest);
+
+        // Shrink the Storm Circle
+        if (brState.stormRadius > brState.stormMinRadius) {
+          brState.stormRadius = Math.max(brState.stormMinRadius, brState.stormRadius - 0.52 * dt);
+        }
+        if (brState.stormMesh) {
+          brState.stormMesh.position.x = brState.stormCenterX;
+          brState.stormMesh.position.z = brState.stormCenterZ;
+          brState.stormMesh.scale.set(brState.stormRadius, 1, brState.stormRadius);
+        }
+        const playerStormDist = Math.hypot(brState.px - brState.stormCenterX, brState.pz - brState.stormCenterZ);
+        const inStorm = playerStormDist > brState.stormRadius;
+        const vig = document.getElementById('brStormVignette');
+        if (vig) vig.style.opacity = inStorm ? '1' : '0';
+        const stTxt = document.getElementById('brStormStatus');
+        if (stTxt) stTxt.textContent = inStorm ? 'IN THE STORM!' : `Safe Zone: ${Math.round(brState.stormRadius)}m`;
+        if (inStorm) {
+          brState.stormTick += dt;
+          if (brState.stormTick >= 0.7) {
+            brState.stormTick = 0;
+            brDamagePlayer(6, 'The Storm');
+          }
+        }
+
+        // Update AI Bots
+        for (const b of brState.bots) {
+          if (!b.alive) continue;
+          const distToCenter = Math.hypot(b.x - brState.stormCenterX, b.z - brState.stormCenterZ);
+          if (distToCenter > brState.stormRadius) {
+            b.hp -= 5 * dt;
+            if (b.hp <= 0) { brDamageBot(b, 999, 'The Storm'); continue; }
+          }
+
+          // Move inward if near storm edge, else wander or chase nearest target
+          let targetX = brState.stormCenterX, targetZ = brState.stormCenterZ;
+          let nearestTarget = null, nearestDist = 28;
+          const dp = Math.hypot(brState.px - b.x, brState.pz - b.z);
+          if (dp < nearestDist) { nearestDist = dp; nearestTarget = { type: 'player', x: brState.px, z: brState.pz }; }
+          for (const other of brState.bots) {
+            if (other === b || !other.alive) continue;
+            const d2 = Math.hypot(other.x - b.x, other.z - b.z);
+            if (d2 < nearestDist) { nearestDist = d2; nearestTarget = { type: 'bot', ref: other, x: other.x, z: other.z }; }
+          }
+
+          if (distToCenter > brState.stormRadius - 4) {
+            b.yaw = Math.atan2(targetX - b.x, targetZ - b.z);
+            b.x += Math.sin(b.yaw) * 6.5 * dt;
+            b.z += Math.cos(b.yaw) * 6.5 * dt;
+          } else if (nearestTarget) {
+            b.yaw = Math.atan2(nearestTarget.x - b.x, nearestTarget.z - b.z);
+            if (nearestDist > 11) {
+              b.x += Math.sin(b.yaw) * 5.2 * dt;
+              b.z += Math.cos(b.yaw) * 5.2 * dt;
+            }
+            b.fireCd -= dt;
+            if (b.fireCd <= 0) {
+              b.fireCd = 0.95 + Math.random() * 0.7;
+              const spread = (Math.random() - 0.5) * 0.14;
+              const bx = Math.sin(b.yaw + spread), bz = Math.cos(b.yaw + spread);
+              brSpawnBullet(b.x, 1.4, b.z, bx * 48, 0, bz * 48, b.name, 9, 0xf43f5e);
+            }
+          } else {
+            b.wanderTimer -= dt;
+            if (b.wanderTimer <= 0) {
+              b.wanderTimer = 1.5 + Math.random() * 2.5;
+              b.wanderAngle = Math.random() * Math.PI * 2;
+            }
+            b.yaw = b.wanderAngle;
+            b.x += Math.sin(b.yaw) * 4.2 * dt;
+            b.z += Math.cos(b.yaw) * 4.2 * dt;
+          }
+          b.mesh.position.set(b.x, 0, b.z);
+          b.mesh.rotation.y = b.yaw;
+        }
+
+        // Update Bullets
+        for (let i = brState.bullets.length - 1; i >= 0; i--) {
+          const bl = brState.bullets[i];
+          bl.x += bl.dx * dt;
+          bl.y += bl.dy * dt;
+          bl.z += bl.dz * dt;
+          bl.life -= dt;
+          bl.mesh.position.set(bl.x, bl.y, bl.z);
+
+          let hit = bl.life <= 0 || bl.y < 0;
+          // Hit built walls
+          if (!hit) {
+            for (let j = brState.builds.length - 1; j >= 0; j--) {
+              const bd = brState.builds[j];
+              if (Math.hypot(bl.x - bd.x, bl.z - bd.z) < 2.2 && Math.abs(bl.y - (bd.y + 1.5)) < 1.8) {
+                bd.hp -= bl.dmg;
+                if (bd.hp <= 0) { brState.scene.remove(bd.mesh); brState.builds.splice(j, 1); }
+                hit = true; break;
+              }
+            }
+          }
+          // Hit bots
+          if (!hit) {
+            for (const b of brState.bots) {
+              if (!b.alive || bl.owner === b.name) continue;
+              if (Math.hypot(bl.x - b.x, bl.z - b.z) < 1.05 && bl.y < 2.3) {
+                brDamageBot(b, bl.dmg, bl.owner);
+                hit = true; break;
+              }
+            }
+          }
+          // Hit player
+          if (!hit && bl.owner !== 'player') {
+            if (Math.hypot(bl.x - brState.px, bl.z - brState.pz) < 0.95 && Math.abs(bl.y - (brState.py + 1.1)) < 1.2) {
+              brDamagePlayer(bl.dmg, bl.owner);
+              hit = true;
+            }
+          }
+          if (hit) {
+            brState.scene.remove(bl.mesh);
+            brState.bullets.splice(i, 1);
+          }
+        }
+      }
+
+      // Sync Player Avatar & Over-the-Shoulder Third-Person Fortnite Camera
+      if (brState.pGrp) {
+        brState.pGrp.position.set(brState.px, brState.py, brState.pz);
+        brState.pGrp.rotation.y = brState.yaw + Math.PI;
+      }
+      if (brState.camera && brState.renderer && brState.scene) {
+        const camDist = 6.2;
+        const sideOffset = 1.15;
+        const camX = brState.px + Math.sin(brState.yaw) * camDist + Math.cos(brState.yaw) * sideOffset;
+        const camZ = brState.pz + Math.cos(brState.yaw) * camDist - Math.sin(brState.yaw) * sideOffset;
+        const camY = brState.py + 2.85 + Math.sin(brState.pitch) * 2.4;
+        brState.camera.position.set(camX, camY, camZ);
+        brState.camera.lookAt(
+          brState.px - Math.sin(brState.yaw) * 14,
+          brState.py + 1.5 - Math.sin(brState.pitch) * 6,
+          brState.pz - Math.cos(brState.yaw) * 14
+        );
+        brState.renderer.render(brState.scene, brState.camera);
+      }
+
+      brDrawMinimap();
+      brState.rafId = requestAnimationFrame(brGameLoop);
+    }
+
+    function openBRGame() {
+      const modal = document.getElementById('brGameModal');
+      if (!modal) return;
+      if (platformHomePage) platformHomePage.classList.add('hidden');
+      modal.classList.remove('hidden');
+      brState.active = true;
+      brResetMatch();
+      if (brState.renderer && brState.camera) {
+        brState.camera.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+        brState.camera.updateProjectionMatrix();
+        brState.renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
+      brState.lastTs = performance.now();
+      if (brState.rafId) cancelAnimationFrame(brState.rafId);
+      brState.rafId = requestAnimationFrame(brGameLoop);
+    }
+
+    function closeBRGame(silent) {
+      brState.active = false;
+      if (brState.rafId) { cancelAnimationFrame(brState.rafId); brState.rafId = null; }
+      const modal = document.getElementById('brGameModal');
+      if (modal) modal.classList.add('hidden');
+      if (!silent && typeof showPlatformHomePage === 'function') showPlatformHomePage();
+    }
+
+    // Wire Battle Island UI buttons & keyboard/touch controls
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      if (byId('btnCloseBR')) byId('btnCloseBR').addEventListener('click', () => closeBRGame(false));
+      if (byId('btnBRBackLobby')) byId('btnBRBackLobby').addEventListener('click', () => closeBRGame(false));
+      if (byId('btnBRRestart')) byId('btnBRRestart').addEventListener('click', brResetMatch);
+      if (byId('btnBRPlayAgain')) byId('btnBRPlayAgain').addEventListener('click', brResetMatch);
+      for (let i = 1; i <= 4; i++) {
+        const b = byId('brSlot' + i);
+        if (b) b.addEventListener('click', () => brSelectSlot(i));
+      }
+      if (byId('btnBRFire')) byId('btnBRFire').addEventListener('click', brPlayerFire);
+      if (byId('btnBRWall')) byId('btnBRWall').addEventListener('click', () => brSpawnBuild('wall'));
+      if (byId('btnBRRamp')) byId('btnBRRamp').addEventListener('click', () => brSpawnBuild('ramp'));
+      if (byId('btnBRJump')) byId('btnBRJump').addEventListener('click', () => {
+        if (brState.onGround) { brState.vy = 10.5; brState.onGround = false; }
+      });
+      if (byId('btnBRChest')) byId('btnBRChest').addEventListener('click', brOpenNearbyChest);
+
+      window.addEventListener('keydown', (e) => {
+        if (!brState.active) return;
+        brState.keys[e.code] = true;
+        if (e.code === 'Digit1') brSelectSlot(1);
+        else if (e.code === 'Digit2') brSelectSlot(2);
+        else if (e.code === 'Digit3') brSelectSlot(3);
+        else if (e.code === 'Digit4') brSelectSlot(4);
+        else if (e.code === 'KeyQ') brSpawnBuild('wall');
+        else if (e.code === 'KeyF') brSpawnBuild('ramp');
+        else if (e.code === 'KeyE') brOpenNearbyChest();
+      });
+      window.addEventListener('keyup', (e) => {
+        brState.keys[e.code] = false;
+      });
+      window.addEventListener('resize', () => {
+        if (!brState.active || !brState.renderer || !brState.camera) return;
+        brState.camera.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+        brState.camera.updateProjectionMatrix();
+        brState.renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Touch Joystick
+      const base = byId('brTouchStickBase');
+      const knob = byId('brTouchStickKnob');
+      if (base && knob) {
+        let stickId = null;
+        const updateStick = (t) => {
+          const rect = base.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+          let dx = (t.clientX - cx) / (rect.width * 0.42);
+          let dy = (t.clientY - cy) / (rect.height * 0.42);
+          const m = Math.hypot(dx, dy);
+          if (m > 1) { dx /= m; dy /= m; }
+          brState.stickX = dx; brState.stickY = dy;
+          knob.style.transform = `translate(${dx * 28}px, ${dy * 28}px)`;
+        };
+        base.addEventListener('touchstart', (e) => {
+          if (stickId === null && e.changedTouches[0]) { stickId = e.changedTouches[0].identifier; updateStick(e.changedTouches[0]); }
+        }, { passive: true });
+        base.addEventListener('touchmove', (e) => {
+          for (const t of e.changedTouches) { if (t.identifier === stickId) updateStick(t); }
+        }, { passive: true });
+        base.addEventListener('touchend', (e) => {
+          for (const t of e.changedTouches) {
+            if (t.identifier === stickId) { stickId = null; brState.stickX = 0; brState.stickY = 0; knob.style.transform = ''; }
+          }
+        }, { passive: true });
+      }
+    })();
+
   </script>
 </body>
 </html>
