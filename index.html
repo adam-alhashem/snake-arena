@@ -1444,12 +1444,22 @@
     <!-- Storm Damage Screen Vignette -->
     <div id="brStormVignette" class="pointer-events-none absolute inset-0 transition-opacity duration-200 opacity-0" style="box-shadow: inset 0 0 90px 28px rgba(168,85,247,0.75);"></div>
 
-    <!-- Center Reticle -->
-    <div id="brCrosshair" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center">
+    <!-- Red Hit Vignette -->
+    <div id="brHitVignette" class="pointer-events-none absolute inset-0 transition-opacity duration-150 opacity-0" style="box-shadow: inset 0 0 85px 24px rgba(244,63,94,0.8);"></div>
+
+    <!-- Center Reticle + Hit Marker -->
+    <div id="brCrosshair" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center">
       <div class="w-1.5 h-1.5 rounded-full bg-white shadow"></div>
-      <div class="absolute w-5 h-0.5 bg-white/80"></div>
-      <div class="absolute h-5 w-0.5 bg-white/80"></div>
+      <div class="absolute w-5 h-0.5 bg-white/85"></div>
+      <div class="absolute h-5 w-0.5 bg-white/85"></div>
+      <div id="brHitMarker" class="opacity-0 transition-opacity duration-100 absolute w-7 h-7 flex items-center justify-center">
+        <div class="w-6 h-0.5 bg-rose-500 rotate-45"></div>
+        <div class="absolute w-6 h-0.5 bg-rose-500 -rotate-45"></div>
+      </div>
     </div>
+
+    <!-- Action Banner (Supply Drop / Launch Pad / Streak / Legendary Weapon) -->
+    <div id="brActionBanner" class="pointer-events-none opacity-0 transition-all duration-300 absolute top-20 left-1/2 -translate-x-1/2 z-20 px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 text-sm font-black shadow-2xl border-2 border-white">SUPPLY DROP INCOMING!</div>
 
     <!-- Top Roblox-Style HUD Bar -->
     <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
@@ -19908,6 +19918,17 @@
       bots: [],
       bullets: [],
       weaponMesh: null,
+      weaponTier: 1, // 1=Common, 2=Legendary Gold
+      launchPads: [],
+      llamas: [],
+      huts: [],
+      sparks: [],
+      supplyDrop: null,
+      supplyTimer: 16,
+      holdingFire: false,
+      streak: 0,
+      streakTimer: 0,
+      hitFlash: 0,
       botNames: ['Nova', 'Vortex', 'Blaze', 'Kairo', 'Zephyr', 'Rift', 'Echo', 'Orion', 'Titan', 'Nyx', 'Valkyrie', 'Drift', 'Shadow', 'Apex', 'Comet']
     };
 
@@ -19989,6 +20010,7 @@
           el.className = 'py-2 px-2 rounded-xl bg-slate-900/90 border-2 border-slate-600 text-white text-[11px] font-black cursor-pointer active:scale-95';
         }
       }
+      if (typeof brEquip3DWeaponMesh === 'function') brEquip3DWeaponMesh();
       if (slotNum === 4) brUseShieldPotion();
     }
 
@@ -20137,10 +20159,118 @@
       window.addEventListener('pointercancel', stopBRCamDrag);
     }
 
+
+    function brShowBanner(text) {
+      const el = document.getElementById('brActionBanner');
+      if (!el) return;
+      el.textContent = text;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    function brFlashHitMarker() {
+      const hm = document.getElementById('brHitMarker');
+      if (!hm) return;
+      hm.style.opacity = '1';
+      clearTimeout(hm._t);
+      hm._t = setTimeout(() => { hm.style.opacity = '0'; }, 130);
+    }
+
+    function brSpawnSparks(x, y, z, colorHex, count) {
+      if (!brState.scene) return;
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        brState.scene.add(m);
+        brState.sparks.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 2 + Math.random() * 9,
+          vz: (Math.random() - 0.5) * 14,
+          life: 0.35 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function brEquip3DWeaponMesh() {
+      if (!brState.pParts || !brState.pParts.rArm) return;
+      if (brState.weaponMesh) {
+        brState.pParts.rArm.remove(brState.weaponMesh);
+        brState.weaponMesh = null;
+      }
+      const grp = new THREE.Group();
+      const gold = brState.weaponTier >= 2;
+      if (brState.slot === 1) {
+        // Harvesting Pickaxe
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.35, 6), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        handle.rotation.x = Math.PI / 2; handle.position.set(0, -0.55, -0.45);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.25 }));
+        head.position.set(0, -0.55, -1.05);
+        grp.add(handle, head);
+      } else if (brState.slot === 2) {
+        // Assault Rifle (SCAR)
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 1.15), new THREE.MeshStandardMaterial({ color: gold ? 0xfacc15 : 0x334155, metalness: 0.65, roughness: 0.3 }));
+        body.position.set(0, -0.45, -0.55);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, -0.43, -1.25);
+        grp.add(body, barrel);
+      } else if (brState.slot === 3) {
+        // Pump Shotgun
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 1.05), new THREE.MeshStandardMaterial({ color: gold ? 0xf59e0b : 0x7c2d12, metalness: 0.5, roughness: 0.4 }));
+        body.position.set(0, -0.45, -0.52);
+        const pump = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.35), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        pump.position.set(0, -0.52, -0.82);
+        grp.add(body, pump);
+      } else {
+        // Glowing Blue Shield Potion
+        const bottle = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.15 }));
+        bottle.position.set(0, -0.5, -0.35);
+        grp.add(bottle);
+      }
+      brState.pParts.rArm.add(grp);
+      brState.weaponMesh = grp;
+    }
+
+    function brSpawnSupplyDrop() {
+      if (!brState.scene || brState.supplyDrop) return;
+      const ang = Math.random() * Math.PI * 2;
+      const r = Math.random() * Math.max(8, brState.stormRadius * 0.55);
+      const sx = brState.stormCenterX + Math.cos(ang) * r;
+      const sz = brState.stormCenterZ + Math.sin(ang) * r;
+
+      const g = new THREE.Group();
+      const crate = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 1.5, 1.7),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.35, emissive: 0x0369a1, emissiveIntensity: 0.45 })
+      );
+      crate.position.y = 0.75; crate.castShadow = true;
+      const balloon = new THREE.Mesh(
+        new THREE.SphereGeometry(1.5, 12, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+      );
+      balloon.position.y = 3.8;
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.6, 55, 8, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
+      );
+      beam.position.y = 27;
+      g.add(crate, balloon, beam);
+      g.position.set(sx, 36, sz);
+      brState.scene.add(g);
+
+      brState.supplyDrop = { x: sx, y: 36, z: sz, landed: false, opened: false, mesh: g, balloon };
+      brShowBanner('SUPPLY DROP INCOMING! LOOK FOR THE BLUE BEAM!');
+      brPushKillFeed('Legendary Supply Drop falling from the sky!', true);
+      brPlaySfx('chest');
+    }
+
     function brClearDynamicObjects() {
       const sc = brState.scene;
       if (!sc) return;
-      [...brState.trees, ...brState.rocks, ...brState.chests, ...brState.builds, ...brState.bots, ...brState.bullets].forEach(o => {
+      [...brState.trees, ...brState.rocks, ...brState.chests, ...brState.builds, ...brState.bots, ...brState.bullets, ...brState.launchPads, ...brState.llamas, ...brState.huts, ...brState.sparks].forEach(o => {
         if (o && o.mesh) sc.remove(o.mesh);
       });
       if (brState.pGrp) sc.remove(brState.pGrp);
@@ -20150,6 +20280,12 @@
       brState.builds = [];
       brState.bots = [];
       brState.bullets = [];
+      if (brState.supplyDrop && brState.supplyDrop.mesh) sc.remove(brState.supplyDrop.mesh);
+      brState.supplyDrop = null;
+      brState.launchPads = [];
+      brState.llamas = [];
+      brState.huts = [];
+      brState.sparks = [];
     }
 
     function brResetMatch() {
@@ -20262,8 +20398,68 @@
         });
       }
 
+      brState.weaponTier = 1;
+      brState.supplyTimer = 14;
+      brState.streak = 0;
+      brState.streakTimer = 0;
+
+      // Spawn 4 Fortnite Wooden Supply Huts + Central Watchtower
+      const hutWallMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.85 });
+      const hutRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      const hutCoords = [[-22, -22], [22, -22], [-22, 22], [22, 22], [0, -14]];
+      hutCoords.forEach(([hx, hz], idx) => {
+        const g = new THREE.Group();
+        const isTower = idx === 4;
+        const h = isTower ? 7.5 : 4.2;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(isTower ? 5.2 : 6.4, h, isTower ? 5.2 : 6.4), hutWallMat);
+        base.position.y = h / 2; base.castShadow = true; base.receiveShadow = true;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(isTower ? 4.4 : 5.2, 2.6, 4), hutRoofMat);
+        roof.position.y = h + 1.3; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+        g.add(base, roof);
+        g.position.set(hx, 0, hz);
+        sc.add(g);
+        brState.huts.push({ x: hx, z: hz, r: isTower ? 3.2 : 3.8, mesh: g });
+      });
+
+      // Spawn 5 Glowing Blue Launch Pads!
+      const padBaseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+      const padGlowMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 });
+      const padCoords = [[0, 4], [26, 0], [-26, 0], [0, 32], [0, -32]];
+      padCoords.forEach(([lx, lz]) => {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.2, 0.25, 16), padBaseMat);
+        ring.position.y = 0.12;
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.3, 16), padGlowMat);
+        core.position.y = 0.16;
+        g.add(ring, core);
+        g.position.set(lx, 0, lz);
+        sc.add(g);
+        brState.launchPads.push({ x: lx, z: lz, mesh: g });
+      });
+
+      // Spawn 3 Loot Llamas (Purple/Cyan Fortnite Pinatas!)
+      const llamaPurp = new THREE.MeshStandardMaterial({ color: 0x9333ea, roughness: 0.6 });
+      const llamaCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5 });
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI * 2 + 0.8;
+        const r = 18 + Math.random() * 26;
+        const lx = Math.cos(ang) * r, lz = Math.sin(ang) * r;
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.6), llamaPurp);
+        body.position.y = 1.1; body.castShadow = true;
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), llamaCyan);
+        neck.position.set(0, 1.85, -0.55);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.85), llamaPurp);
+        head.position.set(0, 2.35, -0.7);
+        g.add(body, neck, head);
+        g.position.set(lx, 0, lz);
+        sc.add(g);
+        brState.llamas.push({ x: lx, z: lz, opened: false, mesh: g });
+      }
+
       brSelectSlot(2);
       brUpdateHUD();
+      brShowBanner('DROP IN! LOOT CHESTS, LLAMAS & LAUNCH PADS!');
     }
 
     function brSpawnBuild(type) {
@@ -20344,10 +20540,12 @@
           }
         });
       } else if (brState.slot === 2) {
-        // Assault Rifle
-        brState.fireCd = 0.14;
+        // Assault Rifle (or Legendary Gold SCAR!)
+        const isGold = brState.weaponTier >= 2;
+        brState.fireCd = isGold ? 0.10 : 0.14;
         brPlaySfx('ar');
-        brSpawnBullet(brState.px, brState.py + 1.45, brState.pz, dirX * 72, dirY * 72, dirZ * 72, 'player', 22, 0xfef08a);
+        brSpawnSparks(brState.px + dirX * 1.1, brState.py + 1.45, brState.pz + dirZ * 1.1, isGold ? 0xfacc15 : 0xfef08a, 3);
+        brSpawnBullet(brState.px, brState.py + 1.45, brState.pz, dirX * 78, dirY * 78, dirZ * 78, 'player', isGold ? 36 : 24, isGold ? 0xfacc15 : 0xfef08a);
       } else if (brState.slot === 3) {
         // Pump Shotgun (5 pellets)
         brState.fireCd = 0.62;
@@ -20363,6 +20561,45 @@
 
     function brOpenNearbyChest() {
       if (brState.gameOver) return;
+      // Check Supply Drop first!
+      if (brState.supplyDrop && brState.supplyDrop.landed && !brState.supplyDrop.opened) {
+        if (Math.hypot(brState.supplyDrop.x - brState.px, brState.supplyDrop.z - brState.pz) < 5.0) {
+          brState.supplyDrop.opened = true;
+          brState.scene.remove(brState.supplyDrop.mesh);
+          brState.weaponTier = 2;
+          brState.hp = 100;
+          brState.shield = 100;
+          brState.wood += 120;
+          brState.potions += 2;
+          brStars += 35;
+          try { localStorage.setItem('snakeBRStars_v1', String(brStars)); } catch (e) {}
+          brEquip3DWeaponMesh();
+          brSpawnSparks(brState.px, brState.py + 1.4, brState.pz, 0xfacc15, 16);
+          brPlaySfx('chest');
+          brShowBanner('LEGENDARY GOLD SCAR UNLOCKED! FULL HP & SHIELD!');
+          brPushKillFeed('Supply Drop Looted! Legendary Gold Weapons +35 V-Stars!', true);
+          brUpdateHUD();
+          return;
+        }
+      }
+      // Check Loot Llamas!
+      for (const ll of brState.llamas) {
+        if (!ll.opened && Math.hypot(ll.x - brState.px, ll.z - brState.pz) < 4.5) {
+          ll.opened = true;
+          brState.scene.remove(ll.mesh);
+          brState.wood += 150;
+          brState.potions += 2;
+          brState.shield = Math.min(100, brState.shield + 50);
+          brStars += 25;
+          try { localStorage.setItem('snakeBRStars_v1', String(brStars)); } catch (e) {}
+          brSpawnSparks(ll.x, 1.4, ll.z, 0xc084fc, 16);
+          brPlaySfx('chest');
+          brShowBanner('LOOT LLAMA JACKPOT! +150 WOOD & +2 SHIELDS!');
+          brPushKillFeed('Loot Llama Opened! +150 Wood & +25 V-Stars!', true);
+          brUpdateHUD();
+          return;
+        }
+      }
       for (const c of brState.chests) {
         if (!c.opened && Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) {
           c.opened = true;
@@ -20381,11 +20618,21 @@
     function brDamageBot(bot, dmg, attacker) {
       if (!bot.alive) return;
       bot.hp -= dmg;
+      if (attacker === 'player') {
+        brFlashHitMarker();
+        brSpawnSparks(bot.x, 1.4, bot.z, 0xfacc15, 6);
+      }
       if (bot.hp <= 0) {
         bot.alive = false;
         brState.scene.remove(bot.mesh);
         if (attacker === 'player') {
           brState.elims++;
+          brState.streak++;
+          brState.streakTimer = 10;
+          if (brState.streak === 2) brShowBanner('DOUBLE ELIMINATION!');
+          else if (brState.streak === 3) brShowBanner('TRIPLE ELIMINATION!');
+          else if (brState.streak >= 4) brShowBanner(`UNSTOPPABLE! ${brState.streak}x STREAK!`);
+          brSpawnSparks(bot.x, 1.3, bot.z, 0x38bdf8, 14);
           brState.wood += 30;
           brState.potions += 1;
           brStars += 15;
@@ -20412,6 +20659,7 @@
         dmg -= absorbed;
       }
       if (dmg > 0) brState.hp = Math.max(0, brState.hp - dmg);
+      brState.hitFlash = 0.22;
       brUpdateHUD();
       if (brState.hp <= 0) {
         brPushKillFeed(`${sourceName} eliminated you!`, false);
@@ -20470,6 +20718,21 @@
       ctx.fillStyle = '#facc15';
       for (const c of brState.chests) {
         if (!c.opened) ctx.fillRect(cx + c.x * sc - 1.5, cy + c.z * sc - 1.5, 3, 3);
+      }
+      // Launch Pads
+      ctx.fillStyle = '#38bdf8';
+      for (const pad of brState.launchPads) {
+        ctx.beginPath(); ctx.arc(cx + pad.x * sc, cy + pad.z * sc, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      // Loot Llamas
+      ctx.fillStyle = '#d946ef';
+      for (const ll of brState.llamas) {
+        if (!ll.opened) ctx.fillRect(cx + ll.x * sc - 2, cy + ll.z * sc - 2, 4, 4);
+      }
+      // Supply Drop
+      if (brState.supplyDrop && !brState.supplyDrop.opened) {
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(cx + brState.supplyDrop.x * sc - 3, cy + brState.supplyDrop.z * sc - 3, 6, 6);
       }
       // Alive bots
       ctx.fillStyle = '#f43f5e';
@@ -20556,18 +20819,78 @@
           brState.onGround = true;
         }
 
-        if (brState.keys['KeyJ']) brPlayerFire();
+        if (brState.keys['KeyJ'] || brState.holdingFire) brPlayerFire();
+        if (brState.streakTimer > 0) {
+          brState.streakTimer -= dt;
+          if (brState.streakTimer <= 0) brState.streak = 0;
+        }
+        if (brState.hitFlash > 0) {
+          brState.hitFlash = Math.max(0, brState.hitFlash - dt);
+          const hv = document.getElementById('brHitVignette');
+          if (hv) hv.style.opacity = brState.hitFlash > 0 ? '1' : '0';
+        }
 
-        // Check nearby Loot Chest prompt
-        let nearChest = false;
+        // Launch Pads: step on one to blast high into the sky!
+        for (const pad of brState.launchPads) {
+          if (Math.hypot(pad.x - brState.px, pad.z - brState.pz) < 2.2 && brState.py < 1.2 && brState.vy <= 1) {
+            brState.vy = 23.5;
+            brState.onGround = false;
+            brPlaySfx('chest');
+            brSpawnSparks(pad.x, 0.5, pad.z, 0x38bdf8, 12);
+            brShowBanner('LAUNCH PAD BOOST!');
+          }
+        }
+
+        // Supply Drop timer & parachute descent
+        if (!brState.supplyDrop) {
+          brState.supplyTimer -= dt;
+          if (brState.supplyTimer <= 0) brSpawnSupplyDrop();
+        } else if (!brState.supplyDrop.opened && !brState.supplyDrop.landed) {
+          brState.supplyDrop.y -= 4.8 * dt;
+          if (brState.supplyDrop.y <= 0) {
+            brState.supplyDrop.y = 0;
+            brState.supplyDrop.landed = true;
+            if (brState.supplyDrop.balloon) brState.supplyDrop.balloon.visible = false;
+          }
+          brState.supplyDrop.mesh.position.y = brState.supplyDrop.y;
+        }
+
+        // Animate Sparks
+        for (let i = brState.sparks.length - 1; i >= 0; i--) {
+          const sp = brState.sparks[i];
+          sp.vy -= 24 * dt;
+          sp.mesh.position.x += sp.vx * dt;
+          sp.mesh.position.y += sp.vy * dt;
+          sp.mesh.position.z += sp.vz * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            brState.scene.remove(sp.mesh);
+            brState.sparks.splice(i, 1);
+          }
+        }
+
+        // Check nearby Loot Chest / Llama / Supply Drop prompt
+        let lootLabel = '';
+        if (brState.supplyDrop && brState.supplyDrop.landed && !brState.supplyDrop.opened && Math.hypot(brState.supplyDrop.x - brState.px, brState.supplyDrop.z - brState.pz) < 5.0) {
+          lootLabel = 'Press E / LOOT for Legendary Supply Drop!';
+        }
+        for (const ll of brState.llamas) {
+          if (!ll.opened) {
+            ll.mesh.rotation.y += dt * 0.9;
+            if (!lootLabel && Math.hypot(ll.x - brState.px, ll.z - brState.pz) < 4.5) lootLabel = 'Press E / LOOT to Open Loot Llama!';
+          }
+        }
         for (const c of brState.chests) {
           if (!c.opened) {
             c.mesh.rotation.y += dt * 1.4;
-            if (Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) nearChest = true;
+            if (!lootLabel && Math.hypot(c.x - brState.px, c.z - brState.pz) < 4.2) lootLabel = 'Press E / LOOT to Open Golden Chest';
           }
         }
         const lp = document.getElementById('brLootPrompt');
-        if (lp) lp.classList.toggle('hidden', !nearChest);
+        if (lp) {
+          if (lootLabel) { lp.textContent = lootLabel; lp.classList.remove('hidden'); }
+          else lp.classList.add('hidden');
+        }
 
         // Shrink the Storm Circle
         if (brState.stormRadius > brState.stormMinRadius) {
@@ -20753,7 +21076,11 @@
         const b = byId('brSlot' + i);
         if (b) b.addEventListener('click', () => brSelectSlot(i));
       }
-      if (byId('btnBRFire')) byId('btnBRFire').addEventListener('click', brPlayerFire);
+      if (byId('btnBRFire')) {
+        byId('btnBRFire').addEventListener('pointerdown', (e) => { e.stopPropagation(); brState.holdingFire = true; brPlayerFire(); });
+        window.addEventListener('pointerup', () => { brState.holdingFire = false; });
+        window.addEventListener('pointercancel', () => { brState.holdingFire = false; });
+      }
       if (byId('btnBRWall')) byId('btnBRWall').addEventListener('click', () => brSpawnBuild('wall'));
       if (byId('btnBRRamp')) byId('btnBRRamp').addEventListener('click', () => brSpawnBuild('ramp'));
       if (byId('btnBRJump')) byId('btnBRJump').addEventListener('click', () => {
