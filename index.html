@@ -1444,6 +1444,7 @@
         <!-- Bottom-Right Forza Horizon 6 Circular Tachometer Dashboard -->
         <div class="absolute bottom-4 right-4 flex flex-col items-end gap-2 text-white">
           <div class="flex flex-wrap justify-end items-center gap-1.5 bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-xl px-2 py-1.5 shadow-xl">
+            <button id="btnCar3DGarage" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Garage</button>
             <button id="btnCar3DModel" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Ferrari 488</button>
             <button id="btnCar3DSky" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Paris Day</button>
             <button id="btnCar3DCam" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Cam: Chase</button>
@@ -1470,6 +1471,29 @@
                 <span id="car3DGearVal" class="w-6 h-6 rounded-full bg-fuchsia-600 text-white text-xs font-black flex items-center justify-center shadow-md">1</span>
                 <span class="text-[8px] font-black text-slate-400">E+</span>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paris Racing In-Game Garage Lobby (Choose from 12 Supercars + Weather + Drive!) -->
+        <div id="carLobbyOverlay" class="pointer-events-auto hidden absolute inset-0 z-30 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+          <div class="w-full max-w-3xl max-h-[86vh] bg-slate-900/95 border border-white/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-white">
+            <div class="px-5 py-4 bg-gradient-to-r from-rose-700 via-indigo-900 to-slate-900 flex items-center justify-between gap-3 border-b border-white/10">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black tracking-tight">Paris Racing Garage</h2>
+                <p class="text-[11px] font-semibold text-slate-200">Pick your supercar and weather, then hit the streets of Paris</p>
+              </div>
+              <div id="carLobbyWeatherBar" class="hidden sm:flex items-center gap-1.5"></div>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+              <div id="carLobbyGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-950/80 border-t border-white/10 flex items-center justify-between gap-3">
+              <div class="flex flex-col leading-tight">
+                <span id="carLobbySelectedName" class="text-sm font-black text-white">Ferrari 488</span>
+                <span id="carLobbySelectedStats" class="text-[11px] font-bold text-amber-300">Top Speed: 335 KM/H</span>
+              </div>
+              <button id="btnCarLobbyDrive" type="button" class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg active:scale-95 transition-all cursor-pointer">Drive in Paris</button>
             </div>
           </div>
         </div>
@@ -16117,6 +16141,7 @@
         if (hEl) hEl.textContent = '3D Roblox Controls: WASD / Arrows to walk, Space to Jump, drag screen to rotate 3D camera!';
       } else if (useCar3D) {
         initReal3DCar();
+        if (typeof openCarLobby === 'function') openCarLobby();
         const hEl = document.getElementById('miniGameHint');
         if (hEl) hEl.textContent = 'Paris 3D Driving: W / Up for Gas, S / Down for Brake, A / D or Arrows to Steer, C for Camera!';
       } else if (useFight3D) {
@@ -16822,11 +16847,18 @@
     // =========================================================================
     const car3DContainer = document.getElementById('car3DContainer');
     const FH6_CARS = [
-      { name: 'Ferrari 488',   col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82 },
-      { name: 'Nissan GT-R',   col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68 },
-      { name: 'Huracan Gold',  col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.84 },
-      { name: 'Porsche GT3',   col: '#f8fafc', stripe: '#dc2626', maxKmh: 320, accel: 1.72 },
-      { name: 'GR Supra',      col: '#1e293b', stripe: '#f97316', maxKmh: 305, accel: 1.62 }
+      { name: 'Ferrari 488',      col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82, style: 0, plate: 'F-488-GT' },
+      { name: 'Nissan GT-R',      col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68, style: 1, plate: 'GT-R35-75' },
+      { name: 'Huracan EVO',      col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.86, style: 2, plate: 'LB-610-FR' },
+      { name: 'Porsche GT3',      col: '#f8fafc', stripe: '#dc2626', maxKmh: 320, accel: 1.74, style: 3, plate: 'GT3-911-P' },
+      { name: 'GR Supra',         col: '#1e293b', stripe: '#f97316', maxKmh: 305, accel: 1.62, style: 4, plate: 'GR-90-PAR' },
+      { name: 'Bugatti Chiron',   col: '#1d4ed8', stripe: '#0f172a', maxKmh: 420, accel: 2.15, style: 2, plate: 'BG-1500-F' },
+      { name: 'McLaren 720S',     col: '#f97316', stripe: '#0f172a', maxKmh: 345, accel: 1.90, style: 0, plate: 'MC-720-75' },
+      { name: 'Aston Martin DBS', col: '#065f46', stripe: '#fde047', maxKmh: 335, accel: 1.78, style: 4, plate: 'AM-715-FR' },
+      { name: 'BMW M4 Comp',      col: '#0f766e', stripe: '#ef4444', maxKmh: 310, accel: 1.66, style: 1, plate: 'BM-M4-75' },
+      { name: 'AMG GT R',         col: '#16a34a', stripe: '#0f172a', maxKmh: 325, accel: 1.76, style: 3, plate: 'AM-GTR-75' },
+      { name: 'Audi R8 V10',      col: '#64748b', stripe: '#dc2626', maxKmh: 330, accel: 1.80, style: 2, plate: 'AU-R8-75' },
+      { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4, plate: 'CV-Z06-75' }
     ];
     const FH6_SKIES = [
       { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
@@ -17626,7 +17658,7 @@
       if (!c3.scene) return;
       if (c3.playerCar) c3.scene.remove(c3.playerCar);
       const spec = FH6_CARS[c3.carIdx % FH6_CARS.length];
-      const built = build3DSupercarMesh(spec.col, spec.stripe, true, c3.carIdx % FH6_CARS.length);
+      const built = build3DSupercarMesh(spec.col, spec.stripe, true, (typeof spec.style === 'number') ? spec.style : (c3.carIdx % 5));
       c3.playerCar = built.grp;
       c3.wheels = built.wheels;
       c3.brakeLightMat = built.brakeLightMat;
@@ -18172,7 +18204,11 @@
       const btnModel = document.getElementById('btnCar3DModel');
       const btnSky = document.getElementById('btnCar3DSky');
       const btnCam = document.getElementById('btnCar3DCam');
-      if (btnModel) btnModel.addEventListener('click', () => { c3.carIdx = (c3.carIdx + 1) % FH6_CARS.length; rebuildPlayerFH6Car(); if (typeof playSFX === 'function') playSFX('eat'); });
+      if (btnModel) btnModel.addEventListener('click', () => { c3.carIdx = (c3.carIdx + 1) % FH6_CARS.length; rebuildPlayerFH6Car(); renderCarLobbyUI(); if (typeof playSFX === 'function') playSFX('eat'); });
+      const btnGarage = document.getElementById('btnCar3DGarage');
+      if (btnGarage) btnGarage.addEventListener('click', () => openCarLobby());
+      const btnLobbyDrive = document.getElementById('btnCarLobbyDrive');
+      if (btnLobbyDrive) btnLobbyDrive.addEventListener('click', () => closeCarLobby());
       if (btnSky) btnSky.addEventListener('click', () => { c3.skyIdx = (c3.skyIdx + 1) % FH6_SKIES.length; applyFH6SkyTheme(); if (typeof playSFX === 'function') playSFX('eat'); });
       const cycleCam = () => {
         c3.camMode = (c3.camMode + 1) % 3;
@@ -18253,6 +18289,86 @@
       };
       const btnEx = document.getElementById('btnCar3DExit');
       if (btnEx) btnEx.addEventListener('click', toggleExitEnterCar);
+    }
+
+    function renderCarLobbyUI() {
+      const grid = document.getElementById('carLobbyGrid');
+      const wBar = document.getElementById('carLobbyWeatherBar');
+      const selName = document.getElementById('carLobbySelectedName');
+      const selStats = document.getElementById('carLobbySelectedStats');
+      const curSpec = FH6_CARS[c3.carIdx % FH6_CARS.length];
+      if (selName) selName.textContent = curSpec.name;
+      if (selStats) selStats.textContent = `Top Speed: ${curSpec.maxKmh} KM/H • Accel: ${Math.round(curSpec.accel * 50)}`;
+
+      if (wBar) {
+        wBar.innerHTML = '';
+        FH6_SKIES.forEach((sk, idx) => {
+          const wb = document.createElement('button');
+          wb.type = 'button';
+          wb.className = (c3.skyIdx % FH6_SKIES.length === idx)
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold cursor-pointer';
+          wb.textContent = sk.label;
+          wb.addEventListener('click', () => {
+            c3.skyIdx = idx;
+            applyFH6SkyTheme();
+            renderCarLobbyUI();
+          });
+          wBar.appendChild(wb);
+        });
+      }
+
+      if (grid) {
+        grid.innerHTML = '';
+        FH6_CARS.forEach((car, idx) => {
+          const active = (c3.carIdx % FH6_CARS.length) === idx;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = active
+            ? 'p-3 rounded-2xl bg-white/15 border-2 border-emerald-400 text-left flex flex-col gap-1.5 cursor-pointer shadow-lg transition-all'
+            : 'p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-left flex flex-col gap-1.5 cursor-pointer transition-all';
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+          const sw = document.createElement('span');
+          sw.className = 'w-5 h-5 rounded-full border border-white/50 shrink-0';
+          sw.style.backgroundColor = car.col;
+          const spd = document.createElement('span');
+          spd.className = 'text-[10px] font-black text-amber-300';
+          spd.textContent = `${car.maxKmh} KM/H`;
+          top.appendChild(sw); top.appendChild(spd);
+          const nm = document.createElement('div');
+          nm.className = 'text-xs font-black text-white truncate';
+          nm.textContent = car.name;
+          const barBg = document.createElement('div');
+          barBg.className = 'w-full h-1.5 rounded-full bg-white/15 overflow-hidden';
+          const barFill = document.createElement('div');
+          barFill.className = 'h-full bg-gradient-to-r from-emerald-400 to-amber-400';
+          barFill.style.width = `${Math.min(100, Math.round((car.maxKmh / 420) * 100))}%`;
+          barBg.appendChild(barFill);
+          card.appendChild(top); card.appendChild(nm); card.appendChild(barBg);
+          card.addEventListener('click', () => {
+            c3.carIdx = idx;
+            rebuildPlayerFH6Car();
+            renderCarLobbyUI();
+            if (typeof playSFX === 'function') playSFX('eat');
+          });
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function openCarLobby() {
+      const el = document.getElementById('carLobbyOverlay');
+      if (!el) return;
+      c3.kmh = 0;
+      renderCarLobbyUI();
+      el.classList.remove('hidden');
+    }
+
+    function closeCarLobby() {
+      const el = document.getElementById('carLobbyOverlay');
+      if (el) el.classList.add('hidden');
+      if (typeof playSFX === 'function') playSFX('powerup');
     }
 
     function addFH6Skill() {
