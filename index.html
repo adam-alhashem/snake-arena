@@ -16309,10 +16309,14 @@
       r3.stageGroup = new THREE.Group();
       r3.plats = []; r3.lavas = []; r3.coins = []; r3.trophy = null;
 
+      if (!r3._stoneTex && typeof NANO_BANANA_PARIS_PLAZA_URI === 'string') {
+        r3._stoneTex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_PLAZA_URI);
+        r3._stoneTex.wrapS = THREE.RepeatWrapping; r3._stoneTex.wrapT = THREE.RepeatWrapping;
+      }
       const addBlock = (x, y, z, w, h, d, col, opts) => {
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(w, h, d),
-          new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: col, map: r3._stoneTex || null, roughness: 0.48, metalness: 0.14 })
         );
         mesh.position.set(x, y, z);
         mesh.receiveShadow = true;
@@ -16393,9 +16397,14 @@
       r3.scene.background = new THREE.Color('#38bdf8');
       r3.scene.fog = new THREE.Fog('#7dd3fc', 35, 120);
 
-      r3.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 220);
+      r3.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 320);
       r3.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       r3.renderer.shadowMap.enabled = true;
+      r3.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (THREE.ACESFilmicToneMapping !== undefined) {
+        r3.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        r3.renderer.toneMappingExposure = 1.12;
+      }
       r3.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       obby3DContainer.innerHTML = '';
       obby3DContainer.appendChild(r3.renderer.domElement);
@@ -16403,20 +16412,50 @@
       r3.renderer.domElement.style.height = '100%';
       r3.renderer.domElement.style.display = 'block';
 
-      // Bright Roblox sunlight + sky hemisphere light
-      const hemi = new THREE.HemisphereLight('#ffffff', '#38bdf8', 0.85);
+      // Atmospheric Gradient Sky Dome + Real-Time PMREM Sky Reflections (Forza-style PBR lighting!)
+      const oSkyC = document.createElement('canvas');
+      oSkyC.width = 64; oSkyC.height = 256;
+      const oSkyG = oSkyC.getContext('2d');
+      const oGrad = oSkyG.createLinearGradient(0, 0, 0, 256);
+      oGrad.addColorStop(0, '#1d4ed8'); oGrad.addColorStop(0.45, '#60a5fa'); oGrad.addColorStop(0.58, '#e0f2fe'); oGrad.addColorStop(1, '#93c5fd');
+      oSkyG.fillStyle = oGrad; oSkyG.fillRect(0, 0, 64, 256);
+      const oSkyTex = new THREE.CanvasTexture(oSkyC);
+      r3.scene.add(new THREE.Mesh(new THREE.SphereGeometry(240, 24, 16), new THREE.MeshBasicMaterial({ map: oSkyTex, side: THREE.BackSide, fog: false })));
+      if (typeof THREE.PMREMGenerator === 'function') {
+        try {
+          oSkyTex.mapping = THREE.EquirectangularReflectionMapping;
+          r3.scene.environment = new THREE.PMREMGenerator(r3.renderer).fromEquirectangular(oSkyTex).texture;
+        } catch (e) {}
+      }
+      const oSunDisc = new THREE.Mesh(new THREE.SphereGeometry(9, 16, 16), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+      oSunDisc.position.set(85, 110, -140);
+      r3.scene.add(oSunDisc);
+
+      // Realistic Filmic Sunlight + Soft 2048x2048 Shadows
+      const hemi = new THREE.HemisphereLight('#ffffff', '#64748b', 0.92);
       r3.scene.add(hemi);
-      const sun = new THREE.DirectionalLight('#fffbeb', 1.1);
-      sun.position.set(24, 48, 22);
+      const sun = new THREE.DirectionalLight('#fffbeb', 1.45);
+      sun.position.set(28, 56, 24);
       sun.castShadow = true;
+      sun.shadow.mapSize.width = 2048;
+      sun.shadow.mapSize.height = 2048;
+      sun.shadow.camera.left = -48; sun.shadow.camera.right = 48;
+      sun.shadow.camera.top = 48; sun.shadow.camera.bottom = -48;
+      sun.shadow.bias = -0.0005;
       r3.scene.add(sun);
 
-      // Floating 3D white clouds
-      const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.82 });
+      // Soft Volumetric Multi-Sphere Clouds
+      const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78 });
       for (let i = 0; i < 14; i++) {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(6 + Math.random() * 6, 1.4, 3.5 + Math.random() * 3), cloudMat);
-        c.position.set((Math.random() - 0.5) * 90, 14 + Math.random() * 14, -Math.random() * 85 + 10);
-        r3.scene.add(c);
+        const cg = new THREE.Group();
+        const s = 3.2 + (i % 4) * 1.4;
+        const p1 = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 8), cloudMat);
+        const p2 = new THREE.Mesh(new THREE.SphereGeometry(s * 0.76, 10, 8), cloudMat); p2.position.set(s * 0.8, -0.4, 0.5);
+        const p3 = new THREE.Mesh(new THREE.SphereGeometry(s * 0.8, 10, 8), cloudMat); p3.position.set(-s * 0.75, -0.3, -0.4);
+        cg.add(p1, p2, p3);
+        cg.scale.set(1.4, 0.42, 1.0);
+        cg.position.set((Math.random() - 0.5) * 95, 16 + Math.random() * 14, -Math.random() * 90 + 10);
+        r3.scene.add(cg);
       }
 
       // Multi-touch safe 3D camera rotation (tracks its own pointerId separately from the thumbstick!)
