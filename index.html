@@ -16679,7 +16679,7 @@
       inited: false, scene: null, camera: null, renderer: null,
       hemiLight: null, sunLight: null,
       playerCar: null, wheels: [], brakeLightMat: null, steeringWheel: null,
-      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, blinkSignal: 0, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
+      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, blinkSignal: 0, blinkStartHeading: 0, blinkTurned: false, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
       px: 0, pz: 110, heading: 0, kmh: 0, steerAng: 0, driftSlip: 0,
       camX: 0, camY: 3.2, camZ: 118, camYaw: 0, pitchAng: 0,
       rpm: 900, gear: 1, dist: 0, frame: 0,
@@ -17483,8 +17483,8 @@
         if (e.key === 'r' || e.key === 'R') doForzaRewind();
         if (e.key === 'q' || e.key === 'Q') shiftGear(-1);
         if (e.key === 'e' || e.key === 'E') shiftGear(1);
-        if (e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; if (typeof playSFX === 'function') playSFX('eat'); }
-        if (e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
       });
     }
 
@@ -17606,7 +17606,15 @@
           tl.redM.color.set(!isGreen && !isAmber ? '#ef4444' : '#450a0a');
         });
       }
-      // Manual turn signal blinkers: F = Right, G = Left
+      // Manual turn signal blinkers: F = Right, G = Left (auto-cancels after turning, like a real car!)
+      if (c3.blinkSignal !== 0) {
+        const turnedDelta = Math.abs(c3.heading - c3.blinkStartHeading);
+        if (turnedDelta > 0.55) c3.blinkTurned = true;
+        if ((c3.blinkTurned && Math.abs(c3.steerAng) < 0.18) || turnedDelta > 1.25) {
+          c3.blinkSignal = 0;
+          c3.blinkTurned = false;
+        }
+      }
       const blinkOn = (Math.floor(c3.frame / 16) % 2) === 0;
       const leftActive = c3.blinkSignal === -1 && blinkOn;
       const rightActive = c3.blinkSignal === 1 && blinkOn;
