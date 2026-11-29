@@ -17464,11 +17464,13 @@
       const btnHorn = document.getElementById('btnCar3DHorn');
       if (btnHorn) btnHorn.addEventListener('click', () => playRealCarHorn());
       const shiftGear = (delta) => {
-        const nextG = Math.max(-1, Math.min(6, c3.gear + delta));
+        let nextG = c3.gear + delta;
+        if (nextG === 0) nextG = delta > 0 ? 1 : -1;
+        nextG = Math.max(-1, Math.min(6, nextG));
         if (nextG !== c3.gear) {
           c3.gear = nextG;
           const grEl = document.getElementById('car3DGearVal');
-          if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : c3.gear === 0 ? 'N' : String(c3.gear);
+          if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : String(c3.gear);
           if (typeof playSFX === 'function') playSFX('eat');
         }
       };
@@ -17783,7 +17785,7 @@
         const skLbl = document.getElementById('car3DSkillLabel');
         const skPts = document.getElementById('car3DSkillPoints');
         if (spEl) spEl.textContent = String(Math.round(absKmh));
-        if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : c3.gear === 0 ? 'N' : String(c3.gear);
+        if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : String(c3.gear || 1);
         if (tachEl) {
           const pct = Math.max(0.08, Math.min(1, c3.rpm / 8200));
           tachEl.setAttribute('stroke-dasharray', `${Math.round(pct * 235)} 315`);
