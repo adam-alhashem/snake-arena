@@ -1387,7 +1387,11 @@
               </div>
               <span id="car3DSpeedVal" class="text-4xl font-black tracking-tighter tabular-nums leading-none text-white">0</span>
               <span class="text-[9px] font-black uppercase tracking-widest text-slate-300 mt-0.5">KM/H</span>
-              <span id="car3DGearVal" class="mt-1 w-6 h-6 rounded-full bg-fuchsia-600 text-white text-xs font-black flex items-center justify-center shadow-md">N</span>
+              <div class="mt-1 flex items-center gap-1.5">
+                <span class="text-[8px] font-black text-slate-400">Q-</span>
+                <span id="car3DGearVal" class="w-6 h-6 rounded-full bg-fuchsia-600 text-white text-xs font-black flex items-center justify-center shadow-md">1</span>
+                <span class="text-[8px] font-black text-slate-400">E+</span>
+              </div>
             </div>
           </div>
         </div>
@@ -16676,7 +16680,7 @@
       traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
       px: 0, pz: 110, heading: 0, kmh: 0, steerAng: 0, driftSlip: 0,
       camX: 0, camY: 3.2, camZ: 118, camYaw: 0, pitchAng: 0,
-      rpm: 900, gear: 0, dist: 0, frame: 0,
+      rpm: 900, gear: 1, dist: 0, frame: 0,
       carIdx: 0, skyIdx: 0, camMode: 0,
       skillScore: 0, skillMult: 1, skillLabel: '', skillTimer: 0,
       engOsc: null, engGain: null
@@ -16949,7 +16953,7 @@
 
     function resetReal3DCar() {
       c3.px = 0; c3.pz = 110; c3.heading = 0; c3.kmh = 0; c3.steerAng = 0; c3.driftSlip = 0; c3.camX = 0; c3.camY = 3.05; c3.camZ = 117.2; c3.pitchAng = 0;
-      c3.rpm = 900; c3.gear = 0; c3.dist = 0; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
+      c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
     }
 
     function initReal3DCar() {
@@ -17459,11 +17463,22 @@
       if (btnRewind) btnRewind.addEventListener('click', doForzaRewind);
       const btnHorn = document.getElementById('btnCar3DHorn');
       if (btnHorn) btnHorn.addEventListener('click', () => playRealCarHorn());
+      const shiftGear = (delta) => {
+        const nextG = Math.max(-1, Math.min(6, c3.gear + delta));
+        if (nextG !== c3.gear) {
+          c3.gear = nextG;
+          const grEl = document.getElementById('car3DGearVal');
+          if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : c3.gear === 0 ? 'N' : String(c3.gear);
+          if (typeof playSFX === 'function') playSFX('eat');
+        }
+      };
       document.addEventListener('keydown', (e) => {
         if (!isReal3DCarActive()) return;
         if (e.key === 'c' || e.key === 'C') cycleCam();
         if (e.key === 'h' || e.key === 'H') playRealCarHorn();
         if (e.key === 'r' || e.key === 'R') doForzaRewind();
+        if (e.key === 'q' || e.key === 'Q') shiftGear(-1);
+        if (e.key === 'e' || e.key === 'E') shiftGear(1);
       });
     }
 
@@ -17519,11 +17534,24 @@
       const handbrake = miniKeys.jump;
       const steerInput = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
 
+      const gearTops = [55, 105, 155, 210, 265, spec.maxKmh];
       if (gas) {
-        const acc = Math.max(0.45, spec.accel - (c3.kmh / (spec.maxKmh + 40)));
-        c3.kmh = Math.min(spec.maxKmh, c3.kmh + acc);
+        if (c3.gear === -1) {
+          c3.kmh = Math.max(-65, c3.kmh - 1.4);
+        } else if (c3.gear >= 1) {
+          const gCap = gearTops[Math.min(5, c3.gear - 1)];
+          if (c3.kmh < gCap) {
+            const acc = Math.max(0.45, spec.accel - (c3.kmh / (spec.maxKmh + 40)));
+            c3.kmh = Math.min(gCap, c3.kmh + acc);
+          } else {
+            c3.kmh *= 0.992;
+          }
+        } else {
+          c3.kmh *= 0.992;
+        }
       } else if (brake) {
         if (c3.kmh > 2) c3.kmh = Math.max(0, c3.kmh - 3.6);
+        else if (c3.kmh < -2) c3.kmh = Math.min(0, c3.kmh + 3.6);
         else c3.kmh = Math.max(-65, c3.kmh - 1.1);
       } else {
         c3.kmh *= 0.988;
@@ -17588,16 +17616,17 @@
         if (c3.skillTimer === 0) { c3.skillScore = 0; c3.skillMult = 1; }
       }
 
-      const gearTops = [55, 105, 155, 210, 265, 340];
-      if (c3.kmh < -1) { c3.gear = -1; c3.rpm = Math.round(1800 + (absKmh / 65) * 4500); }
-      else if (absKmh < 1) { c3.gear = 0; c3.rpm = 900; }
-      else {
-        let gIdx = 0;
-        while (gIdx < 5 && c3.kmh > gearTops[gIdx]) gIdx++;
-        c3.gear = gIdx + 1;
-        const gMin = gIdx === 0 ? 0 : gearTops[gIdx - 1] * 0.72;
-        const prog = Math.max(0, Math.min(1, (c3.kmh - gMin) / Math.max(20, gearTops[gIdx] - gMin)));
-        c3.rpm = Math.round(2100 + prog * 5700);
+      if (c3.gear === -1) {
+        c3.rpm = Math.round(1400 + (absKmh / 65) * 5200);
+      } else if (c3.gear === 0) {
+        const targetNeutralRpm = gas ? 6800 : 900;
+        c3.rpm = Math.round(c3.rpm + (targetNeutralRpm - c3.rpm) * 0.14);
+      } else {
+        const gIdx = Math.max(0, Math.min(5, c3.gear - 1));
+        const gCap = gearTops[gIdx];
+        const gMin = gIdx === 0 ? 0 : gearTops[gIdx - 1] * 0.62;
+        const prog = Math.max(0, Math.min(1.08, (Math.max(0, c3.kmh) - gMin) / Math.max(20, gCap - gMin)));
+        c3.rpm = Math.round(1600 + prog * 6400);
       }
       updateCarEngineSound(c3.rpm, absKmh, isReal3DCarActive());
 
