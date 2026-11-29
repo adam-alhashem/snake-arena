@@ -17048,6 +17048,11 @@
       bodyShape.moveTo(-2.16, 0.24);
       bodyShape.lineTo(-2.18, 0.44);
       bodyShape.quadraticCurveTo(-1.88, 0.66, -1.08, 0.74);
+      bodyShape.lineTo(-0.72, 0.74);
+      // Hollow recessed cockpit interior floor (no white/red body cutting across the seats!)
+      bodyShape.lineTo(-0.62, 0.36);
+      bodyShape.lineTo(0.76, 0.36);
+      bodyShape.lineTo(0.90, 0.78);
       bodyShape.lineTo(1.22, 0.78);
       bodyShape.quadraticCurveTo(1.96, 0.76, 2.16, 0.66);
       bodyShape.lineTo(2.18, 0.30);
@@ -17061,12 +17066,19 @@
       bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
       grp.add(bodyMesh);
 
-      // Sculpted Wide Side Intakes & Flared Rear Fenders
-      [-1.02, 1.02].forEach(sx => {
+      // Sculpted Wide Side Doors, Intakes & Dark Interior Cockpit Floor
+      [-0.96, 0.96].forEach(sx => {
+        const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.44, 1.56), paint);
+        doorPanel.position.set(sx, 0.56, 0.08);
+        doorPanel.castShadow = true;
+        grp.add(doorPanel);
         const intake = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.85), dark);
-        intake.position.set(sx, 0.50, 0.52);
+        intake.position.set(sx * 1.06, 0.50, 0.52);
         grp.add(intake);
       });
+      const cockpitFloor = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.04, 1.44), dark);
+      cockpitFloor.position.set(0, 0.42, 0.06);
+      grp.add(cockpitFloor);
       const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.09, 0.48), dark);
       splitter.position.set(0, 0.22, -2.02); grp.add(splitter);
       const grille = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.22, 0.08), dark);
@@ -17104,11 +17116,13 @@
 
       // Rear Engine Deck Louvers & Brand-Specific Racing Stripe Details
       if (mIdx === 0) {
-        // Ferrari Italian Tricolore Hood/Roof Stripe
-        const sG = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#16a34a' })); sG.position.set(-0.11, 0.76, -0.1);
-        const sW = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); sW.position.set(0, 0.76, -0.1);
-        const sR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 3.8), new THREE.MeshBasicMaterial({ color: '#dc2626' })); sR.position.set(0.11, 0.76, -0.1);
-        grp.add(sG, sW, sR);
+        // Ferrari Italian Tricolore Stripe on Hood + Roof + Rear Deck ONLY (zero stripe inside cabin!)
+        [[-1.42, 0.835, 1.18], [0.18, 1.318, 1.28], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
+          const sG = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#16a34a' })); sG.position.set(-0.10, sy, sz);
+          const sW = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#ffffff' })); sW.position.set(0, sy, sz);
+          const sR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#dc2626' })); sR.position.set(0.10, sy, sz);
+          grp.add(sG, sW, sR);
+        });
       } else if (mIdx === 1 || mIdx === 2) {
         // Louvered Supercar Rear Engine Slats
         for (let lv = 0; lv < 4; lv++) {
@@ -17141,8 +17155,13 @@
       const headlightBeams = [];
       let brakeLightMat = new THREE.MeshBasicMaterial({ color: '#991b1b' });
       if (isPlayer) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 4.28), new THREE.MeshStandardMaterial({ color: stripeCol || '#f8fafc', roughness: 0.25 }));
-        stripe.position.set(0, 0.71, 0); grp.add(stripe);
+        if (mIdx !== 0) {
+          const stripeMat = new THREE.MeshStandardMaterial({ color: stripeCol || '#f8fafc', roughness: 0.25 });
+          [[-1.42, 0.835, 1.18], [0.18, 1.318, 1.28], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
+            const stp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.015, slen), stripeMat);
+            stp.position.set(0, sy, sz); grp.add(stp);
+          });
+        }
         const wing = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.40), dark);
         wing.position.set(0, 1.08, 1.94); wing.castShadow = true; grp.add(wing);
         const sL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sL.position.set(-0.68, 0.90, 1.92); grp.add(sL);
