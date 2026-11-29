@@ -17132,31 +17132,45 @@
         }
       }
 
-      // Thin clear reflective automotive glass panes cleanly around all 4 sides of the cabin (Front, Left, Right, Rear — hollow inside!)
+      // Seamless Gap-Free Greenhouse: trapezoidal side windows + flush front/rear glass matching the exact door & roof edges!
       const wsGlass = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.5 })
-        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.28, depthWrite: false });
-      // 1. Front Windshield (sloped smoothly back into the front edge of the roof!)
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.58, 0.02), wsGlass);
-      windshield.position.set(0, 1.02, -0.62); windshield.rotation.x = 0.52; grp.add(windshield);
-      // 2. Rear Window (sloped smoothly forward into the back edge of the roof!)
-      const rearWin = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.58, 0.02), wsGlass);
-      rearWin.position.set(0, 1.02, 0.98); rearWin.rotation.x = -0.52; grp.add(rearWin);
-      // 3 & 4. Left & Right Side Door Windows (perfectly straight & flush between doors and roof!)
-      const sideWinL = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.48, 1.32), wsGlass);
-      sideWinL.position.set(-0.72, 1.02, 0.18); grp.add(sideWinL);
-      const sideWinR = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.48, 1.32), wsGlass);
-      sideWinR.position.set(0.72, 1.02, 0.18); grp.add(sideWinR);
-      // Top windshield frame header bar & rear C-pillars aligned straight with the windows
-      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.05, 0.06), dark);
-      wsTopBar.position.set(0, 1.26, -0.48); grp.add(wsTopBar);
-      [-0.72, 0.72].forEach(px => {
-        const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.58, 0.055), dark);
-        cPillar.position.set(px, 1.02, 0.98);
+        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 })
+        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+      // 1. Front Windshield (full cabin width 1.76, sealed into hood & roof!)
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.62, 0.02), wsGlass);
+      windshield.position.set(0, 1.01, -0.62); windshield.rotation.x = 0.52; grp.add(windshield);
+      // 2. Rear Window (full cabin width 1.76, sealed into roof & rear deck!)
+      const rearWin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.62, 0.02), wsGlass);
+      rearWin.position.set(0, 1.01, 0.98); rearWin.rotation.x = -0.52; grp.add(rearWin);
+      // 3 & 4. Trapezoidal Left & Right Side Windows filling every corner up to the sloped A-pillars & C-pillars (zero gaps!)
+      const sideWinShape = new THREE.Shape();
+      sideWinShape.moveTo(-1.14, 0.74);
+      sideWinShape.lineTo(-0.84, 1.28);
+      sideWinShape.lineTo(0.48, 1.28);
+      sideWinShape.lineTo(0.78, 0.74);
+      sideWinShape.closePath();
+      const sideWinGeo = new THREE.ShapeGeometry(sideWinShape);
+      const sideWinL = new THREE.Mesh(sideWinGeo, wsGlass);
+      sideWinL.rotation.y = Math.PI / 2;
+      sideWinL.position.set(-0.88, 0, 0); grp.add(sideWinL);
+      const sideWinR = new THREE.Mesh(sideWinGeo, wsGlass);
+      sideWinR.rotation.y = Math.PI / 2;
+      sideWinR.position.set(0.88, 0, 0); grp.add(sideWinR);
+      // Top windshield & rear header bars + C-pillars flush with edges
+      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.05, 0.06), dark);
+      wsTopBar.position.set(0, 1.27, -0.47); grp.add(wsTopBar);
+      const rwTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.05, 0.06), dark);
+      rwTopBar.position.set(0, 1.27, 0.84); grp.add(rwTopBar);
+      [-0.88, 0.88].forEach(px => {
+        const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), dark);
+        cPillar.position.set(px, 1.01, 0.98);
         cPillar.rotation.x = -0.52;
         grp.add(cPillar);
+        const roofRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 1.36), dark);
+        roofRail.position.set(px, 1.27, 0.18);
+        grp.add(roofRail);
       });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.06, 1.32), paint);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.06, 1.36), paint);
       roof.position.set(0, 1.28, 0.18); roof.castShadow = true; grp.add(roof);
 
       const mL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.15), paint); mL.position.set(-1.04, 0.80, -0.52); grp.add(mL);
@@ -17185,9 +17199,9 @@
         const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.08), new THREE.MeshBasicMaterial({ color: '#0ea5e9' }));
         clusterScreen.position.set(-0.32, 0.82, -0.448); grp.add(clusterScreen);
         // Sleek A-pillars & Top Rear-View Mirror framing the windshield
-        [-0.72, 0.72].forEach(px => {
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.58, 0.055), dark);
-          pillar.position.set(px, 1.02, -0.62);
+        [-0.88, 0.88].forEach(px => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), dark);
+          pillar.position.set(px, 1.01, -0.62);
           pillar.rotation.x = 0.52;
           grp.add(pillar);
         });
