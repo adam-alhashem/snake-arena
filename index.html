@@ -1515,22 +1515,26 @@
       </div>
     </div>
 
-    <!-- Mobile / Touch Right-Side Action Buttons -->
-    <div id="brTouchControls" class="absolute right-3 bottom-32 z-20 flex flex-col gap-2 pointer-events-auto">
-      <button id="btnBRFire" type="button" class="w-16 h-16 rounded-full bg-rose-600/90 active:bg-rose-500 border-2 border-rose-300 text-white text-xs font-black shadow-xl">FIRE</button>
-      <div class="flex gap-2">
-        <button id="btnBRWall" type="button" class="w-14 h-11 rounded-xl bg-amber-600/90 active:bg-amber-500 border border-amber-300 text-white text-[11px] font-black shadow-lg">WALL</button>
-        <button id="btnBRRamp" type="button" class="w-14 h-11 rounded-xl bg-amber-700/90 active:bg-amber-600 border border-amber-300 text-white text-[11px] font-black shadow-lg">RAMP</button>
-      </div>
-      <div class="flex gap-2">
-        <button id="btnBRJump" type="button" class="w-14 h-11 rounded-xl bg-emerald-600/90 active:bg-emerald-500 border border-emerald-300 text-white text-[11px] font-black shadow-lg">JUMP</button>
-        <button id="btnBRChest" type="button" class="w-14 h-11 rounded-xl bg-yellow-500/90 active:bg-yellow-400 border border-yellow-200 text-slate-950 text-[11px] font-black shadow-lg">LOOT</button>
-      </div>
+    <!-- Roblox-Style 3D Analog Thumbstick (Bottom-Left, works on Phone, Tablet & PC) -->
+    <div id="brTouchStickBase" class="absolute left-4 sm:left-6 bottom-6 sm:bottom-8 z-20 w-28 h-28 rounded-full bg-slate-900/40 backdrop-blur-xs border-2 border-white/35 shadow-xl flex items-center justify-center select-none touch-none cursor-pointer pointer-events-auto">
+      <div class="w-16 h-16 rounded-full border border-white/15 pointer-events-none"></div>
+      <div id="brTouchStickKnob" class="absolute w-12 h-12 rounded-full bg-white/85 border-2 border-slate-300 shadow-lg pointer-events-none transition-transform duration-75" style="transform: translate(0px, 0px);"></div>
     </div>
 
-    <!-- Mobile / Touch Left Floating Joystick Pad -->
-    <div id="brTouchStickBase" class="sm:hidden absolute left-4 bottom-36 z-20 w-28 h-28 rounded-full bg-slate-900/45 border-2 border-white/30 touch-none flex items-center justify-center">
-      <div id="brTouchStickKnob" class="w-11 h-11 rounded-full bg-white/80 shadow-lg pointer-events-none"></div>
+    <!-- Roblox-Style Right-Side Round Jump + Fortnite Action Buttons (Bottom-Right) -->
+    <div id="brTouchControls" class="absolute right-4 sm:right-6 bottom-6 sm:bottom-8 z-20 flex flex-col items-end gap-2.5 pointer-events-auto select-none">
+      <div class="flex items-center gap-2">
+        <button id="btnBRWall" type="button" class="w-13 h-13 px-2.5 py-2 rounded-full bg-slate-900/55 hover:bg-slate-800/75 active:scale-95 border-2 border-amber-300/70 text-amber-200 text-[11px] font-black shadow-xl touch-none cursor-pointer">WALL</button>
+        <button id="btnBRRamp" type="button" class="w-13 h-13 px-2.5 py-2 rounded-full bg-slate-900/55 hover:bg-slate-800/75 active:scale-95 border-2 border-amber-400/70 text-amber-200 text-[11px] font-black shadow-xl touch-none cursor-pointer">RAMP</button>
+        <button id="btnBRChest" type="button" class="w-13 h-13 px-2.5 py-2 rounded-full bg-slate-900/55 hover:bg-slate-800/75 active:scale-95 border-2 border-yellow-300/80 text-yellow-200 text-[11px] font-black shadow-xl touch-none cursor-pointer">LOOT</button>
+      </div>
+      <div class="flex items-end gap-3">
+        <button id="btnBRFire" type="button" class="w-16 h-16 rounded-full bg-rose-600/80 hover:bg-rose-500/90 active:scale-95 border-2 border-white/60 text-white text-xs font-black shadow-xl touch-none cursor-pointer">FIRE</button>
+        <button id="btnBRJump" type="button" aria-label="Jump" class="w-20 h-20 rounded-full bg-slate-900/50 hover:bg-slate-800/70 active:scale-95 border-2 border-white/45 text-white flex flex-col items-center justify-center shadow-xl touch-none cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-7 h-7 fill-none stroke-current" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <span class="text-[10px] font-black tracking-wide">JUMP</span>
+        </button>
+      </div>
     </div>
 
     <!-- Victory Royale / Eliminated Overlay -->
@@ -20767,33 +20771,45 @@
         brState.renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      // Touch Joystick
+      // Roblox-Style Unified Pointer Thumbstick (works with mouse AND multi-touch simultaneously with camera orbit!)
       const base = byId('brTouchStickBase');
       const knob = byId('brTouchStickKnob');
       if (base && knob) {
-        let stickId = null;
-        const updateStick = (t) => {
+        let stickPid = null;
+        const updateStick = (e) => {
           const rect = base.getBoundingClientRect();
           const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-          let dx = (t.clientX - cx) / (rect.width * 0.42);
-          let dy = (t.clientY - cy) / (rect.height * 0.42);
+          let dx = (e.clientX - cx) / (rect.width * 0.40);
+          let dy = (e.clientY - cy) / (rect.height * 0.40);
           const m = Math.hypot(dx, dy);
           if (m > 1) { dx /= m; dy /= m; }
           brState.stickX = dx; brState.stickY = dy;
-          knob.style.transform = `translate(${dx * 28}px, ${dy * 28}px)`;
+          knob.style.transform = `translate(${Math.round(dx * 30)}px, ${Math.round(dy * 30)}px)`;
         };
-        base.addEventListener('touchstart', (e) => {
-          if (stickId === null && e.changedTouches[0]) { stickId = e.changedTouches[0].identifier; updateStick(e.changedTouches[0]); }
-        }, { passive: true });
-        base.addEventListener('touchmove', (e) => {
-          for (const t of e.changedTouches) { if (t.identifier === stickId) updateStick(t); }
-        }, { passive: true });
-        base.addEventListener('touchend', (e) => {
-          for (const t of e.changedTouches) {
-            if (t.identifier === stickId) { stickId = null; brState.stickX = 0; brState.stickY = 0; knob.style.transform = ''; }
+        base.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (stickPid !== null) return;
+          stickPid = e.pointerId;
+          try { base.setPointerCapture(e.pointerId); } catch (err) {}
+          updateStick(e);
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (e.pointerId === stickPid) updateStick(e);
+        });
+        const releaseStick = (e) => {
+          if (e.pointerId === stickPid) {
+            stickPid = null;
+            brState.stickX = 0; brState.stickY = 0;
+            knob.style.transform = 'translate(0px, 0px)';
           }
-        }, { passive: true });
+        };
+        window.addEventListener('pointerup', releaseStick);
+        window.addEventListener('pointercancel', releaseStick);
       }
+      ['btnBRFire', 'btnBRWall', 'btnBRRamp', 'btnBRJump', 'btnBRChest'].forEach(id => {
+        const el = byId(id);
+        if (el) el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      });
     })();
 
   </script>
