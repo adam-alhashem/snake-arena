@@ -16786,50 +16786,72 @@
     let _cachedCarPaintTex = null;
     let _cachedCarRimTex = null;
 
-    function makeAsphaltRoadTexture(repeatY) {
-      const tex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_ROAD_URI);
+    function loadNanoTex(uri, repX, repY) {
+      const tex = new THREE.TextureLoader().load(uri);
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(1, repeatY || 22);
+      if (repX || repY) tex.repeat.set(repX || 1, repY || 1);
       return tex;
+    }
+
+    function makeAsphaltRoadTexture(repeatY) {
+      return loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 1, repeatY || 22);
     }
 
     function build3DSupercarMesh(bodyCol, stripeCol, isPlayer) {
       const grp = new THREE.Group();
       if (!_cachedCarPaintTex) {
-        _cachedCarPaintTex = new THREE.TextureLoader().load(NANO_BANANA_CAR_PAINT_URI);
-        _cachedCarPaintTex.wrapS = THREE.RepeatWrapping;
-        _cachedCarPaintTex.wrapT = THREE.RepeatWrapping;
+        _cachedCarPaintTex = loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 1, 1);
       }
       if (!_cachedCarRimTex) {
-        _cachedCarRimTex = new THREE.TextureLoader().load(NANO_BANANA_CAR_RIM_URI);
+        _cachedCarRimTex = loadNanoTex(NANO_BANANA_CAR_RIM_URI, 1, 1);
       }
       const paint = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.58, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08 })
-        : new THREE.MeshStandardMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.68, roughness: 0.18 });
-      const dark = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.42, metalness: 0.2 });
-      const chrome = new THREE.MeshStandardMaterial({ color: '#f1f5f9', metalness: 0.92, roughness: 0.12 });
-      const glass = new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.92, roughness: 0.06, transparent: true, opacity: 0.82 });
-      const wheelMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.88 });
+        ? new THREE.MeshPhysicalMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.66, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.45 })
+        : new THREE.MeshStandardMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.72, roughness: 0.16 });
+      const dark = new THREE.MeshStandardMaterial({ color: '#0b101b', roughness: 0.36, metalness: 0.35 });
+      const chrome = new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.96, roughness: 0.08, envMapIntensity: 1.6 });
+      const glass = (typeof THREE.MeshPhysicalMaterial === 'function')
+        ? new THREE.MeshPhysicalMaterial({ color: '#0a1120', metalness: 0.9, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.84, envMapIntensity: 1.7 })
+        : new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.92, roughness: 0.06, transparent: true, opacity: 0.82 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: '#0f131a', roughness: 0.86 });
       const rimMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.88, roughness: 0.16 });
       const caliperMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.35 });
 
       // Soft ambient occlusion contact shadow under chassis
       const aoShadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.45, 4.75),
-        new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.42, depthWrite: false })
+        new THREE.PlaneGeometry(2.52, 4.85),
+        new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.48, depthWrite: false })
       );
       aoShadow.rotation.x = -Math.PI / 2;
       aoShadow.position.y = 0.032;
       grp.add(aoShadow);
 
-      // Sculpted lower chassis + sloped front nose + side skirts + rear diffuser
-      const lower = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.46, 4.32), paint);
-      lower.position.y = 0.45; lower.castShadow = true; lower.receiveShadow = true; grp.add(lower);
-      const hoodSlope = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.16, 1.55), paint);
-      hoodSlope.position.set(0, 0.67, -1.32); hoodSlope.rotation.x = 0.09; hoodSlope.castShadow = true; grp.add(hoodSlope);
-      const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.18, 1.15), paint);
-      rearDeck.position.set(0, 0.72, 1.52); rearDeck.castShadow = true; grp.add(rearDeck);
+      // Sleek Sculpted Forza-Style Aerodynamic Wedge Supercar Chassis (ExtrudeGeometry with beveled edges!)
+      const bodyShape = new THREE.Shape();
+      bodyShape.moveTo(-2.16, 0.24);
+      bodyShape.lineTo(-2.18, 0.44);
+      bodyShape.quadraticCurveTo(-1.88, 0.66, -1.08, 0.74);
+      bodyShape.lineTo(1.22, 0.78);
+      bodyShape.quadraticCurveTo(1.96, 0.76, 2.16, 0.66);
+      bodyShape.lineTo(2.18, 0.30);
+      bodyShape.lineTo(1.88, 0.22);
+      bodyShape.lineTo(-1.92, 0.22);
+      bodyShape.closePath();
+      const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: 1.88, bevelEnabled: true, bevelThickness: 0.11, bevelSize: 0.09, bevelSegments: 3 });
+      bodyGeo.translate(0, 0, -0.94);
+      const bodyMesh = new THREE.Mesh(bodyGeo, paint);
+      bodyMesh.rotation.y = -Math.PI / 2;
+      bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+      grp.add(bodyMesh);
+
+      // Sculpted Wide Side Intakes & Flared Rear Fenders
+      [-1.02, 1.02].forEach(sx => {
+        const intake = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.85), dark);
+        intake.position.set(sx, 0.50, 0.52);
+        grp.add(intake);
+      });
       const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.09, 0.48), dark);
       splitter.position.set(0, 0.22, -2.02); grp.add(splitter);
       const grille = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.22, 0.08), dark);
@@ -17077,12 +17099,10 @@
         c3.scene.add(cg);
       }
 
-      const plazaTex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_PLAZA_URI);
-      plazaTex.wrapS = THREE.RepeatWrapping; plazaTex.wrapT = THREE.RepeatWrapping;
-      plazaTex.repeat.set(48, 48);
+      const plazaTex = loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 48, 48);
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(600, 600),
-        new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.88 })
+        new THREE.MeshStandardMaterial({ map: plazaTex, bumpMap: plazaTex, bumpScale: 0.06, roughness: 0.86 })
       );
       ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06; ground.receiveShadow = true;
       c3.scene.add(ground);
@@ -17090,10 +17110,10 @@
       const maxAniso = c3.renderer.capabilities.getMaxAnisotropy ? Math.min(8, c3.renderer.capabilities.getMaxAnisotropy()) : 4;
       const roadTex = makeAsphaltRoadTexture(22);
       roadTex.anisotropy = maxAniso;
-      const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.82 });
+      const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.09, roughness: 0.78 });
       const turnTex = makeAsphaltRoadTexture(1);
       turnTex.anisotropy = maxAniso;
-      const turnRoadMat = new THREE.MeshStandardMaterial({ map: turnTex, roughness: 0.82 });
+      const turnRoadMat = new THREE.MeshStandardMaterial({ map: turnTex, bumpMap: turnTex, bumpScale: 0.09, roughness: 0.78 });
       c3.roadMatRef = roadMat;
       c3.turnMatRef = turnRoadMat;
       const shoulderMat = new THREE.MeshStandardMaterial({ color: '#374151', roughness: 0.94 });
@@ -17212,10 +17232,8 @@
       addRoadStrip(0, 0, 14, 206, Math.PI / 2, 0.014);
 
       // Tuileries-style manicured green Paris park lawns inside the 4 grand city blocks
-      const grassTex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_GRASS_URI);
-      grassTex.wrapS = THREE.RepeatWrapping; grassTex.wrapT = THREE.RepeatWrapping;
-      grassTex.repeat.set(10, 10);
-      const lawnMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 });
+      const grassTex = loadNanoTex(NANO_BANANA_PARIS_GRASS_URI, 10, 10);
+      const lawnMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.05, roughness: 0.92 });
       [[-55, -55], [55, -55], [-55, 55], [55, 55]].forEach(([lx, lz]) => {
         const lawn = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), lawnMat);
         lawn.rotation.x = -Math.PI / 2;
@@ -17321,10 +17339,8 @@
       addParisStreetSign(-11.5, 9.5, 'PLACE CONCORDE', -Math.PI / 2);
 
       // Grand Limestone Arc de Triomphe Arches you can drive right under!
-      const arcStoneTex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_PLAZA_URI);
-      arcStoneTex.wrapS = THREE.RepeatWrapping; arcStoneTex.wrapT = THREE.RepeatWrapping;
-      arcStoneTex.repeat.set(3, 3);
-      const stoneMat = new THREE.MeshStandardMaterial({ map: arcStoneTex, color: '#f5efe0', roughness: 0.72 });
+      const arcStoneTex = loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 3, 3);
+      const stoneMat = new THREE.MeshStandardMaterial({ map: arcStoneTex, bumpMap: arcStoneTex, bumpScale: 0.07, color: '#f5efe0', roughness: 0.72 });
       const stoneTrimMat = new THREE.MeshStandardMaterial({ color: '#d4c5a9', roughness: 0.68 });
       const addArcDeTriomphe = (x, z, rotY) => {
         const ag = new THREE.Group();
@@ -17341,10 +17357,9 @@
       addArcDeTriomphe(0, 56, 0); addArcDeTriomphe(0, -56, 0); addArcDeTriomphe(56, 0, Math.PI / 2); addArcDeTriomphe(-56, 0, Math.PI / 2);
 
       // Classic Paris Haussmann Limestone Buildings powered by Nano Banana photorealistic facade texture!
-      const haussTex = new THREE.TextureLoader().load(NANO_BANANA_PARIS_HAUSSMANN_URI);
-      haussTex.wrapS = THREE.RepeatWrapping; haussTex.wrapT = THREE.RepeatWrapping;
+      const haussTex = loadNanoTex(NANO_BANANA_PARIS_HAUSSMANN_URI, 1, 1);
       haussTex.anisotropy = maxAniso;
-      const haussMat = new THREE.MeshStandardMaterial({ map: haussTex, roughness: 0.78 });
+      const haussMat = new THREE.MeshStandardMaterial({ map: haussTex, bumpMap: haussTex, bumpScale: 0.08, roughness: 0.74 });
       const mansardMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.55, metalness: 0.25 });
       const awningCols = ['#b91c1c', '#166534', '#1e3a8a', '#991b1b'];
 
