@@ -17932,10 +17932,21 @@
             c3.wx = pwx; c3.wz = pwz; break;
           }
         }
-        if (miniKeys.jump && c3.wy <= 0.01) c3.wvy = 0.24;
+        // Solid rotated collision box around the parked supercar so your avatar cannot walk inside it!
+        const cSin = Math.sin(c3.heading), cCos = Math.cos(c3.heading);
+        const relX = c3.wx - c3.px, relZ = c3.wz - c3.pz;
+        const locX = relX * cCos - relZ * cSin;
+        const locZ = relX * cSin + relZ * cCos;
+        const insideCarFootprint = Math.abs(locX) < 1.48 && Math.abs(locZ) < 2.68;
+        if (insideCarFootprint && c3.wy < 1.15) {
+          c3.wx = pwx;
+          c3.wz = pwz;
+        }
+        const groundY = (insideCarFootprint && c3.wy >= 1.15) ? 1.28 : 0;
+        if (miniKeys.jump && c3.wy <= groundY + 0.02) c3.wvy = 0.24;
         c3.wvy -= 0.014;
         c3.wy += c3.wvy;
-        if (c3.wy < 0) { c3.wy = 0; c3.wvy = 0; }
+        if (c3.wy < groundY) { c3.wy = groundY; c3.wvy = 0; }
 
         if (c3.walkerGrp) {
           c3.walkerGrp.visible = true;
