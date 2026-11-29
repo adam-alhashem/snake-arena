@@ -16679,7 +16679,7 @@
       inited: false, scene: null, camera: null, renderer: null,
       hemiLight: null, sunLight: null,
       playerCar: null, wheels: [], brakeLightMat: null, steeringWheel: null,
-      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, blinkSignal: 0, blinkStartHeading: 0, blinkTurned: false, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
+      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, headlightMat: null, headlightBeams: [], blinkSignal: 0, blinkStartHeading: 0, blinkTurned: false, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
       px: 0, pz: 110, heading: 0, kmh: 0, steerAng: 0, driftSlip: 0,
       camX: 0, camY: 3.2, camZ: 118, camYaw: 0, pitchAng: 0,
       rpm: 900, gear: 1, dist: 0, frame: 0,
@@ -16831,6 +16831,7 @@
       const mR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.15), paint); mR.position.set(1.04, 0.80, -0.52); grp.add(mR);
 
       let steeringWheel = null;
+      const headlightBeams = [];
       let brakeLightMat = new THREE.MeshBasicMaterial({ color: '#991b1b' });
       if (isPlayer) {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 4.28), new THREE.MeshStandardMaterial({ color: stripeCol || '#f8fafc', roughness: 0.25 }));
@@ -16849,17 +16850,19 @@
         grp.add(steeringWheel);
         brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
 
-        // Soft glowing headlight beams illuminating the road ahead
-        const beamMat = new THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide });
+        // Front headlight beams (only shine in dark/sunset/rain, off in Paris Day!)
+        const beamMat = new THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
         [-0.68, 0.68].forEach(bx => {
           const beam = new THREE.Mesh(new THREE.ConeGeometry(1.8, 14, 12, 1, true), beamMat);
           beam.rotation.x = Math.PI / 2;
           beam.position.set(bx, 0.48, -9.2);
+          beam.visible = false;
           grp.add(beam);
+          headlightBeams.push(beam);
         });
       }
 
-      const headMat = new THREE.MeshBasicMaterial({ color: '#fef9c3' });
+      const headMat = new THREE.MeshBasicMaterial({ color: '#cbd5e1' });
       const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlL.position.set(-0.68, 0.50, -2.17); grp.add(hlL);
       const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlR.position.set(0.68, 0.50, -2.17); grp.add(hlR);
       const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.13, 0.08), brakeLightMat);
@@ -16888,7 +16891,7 @@
         grp.add(wGrp);
         wheels.push(wGrp);
       });
-      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat };
+      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams };
     }
 
     function rebuildPlayerFH6Car() {
@@ -16902,11 +16905,23 @@
       c3.steeringWheel = built.steeringWheel;
       c3.blinkerL = built.blinkerLMat;
       c3.blinkerR = built.blinkerRMat;
+      c3.headlightMat = built.headMat;
+      c3.headlightBeams = built.headlightBeams || [];
+      if (typeof updateHeadlightsForSky === 'function') updateHeadlightsForSky();
       c3.playerCar.position.set(c3.px, 0, c3.pz);
       c3.playerCar.rotation.y = c3.heading;
       c3.scene.add(c3.playerCar);
       const btnModel = document.getElementById('btnCar3DModel');
       if (btnModel) btnModel.textContent = `Car: ${spec.name}`;
+    }
+
+    function updateHeadlightsForSky() {
+      const sIdx = c3.skyIdx % FH6_SKIES.length;
+      const isDark = sIdx === 3; // Only shine in Paris Night (dark)!
+      if (c3.headlightMat) c3.headlightMat.color.set(isDark ? '#fef9c3' : '#cbd5e1');
+      if (Array.isArray(c3.headlightBeams)) {
+        c3.headlightBeams.forEach(b => { b.visible = isDark; });
+      }
     }
 
     function applyFH6SkyTheme() {
@@ -16938,6 +16953,7 @@
         if (c3.rainGroup) c3.rainGroup.visible = !!sk.rain;
         if (c3.roadMatRef) { c3.roadMatRef.roughness = sk.rain ? 0.28 : 0.82; c3.roadMatRef.metalness = sk.rain ? 0.25 : 0.0; }
         if (c3.turnMatRef) { c3.turnMatRef.roughness = sk.rain ? 0.28 : 0.82; c3.turnMatRef.metalness = sk.rain ? 0.25 : 0.0; }
+        updateHeadlightsForSky();
         c3.skyDome.material.map = new THREE.CanvasTexture(sc);
         c3.skyDome.material.needsUpdate = true;
       }
