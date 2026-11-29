@@ -1382,10 +1382,10 @@
             </svg>
             <div class="relative z-10 flex flex-col items-center">
               <div class="flex items-center gap-1.5 mb-0.5">
-                <span id="car3DBlinkLeftHud" class="text-[10px] font-black text-slate-600" title="Left Signal (G)">◀</span>
+                <span id="car3DBlinkLeftHud" class="text-[10px] font-black text-slate-600" title="Left Signal (G)">G◀</span>
                 <span id="car3DAbsBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">ABS</span>
                 <span id="car3DTcrBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">TCR</span>
-                <span id="car3DBlinkRightHud" class="text-[10px] font-black text-slate-600" title="Right Signal (F)">▶</span>
+                <span id="car3DBlinkRightHud" class="text-[10px] font-black text-slate-600" title="Right Signal (F)">▶F</span>
               </div>
               <span id="car3DSpeedVal" class="text-4xl font-black tracking-tighter tabular-nums leading-none text-white">0</span>
               <span class="text-[9px] font-black uppercase tracking-widest text-slate-300 mt-0.5">KM/H</span>
@@ -16866,10 +16866,10 @@
       tailBar.position.set(0, 0.58, 2.17); grp.add(tailBar);
       const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
       const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
-      const bFL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.09), blinkerLMat); bFL.position.set(-0.95, 0.50, -2.17); grp.add(bFL);
-      const bRL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.09), blinkerLMat); bRL.position.set(-0.95, 0.58, 2.17); grp.add(bRL);
-      const bFR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.09), blinkerRMat); bFR.position.set(0.95, 0.50, -2.17); grp.add(bFR);
-      const bRR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.09), blinkerRMat); bRR.position.set(0.95, 0.58, 2.17); grp.add(bRR);
+      const bFL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.15, 0.12), blinkerLMat); bFL.position.set(-0.88, 0.50, -2.20); grp.add(bFL);
+      const bRL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.12), blinkerLMat); bRL.position.set(-0.88, 0.58, 2.20); grp.add(bRL);
+      const bFR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.15, 0.12), blinkerRMat); bFR.position.set(0.88, 0.50, -2.20); grp.add(bFR);
+      const bRR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.12), blinkerRMat); bRR.position.set(0.88, 0.58, 2.20); grp.add(bRR);
 
       const wheels = [];
       const wPos = [[-1.04, 0.36, -1.36], [1.04, 0.36, -1.36], [-1.04, 0.36, 1.36], [1.04, 0.36, 1.36]];
