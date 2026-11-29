@@ -17164,6 +17164,32 @@
         const rvMirror = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.04), dark);
         rvMirror.position.set(0, 1.21, -0.50); grp.add(rvMirror);
 
+        // Racing Bucket Seats (Driver + Passenger) & Center Console with Gear Shifter!
+        const seatMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.72 });
+        const seatTrimMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.55 });
+        [-0.34, 0.34].forEach(sx => {
+          const seatGrp = new THREE.Group();
+          const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.48), seatMat);
+          cushion.position.set(0, 0.46, 0.14);
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.54, 0.11), seatMat);
+          backrest.position.set(0, 0.74, 0.36); backrest.rotation.x = -0.18;
+          const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.17, 0.09), seatMat);
+          headrest.position.set(0, 1.06, 0.42);
+          const bolL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.14), seatTrimMat);
+          bolL.position.set(-0.22, 0.72, 0.31); bolL.rotation.x = -0.18;
+          const bolR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.14), seatTrimMat);
+          bolR.position.set(0.22, 0.72, 0.31); bolR.rotation.x = -0.18;
+          seatGrp.add(cushion, backrest, headrest, bolL, bolR);
+          seatGrp.position.x = sx;
+          grp.add(seatGrp);
+        });
+        const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.22, 0.88), dark);
+        consoleBox.position.set(0, 0.56, 0.02); grp.add(consoleBox);
+        const shiftStick = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 8), chrome);
+        shiftStick.position.set(0, 0.74, -0.18); grp.add(shiftStick);
+        const shiftKnob = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), seatTrimMat);
+        shiftKnob.position.set(0, 0.84, -0.18); grp.add(shiftKnob);
+
         steeringWheel = new THREE.Group();
         const swRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.024, 10, 24), dark);
         const swSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.025), rimMat);
