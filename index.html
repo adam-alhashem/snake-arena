@@ -17092,15 +17092,15 @@
       const wsGlass = (typeof THREE.MeshPhysicalMaterial === 'function')
         ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.72, depthWrite: false, envMapIntensity: 1.5 })
         : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.72, depthWrite: false });
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 0.03), wsGlass);
-      windshield.position.set(0, 0.94, -0.76); windshield.rotation.x = -0.62; grp.add(windshield);
-      // Top windshield frame header bar so you clearly see the window frame in Cockpit view
-      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.055, 0.06), dark);
-      wsTopBar.position.set(0, 1.15, -0.58); grp.add(wsTopBar);
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.56, 0.025), wsGlass);
+      windshield.position.set(0, 1.02, -0.78); windshield.rotation.x = -0.58; grp.add(windshield);
+      // Top windshield frame header bar cleanly above eye level
+      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.05, 0.06), dark);
+      wsTopBar.position.set(0, 1.26, -0.58); grp.add(wsTopBar);
       const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.48, 0.08), glass);
-      rearGlass.position.set(0, 0.90, 1.15); rearGlass.rotation.x = 0.65; grp.add(rearGlass);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.07, 1.32), paint);
-      roof.position.set(0, 1.17, 0.18); roof.castShadow = true; grp.add(roof);
+      rearGlass.position.set(0, 0.92, 1.15); rearGlass.rotation.x = 0.65; grp.add(rearGlass);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.06, 1.32), paint);
+      roof.position.set(0, 1.28, 0.18); roof.castShadow = true; grp.add(roof);
 
       const mL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.15), paint); mL.position.set(-1.04, 0.80, -0.52); grp.add(mL);
       const mR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.15), paint); mR.position.set(1.04, 0.80, -0.52); grp.add(mR);
@@ -17115,34 +17115,32 @@
         wing.position.set(0, 1.08, 1.94); wing.castShadow = true; grp.add(wing);
         const sL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sL.position.set(-0.68, 0.90, 1.92); grp.add(sL);
         const sR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sR.position.set(0.68, 0.90, 1.92); grp.add(sR);
-        // Detailed Forza-style Cockpit Interior (Dashboard + Digital Gauge Cluster + A-Pillars + Rear-View Mirror + Branded Steering Wheel!)
-        const dash = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.24, 0.52), dark);
-        dash.position.set(0, 0.78, -0.54); grp.add(dash);
-        const clusterHood = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.16, 0.26), dark);
-        clusterHood.position.set(-0.32, 0.92, -0.52); grp.add(clusterHood);
-        const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.11), new THREE.MeshBasicMaterial({ color: '#0ea5e9' }));
-        clusterScreen.position.set(-0.32, 0.92, -0.388); grp.add(clusterScreen);
-        const centerScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.16), new THREE.MeshBasicMaterial({ color: '#1e293b' }));
-        centerScreen.position.set(0.18, 0.86, -0.278); grp.add(centerScreen);
-        // Sleek A-pillars & Top Rear-View Mirror visible in Cockpit View
-        [-0.72, 0.72].forEach(px => {
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.06), dark);
-          pillar.position.set(px, 0.97, -0.66);
-          pillar.rotation.x = -0.58;
+        // Detailed Forza-style Cockpit Interior (positioned cleanly in lower third so the Paris road is 100% clear!)
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.14, 0.42), dark);
+        dash.position.set(0, 0.80, -0.58); grp.add(dash);
+        const clusterHood = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.22), dark);
+        clusterHood.position.set(-0.32, 0.90, -0.56); grp.add(clusterHood);
+        const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.09), new THREE.MeshBasicMaterial({ color: '#0ea5e9' }));
+        clusterScreen.position.set(-0.32, 0.90, -0.448); grp.add(clusterScreen);
+        // Sleek A-pillars & Top Rear-View Mirror framing the windshield
+        [-0.73, 0.73].forEach(px => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.62, 0.055), dark);
+          pillar.position.set(px, 1.03, -0.68);
+          pillar.rotation.x = -0.54;
           grp.add(pillar);
         });
-        const rvMirror = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.04), dark);
-        rvMirror.position.set(0, 1.11, -0.46); grp.add(rvMirror);
+        const rvMirror = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.04), dark);
+        rvMirror.position.set(0, 1.21, -0.50); grp.add(rvMirror);
 
         steeringWheel = new THREE.Group();
-        const swRing = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 10, 24), dark);
-        const swSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.038, 0.03), rimMat);
-        const swSpokeV = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.18, 0.03), rimMat); swSpokeV.position.y = -0.09;
-        const swHub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.04, 16), dark); swHub.rotation.x = Math.PI / 2;
-        const swLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09), badgeMat); swLogo.position.z = 0.024;
+        const swRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.024, 10, 24), dark);
+        const swSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.025), rimMat);
+        const swSpokeV = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.14, 0.025), rimMat); swSpokeV.position.y = -0.07;
+        const swHub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 16), dark); swHub.rotation.x = Math.PI / 2;
+        const swLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.075), badgeMat); swLogo.position.z = 0.021;
         steeringWheel.add(swRing, swSpokeH, swSpokeV, swHub, swLogo);
-        steeringWheel.position.set(-0.32, 0.89, -0.22);
-        steeringWheel.rotation.x = -0.22;
+        steeringWheel.position.set(-0.32, 0.91, -0.34);
+        steeringWheel.rotation.x = -0.18;
         grp.add(steeringWheel);
         brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
 
@@ -18062,13 +18060,13 @@
         c3.camera.position.set(c3.px - sinH * 0.65, 1.24 + cobbleBounce, c3.pz - cosH * 0.65);
         c3.camera.lookAt(c3.px - sinH * 32, 0.96, c3.pz - cosH * 32);
       } else if (c3.camMode === 2) {
-        // Cam: Cockpit — true driver-seat interior view right behind the branded turning steering wheel!
-        const seatLocalX = -0.32, seatLocalZ = 0.24;
+        // Cam: Cockpit — clear Forza driver-eye view above the steering wheel, looking right through the windshield onto the Paris road!
+        const seatLocalX = -0.32, seatLocalZ = 0.14;
         const wx = c3.px + seatLocalX * cosH + seatLocalZ * sinH;
         const wz = c3.pz - seatLocalX * sinH + seatLocalZ * cosH;
         const lookYaw = carYaw + c3.steerAng * 0.14;
-        c3.camera.position.set(wx, 1.04 + cobbleBounce, wz);
-        c3.camera.lookAt(wx - Math.sin(lookYaw) * 28, 0.94, wz - Math.cos(lookYaw) * 28);
+        c3.camera.position.set(wx, 1.14 + cobbleBounce, wz);
+        c3.camera.lookAt(wx - Math.sin(lookYaw) * 32, 1.06, wz - Math.cos(lookYaw) * 32);
       } else {
         // Smooth spring-damped chase camera that naturally swings into Paris corners
         const camDist = 7.2 + (absKmh / 320) * 1.6;
