@@ -1382,8 +1382,10 @@
             </svg>
             <div class="relative z-10 flex flex-col items-center">
               <div class="flex items-center gap-1.5 mb-0.5">
+                <span id="car3DBlinkLeftHud" class="text-[10px] font-black text-slate-600" title="Left Signal (G)">◀</span>
                 <span id="car3DAbsBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">ABS</span>
                 <span id="car3DTcrBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">TCR</span>
+                <span id="car3DBlinkRightHud" class="text-[10px] font-black text-slate-600" title="Right Signal (F)">▶</span>
               </div>
               <span id="car3DSpeedVal" class="text-4xl font-black tracking-tighter tabular-nums leading-none text-white">0</span>
               <span class="text-[9px] font-black uppercase tracking-widest text-slate-300 mt-0.5">KM/H</span>
@@ -16677,7 +16679,7 @@
       inited: false, scene: null, camera: null, renderer: null,
       hemiLight: null, sunLight: null,
       playerCar: null, wheels: [], brakeLightMat: null, steeringWheel: null,
-      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
+      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, blinkSignal: 0, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
       px: 0, pz: 110, heading: 0, kmh: 0, steerAng: 0, driftSlip: 0,
       camX: 0, camY: 3.2, camZ: 118, camYaw: 0, pitchAng: 0,
       rpm: 900, gear: 1, dist: 0, frame: 0,
@@ -17481,6 +17483,8 @@
         if (e.key === 'r' || e.key === 'R') doForzaRewind();
         if (e.key === 'q' || e.key === 'Q') shiftGear(-1);
         if (e.key === 'e' || e.key === 'E') shiftGear(1);
+        if (e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; if (typeof playSFX === 'function') playSFX('eat'); }
       });
     }
 
@@ -17602,10 +17606,16 @@
           tl.redM.color.set(!isGreen && !isAmber ? '#ef4444' : '#450a0a');
         });
       }
-      // Realistic amber turn signal blinkers when steering
+      // Manual turn signal blinkers: F = Right, G = Left
       const blinkOn = (Math.floor(c3.frame / 16) % 2) === 0;
-      if (c3.blinkerL) c3.blinkerL.color.set(c3.steerAng > 0.35 && blinkOn ? '#fbbf24' : '#78350f');
-      if (c3.blinkerR) c3.blinkerR.color.set(c3.steerAng < -0.35 && blinkOn ? '#fbbf24' : '#78350f');
+      const leftActive = c3.blinkSignal === -1 && blinkOn;
+      const rightActive = c3.blinkSignal === 1 && blinkOn;
+      if (c3.blinkerL) c3.blinkerL.color.set(leftActive ? '#fbbf24' : '#78350f');
+      if (c3.blinkerR) c3.blinkerR.color.set(rightActive ? '#fbbf24' : '#78350f');
+      const blHud = document.getElementById('car3DBlinkLeftHud');
+      const brHud = document.getElementById('car3DBlinkRightHud');
+      if (blHud) blHud.className = leftActive ? 'text-[10px] font-black text-emerald-400' : 'text-[10px] font-black text-slate-600';
+      if (brHud) brHud.className = rightActive ? 'text-[10px] font-black text-emerald-400' : 'text-[10px] font-black text-slate-600';
 
       c3.dist += Math.abs(worldStep);
       carGame.dist = c3.dist;
