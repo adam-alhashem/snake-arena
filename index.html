@@ -16760,7 +16760,7 @@
     }
 
     function playRealCarHorn() {
-      if (!soundEnabled) return;
+      if (!soundEnabled || c3.onFoot) return;
       const ac = typeof getAudioCtx === 'function' ? getAudioCtx() : null;
       if (!ac) return;
       try {
@@ -17950,12 +17950,14 @@
             c3.walkerGrp.rotation.y = c3.wyaw;
           }
           if (btnEx) btnEx.textContent = 'Enter Car (X)';
+          const bH = document.getElementById('btnCar3DHorn'); if (bH) bH.classList.add('hidden');
           if (typeof playSFX === 'function') playSFX('eat');
         } else {
           // Hop back into the driver seat!
           c3.onFoot = false;
           if (c3.walkerGrp) c3.walkerGrp.visible = false;
           if (btnEx) btnEx.textContent = 'Exit Car (X)';
+          const bH = document.getElementById('btnCar3DHorn'); if (bH) bH.classList.remove('hidden');
           if (typeof playSFX === 'function') playSFX('powerup');
         }
       };
