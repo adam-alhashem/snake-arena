@@ -20549,8 +20549,7 @@
           // Stone parapet trim at top
           const cap = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.6, 0.7, tw + 0.6), trimMat);
           cap.position.y = th + 0.35; cap.castShadow = true; g.add(cap);
-          const spire = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 3.2), shingleMat);
-          spire.position.y = th + 1.2; spire.castShadow = true; g.add(spire);
+
           // Clean flat glowing clock faces flush on all 4 sides
           const clockMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 0.45, roughness: 0.3 });
           [[0, 8.2, tw/2 + 0.03, 0], [0, 8.2, -tw/2 - 0.03, Math.PI], [tw/2 + 0.03, 8.2, 0, Math.PI/2], [-tw/2 - 0.03, 8.2, 0, -Math.PI/2]].forEach(([cx, cy, cz, ry]) => {
@@ -20558,11 +20557,7 @@
             cf.rotation.y = ry;
             cf.position.set(cx, cy, cz); g.add(cf);
           });
-          // Tall windows
-          [-1.3, 1.3].forEach(wx => {
-            const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.8, tw + 0.12), winMat);
-            w1.position.set(wx, 4.6, 0); g.add(w1);
-          });
+
           g.position.set(hx, 0, hz);
           sc.add(g);
           brState.huts.push({ x: hx, z: hz, r: 3.1, mesh: g });
@@ -20576,12 +20571,10 @@
           // Back wall
           const backW = new THREE.Mesh(new THREE.BoxGeometry(w, h, wallT), useMat);
           backW.position.set(0, h/2, -d/2); backW.castShadow = true; backW.receiveShadow = true; g.add(backW);
-          // Left & Right side walls with glowing windows
+          // Clean solid Left & Right side walls (no protruding boxes!)
           [-w/2, w/2].forEach(sx => {
             const sw = new THREE.Mesh(new THREE.BoxGeometry(wallT, h, d), useMat);
             sw.position.set(sx, h/2, 0); sw.castShadow = true; sw.receiveShadow = true; g.add(sw);
-            const win = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.14, 1.35, 1.6), winMat);
-            win.position.set(sx, 2.3, 0); g.add(win);
           });
           // Front wall split with a wide walk-in doorway!
           [-2.35, 2.35].forEach(fx => {
@@ -20595,31 +20588,18 @@
           const ceil = new THREE.Mesh(new THREE.BoxGeometry(w - wallT, 0.22, d - wallT), floorMat);
           ceil.position.set(0, h - 0.11, 0); g.add(ceil);
 
-          // Exact Front & Back Triangular Gable Walls (fits cleanly under roof with zero poking edges!)
-          const halfW = w / 2, peakH = 2.05;
-          const gableShape = new THREE.Shape();
-          gableShape.moveTo(-halfW + 0.04, 0);
-          gableShape.lineTo(halfW - 0.04, 0);
-          gableShape.lineTo(0, peakH - 0.04);
-          gableShape.closePath();
-          const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: wallT, bevelEnabled: false });
-          [-d/2 - wallT/2, d/2 - wallT/2].forEach(gz => {
-            const gable = new THREE.Mesh(gableGeo, useMat);
-            gable.position.set(0, h, gz);
-            gable.castShadow = true; gable.receiveShadow = true;
-            g.add(gable);
-          });
-          // Gap-Free Sloped Gabled Fortnite Shingled Roof (exact trigonometry match to gable walls)
-          const roofSlope = Math.atan2(peakH, halfW);
-          const panelLen = Math.hypot(halfW, peakH) + 0.55;
-          const leftRoof = new THREE.Mesh(new THREE.BoxGeometry(panelLen, 0.3, d + 0.9), shingleMat);
-          leftRoof.position.set(-halfW / 2 - 0.08, h + peakH / 2 + 0.06, 0);
-          leftRoof.rotation.z = roofSlope; leftRoof.castShadow = true; g.add(leftRoof);
-          const rightRoof = new THREE.Mesh(new THREE.BoxGeometry(panelLen, 0.3, d + 0.9), shingleMat);
-          rightRoof.position.set(halfW / 2 + 0.08, h + peakH / 2 + 0.06, 0);
-          rightRoof.rotation.z = -roofSlope; rightRoof.castShadow = true; g.add(rightRoof);
-          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, d + 0.96), trimMat);
-          ridge.position.set(0, h + peakH + 0.08, 0); g.add(ridge);
+          // Single Clean Solid Triangular Prism Roof (100% seamless, zero crossing panels, zero gaps, zero small pieces!)
+          const halfW = w / 2 + 0.35, peakH = 2.15;
+          const roofShape = new THREE.Shape();
+          roofShape.moveTo(-halfW, 0);
+          roofShape.lineTo(halfW, 0);
+          roofShape.lineTo(0, peakH);
+          roofShape.closePath();
+          const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: d + 0.6, bevelEnabled: false });
+          const solidRoof = new THREE.Mesh(roofGeo, shingleMat);
+          solidRoof.position.set(0, h, -(d + 0.6) / 2);
+          solidRoof.castShadow = true; solidRoof.receiveShadow = true;
+          g.add(solidRoof);
 
           // Real 3D Hinged Wooden Door with Golden Handle in the Front Doorway!
           const doorPivot = new THREE.Group();
