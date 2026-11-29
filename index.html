@@ -17132,19 +17132,15 @@
         }
       }
 
-      // Sleek raked greenhouse cabin + sloped windshield + rear fastback glass
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.46, 1.75), glass);
-      cabin.position.set(0, 0.92, 0.18); cabin.castShadow = true; grp.add(cabin);
+      // Clean open-side supercar greenhouse: front windshield + rear fastback glass only (no extra glass box!)
       const wsGlass = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.72, depthWrite: false, envMapIntensity: 1.5 })
-        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.72, depthWrite: false });
+        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.5 })
+        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.34, depthWrite: false });
       const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.56, 0.025), wsGlass);
       windshield.position.set(0, 1.02, -0.78); windshield.rotation.x = -0.58; grp.add(windshield);
       // Top windshield frame header bar cleanly above eye level
       const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.05, 0.06), dark);
       wsTopBar.position.set(0, 1.26, -0.58); grp.add(wsTopBar);
-      const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.48, 0.08), glass);
-      rearGlass.position.set(0, 0.92, 1.15); rearGlass.rotation.x = 0.65; grp.add(rearGlass);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.06, 1.32), paint);
       roof.position.set(0, 1.28, 0.18); roof.castShadow = true; grp.add(roof);
 
@@ -17273,7 +17269,7 @@
         grp.add(wGrp);
         wheels.push(wGrp);
       });
-      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [cabin, rearGlass], windshieldMat: wsGlass };
+      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass };
     }
 
     function rebuildPlayerFH6Car() {
@@ -18238,7 +18234,7 @@
         c3.exteriorGlass.forEach(m => { m.visible = (c3.camMode !== 2); });
       }
       if (c3.windshieldMat) {
-        c3.windshieldMat.opacity = (c3.camMode === 2) ? 0.18 : 0.78;
+        c3.windshieldMat.opacity = (c3.camMode === 2) ? 0.16 : 0.34;
       }
       if (c3.camMode === 1) {
         // Cam: Hood — low aerodynamic hood view over the front emblem & racing stripe
