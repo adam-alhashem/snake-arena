@@ -17094,25 +17094,25 @@
       const mIdx = (typeof modelIdx === 'number') ? modelIdx : 0;
       const plateTags = ['F-488-GT', 'GT-R35-75', 'LB-610-FR', 'GT3-911-P', 'GR-90-PAR'];
       const plateTex = makeParisPlateTexture(plateTags[mIdx % plateTags.length]);
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.16), new THREE.MeshBasicMaterial({ map: plateTex }));
-      plate.position.set(0, 0.40, 2.30); grp.add(plate);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.15), new THREE.MeshBasicMaterial({ map: plateTex }));
+      plate.position.set(0, 0.38, 2.275); grp.add(plate);
 
-      // Real-Life Brand Logo Emblems cleanly OUTSIDE the beveled car body (Front Nose + Front Grille + Rear Trunk!)
+      // Real-Life Brand Logo Emblems mounted 100% FLUSH on the front bumper & rear trunk (zero floating!)
       const badgeTex = makeCarBadgeTexture(mIdx);
       const badgeMat = new THREE.MeshStandardMaterial({ map: badgeTex, transparent: true, alphaTest: 0.15, metalness: 0.55, roughness: 0.18, envMapIntensity: 1.5 });
-      const frontGrilleLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), badgeMat);
+      const frontGrilleLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
       frontGrilleLogo.rotation.y = Math.PI;
-      frontGrilleLogo.position.set(0, 0.48, -2.31); grp.add(frontGrilleLogo);
-      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.30), badgeMat);
-      rearLogo.position.set(0, 0.76, 2.305); grp.add(rearLogo);
+      frontGrilleLogo.position.set(0, 0.43, -2.275); grp.add(frontGrilleLogo);
+      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
+      rearLogo.position.set(0, 0.57, 2.275); grp.add(rearLogo);
 
-      // Side Door Racing Livery Decal cleanly OUTSIDE both doors
+      // Side Door Racing Livery Decal flush on both doors
       const sideTex = makeSideLiveryTexture(mIdx);
       const sideMat = new THREE.MeshBasicMaterial({ map: sideTex, transparent: true });
       const sideL = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.34), sideMat);
-      sideL.position.set(-1.09, 0.46, -0.05); sideL.rotation.y = -Math.PI / 2; grp.add(sideL);
+      sideL.position.set(-1.055, 0.46, -0.05); sideL.rotation.y = -Math.PI / 2; grp.add(sideL);
       const sideR = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.34), sideMat);
-      sideR.position.set(1.09, 0.46, -0.05); sideR.rotation.y = Math.PI / 2; grp.add(sideR);
+      sideR.position.set(1.055, 0.46, -0.05); sideR.rotation.y = Math.PI / 2; grp.add(sideR);
 
       // Rear Engine Deck Louvers & Brand-Specific Racing Stripe Details
       if (mIdx === 0) {
