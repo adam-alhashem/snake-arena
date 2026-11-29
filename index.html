@@ -20445,7 +20445,7 @@
       sc.add(brState.pGrp);
 
       // Building footprints to keep 100% clear of trees, rocks, and small pieces
-      const brBuildingZones = [[-24, -24, 7.5], [24, -24, 7.5], [-24, 24, 7.5], [24, 24, 7.5], [0, -16, 6.5]];
+      const brBuildingZones = [[-24, -24, 9.5], [24, -24, 9.5], [-24, 24, 9.5], [24, 24, 9.5], [0, -16, 8.5]];
       const brTooCloseToBuilding = (x, z) => brBuildingZones.some(([bx, bz, rad]) => Math.hypot(x - bx, z - bz) < rad);
 
       // Spawn 34 Pine Trees (never inside buildings!)
@@ -20529,9 +20529,9 @@
       brState.streakTimer = 0;
 
       // Spawn 4 Walk-In Fortnite Brick & Wood Houses + Central Tilted Clock Tower!
-      const brickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: brState.tex && brState.tex.brick, bumpMap: brState.tex && brState.tex.brick, bumpScale: 0.1, roughness: 0.86 });
-      const woodWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, map: brState.tex && brState.tex.wood, bumpMap: brState.tex && brState.tex.wood, bumpScale: 0.1, roughness: 0.84 });
-      const shingleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, map: brState.tex && brState.tex.shingle, bumpMap: brState.tex && brState.tex.shingle, bumpScale: 0.08, roughness: 0.75 });
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xc2543d, map: brState.tex && brState.tex.beach, bumpMap: brState.tex && brState.tex.beach, bumpScale: 0.05, roughness: 0.86 });
+      const woodWallMat = new THREE.MeshStandardMaterial({ color: 0xead4aa, map: brState.tex && brState.tex.beach, bumpMap: brState.tex && brState.tex.beach, bumpScale: 0.04, roughness: 0.85 });
+      const shingleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.08 });
       const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
       const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.4 });
       const floorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, map: brState.tex && brState.tex.beach, roughness: 0.9 });
