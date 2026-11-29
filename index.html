@@ -21739,11 +21739,11 @@
             brState.stickY = moveY;
             if (rx !== 0) brState.camYaw -= rx * 0.055;
             if (ry !== 0) brState.camPitch = Math.max(0.12, Math.min(1.15, brState.camPitch + ry * 0.038));
-            if (btnJustPressed(gp, 0) && brState.onGround) { brState.vy = 10.5; brState.onGround = false; } // A/Cross: Jump
-            if (btnDown(gp, 7)) brPlayerFire(); // RT/R2: Auto-Fire
-            if (btnJustPressed(gp, 2)) brOpenNearbyChest(); // X/Square: Door / Chest / Llama / Supply Drop
-            if (btnJustPressed(gp, 1)) brSpawnBuild('wall'); // B/Circle: Build Wall
-            if (btnJustPressed(gp, 3)) brSpawnBuild('ramp'); // Y/Triangle: Build Ramp
+            if (btnJustPressed(gp, 0)) brOpenNearbyChest(); // PS5 Cross (X) = E (Open Door / Chest / Llama / Supply Drop)
+            if (btnJustPressed(gp, 2)) brSpawnBuild('wall'); // PS5 Square = Q (Build Wall)
+            if ((btnJustPressed(gp, 1) || btnJustPressed(gp, 6)) && brState.onGround) { brState.vy = 10.5; brState.onGround = false; } // PS5 Circle / L2: Jump
+            if (btnDown(gp, 7)) brPlayerFire(); // PS5 R2: Auto-Fire
+            if (btnJustPressed(gp, 3)) brSpawnBuild('ramp'); // PS5 Triangle = F (Build Ramp)
             if (btnJustPressed(gp, 4)) brSelectSlot(brState.slot <= 1 ? 4 : brState.slot - 1); // LB/L1: Prev Slot
             if (btnJustPressed(gp, 5)) brSelectSlot(brState.slot >= 4 ? 1 : brState.slot + 1); // RB/R1: Next Slot
             if (btnJustPressed(gp, 9)) brResetMatch(); // Start: Restart
@@ -21752,18 +21752,18 @@
           else if (typeof miniGameModal !== 'undefined' && miniGameModal && !miniGameModal.classList.contains('hidden')) {
             if (typeof miniKeys !== 'undefined') {
               if (miniGameMode === 'car') {
-                // Paris Racing: Left Stick steers, R2 Gas, L2 Brake, L1/R1 Gears, Y Rewind, X Exit/Enter, B Horn, D-Pad Blinkers
+                // Paris Racing: PS5 Cross (0) = E (Gear Up), PS5 Square (2) = Q (Gear Down), R2 Gas, L2 Brake, Triangle Rewind, D-Pad Up Exit/Enter, Circle Horn
                 miniKeys.left = moveX < -0.22;
                 miniKeys.right = moveX > 0.22;
-                miniKeys.up = btnDown(gp, 7) || btnDown(gp, 0) || moveY < -0.35;
+                miniKeys.up = btnDown(gp, 7) || moveY < -0.35;
                 miniKeys.down = btnDown(gp, 6) || moveY > 0.35;
-                if (btnJustPressed(gp, 4)) fireKeyEdge('KeyQ', 'q', true);
-                if (btnJustPressed(gp, 5)) fireKeyEdge('KeyE', 'e', true);
-                if (btnJustPressed(gp, 3)) fireKeyEdge('KeyR', 'r', true);
-                if (btnJustPressed(gp, 2)) fireKeyEdge('KeyX', 'x', true);
-                if (btnJustPressed(gp, 1)) fireKeyEdge('KeyH', 'h', true);
-                if (btnJustPressed(gp, 14)) fireKeyEdge('KeyF', 'f', true);
-                if (btnJustPressed(gp, 15)) fireKeyEdge('KeyG', 'g', true);
+                if (btnJustPressed(gp, 2) || btnJustPressed(gp, 4)) fireKeyEdge('KeyQ', 'q', true); // PS5 Square / L1 = Q
+                if (btnJustPressed(gp, 0) || btnJustPressed(gp, 5)) fireKeyEdge('KeyE', 'e', true); // PS5 Cross (X) / R1 = E
+                if (btnJustPressed(gp, 3)) fireKeyEdge('KeyR', 'r', true); // PS5 Triangle = Rewind
+                if (btnJustPressed(gp, 12)) fireKeyEdge('KeyX', 'x', true); // D-Pad Up = Exit/Enter Car
+                if (btnJustPressed(gp, 1)) fireKeyEdge('KeyH', 'h', true); // PS5 Circle = Horn
+                if (btnJustPressed(gp, 14)) fireKeyEdge('KeyF', 'f', true); // D-Pad Left = Left Blinker
+                if (btnJustPressed(gp, 15)) fireKeyEdge('KeyG', 'g', true); // D-Pad Right = Right Blinker
               } else if (miniGameMode === 'fight') {
                 // Arena Fighters: Left Stick Move, X Punch, B Kick, L2/L1 Block, A Jump, Y/R2 Special
                 miniKeys.left = moveX < -0.25;
