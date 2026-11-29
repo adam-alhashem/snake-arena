@@ -21676,7 +21676,8 @@
 
       function fireKeyEdge(code, key, isDown) {
         try {
-          window.dispatchEvent(new KeyboardEvent(isDown ? 'keydown' : 'keyup', { code, key, bubbles: true }));
+          const evt = new KeyboardEvent(isDown ? 'keydown' : 'keyup', { code, key, bubbles: true, cancelable: true });
+          document.dispatchEvent(evt);
         } catch (e) {}
       }
 
@@ -21757,8 +21758,17 @@
                 miniKeys.right = moveX > 0.22;
                 miniKeys.up = btnDown(gp, 7) || moveY < -0.35;
                 miniKeys.down = btnDown(gp, 6) || moveY > 0.35;
-                if (btnJustPressed(gp, 2) || btnJustPressed(gp, 4)) fireKeyEdge('KeyQ', 'q', true); // PS5 Square / L1 = Q
-                if (btnJustPressed(gp, 0) || btnJustPressed(gp, 5)) fireKeyEdge('KeyE', 'e', true); // PS5 Cross (X) / R1 = E
+                const isPS5Raw = gp.mapping !== 'standard' && /dualsense|054c|playstation|wireless controller/i.test(gp.id || '');
+                const psCrossIdx = isPS5Raw ? 1 : 0;
+                const psSquareIdx = isPS5Raw ? 0 : 2;
+                if (btnJustPressed(gp, psSquareIdx) || btnJustPressed(gp, 4)) {
+                  const gd = document.getElementById('btnCarGearDown');
+                  if (gd) gd.click(); else fireKeyEdge('KeyQ', 'q', true);
+                }
+                if (btnJustPressed(gp, psCrossIdx) || btnJustPressed(gp, 5)) {
+                  const gu = document.getElementById('btnCarGearUp');
+                  if (gu) gu.click(); else fireKeyEdge('KeyE', 'e', true);
+                }
                 if (btnJustPressed(gp, 3)) fireKeyEdge('KeyR', 'r', true); // PS5 Triangle = Rewind
                 if (btnJustPressed(gp, 12)) fireKeyEdge('KeyX', 'x', true); // D-Pad Up = Exit/Enter Car
                 if (btnJustPressed(gp, 1)) fireKeyEdge('KeyH', 'h', true); // PS5 Circle = Horn
