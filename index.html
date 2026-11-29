@@ -16801,48 +16801,141 @@
 
     function makeCarBadgeTexture(kind) {
       const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      g.clearRect(0, 0, 128, 128);
+      g.clearRect(0, 0, 512, 512);
+
+      const drawShieldPath = (pad) => {
+        const p = pad || 0;
+        g.beginPath();
+        g.moveTo(76 + p, 42 + p);
+        g.quadraticCurveTo(256, 22 + p, 436 - p, 42 + p);
+        g.lineTo(422 - p, 290 - p * 0.5);
+        g.quadraticCurveTo(400 - p, 412 - p, 256, 474 - p);
+        g.quadraticCurveTo(112 + p, 412 - p, 90 + p, 290 - p * 0.5);
+        g.closePath();
+      };
+
+      const chromeGrad = g.createLinearGradient(60, 30, 450, 480);
+      chromeGrad.addColorStop(0, '#ffffff');
+      chromeGrad.addColorStop(0.28, '#94a3b8');
+      chromeGrad.addColorStop(0.52, '#f8fafc');
+      chromeGrad.addColorStop(0.78, '#475569');
+      chromeGrad.addColorStop(1, '#e2e8f0');
+
+      const goldGrad = g.createLinearGradient(60, 30, 450, 480);
+      goldGrad.addColorStop(0, '#fef08a');
+      goldGrad.addColorStop(0.32, '#ca8a04');
+      goldGrad.addColorStop(0.55, '#fde047');
+      goldGrad.addColorStop(0.82, '#854d0e');
+      goldGrad.addColorStop(1, '#fef9c3');
+
+      const addGlossHighlight = () => {
+        g.save();
+        g.clip();
+        const gloss = g.createLinearGradient(0, 30, 0, 250);
+        gloss.addColorStop(0, 'rgba(255,255,255,0.52)');
+        gloss.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+        gloss.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gloss;
+        g.beginPath();
+        g.ellipse(256, 115, 220, 115, -0.08, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      };
+
       if (kind === 0) {
-        // Ferrari-style Yellow Scuderia Shield + Italian Tricolore top bar
-        g.fillStyle = '#facc15';
-        g.beginPath(); g.moveTo(20, 14); g.lineTo(108, 14); g.lineTo(104, 78); g.quadraticCurveTo(64, 118, 64, 118); g.quadraticCurveTo(24, 78, 24, 78); g.closePath(); g.fill();
-        g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.stroke();
-        g.fillStyle = '#16a34a'; g.fillRect(24, 18, 27, 14);
-        g.fillStyle = '#ffffff'; g.fillRect(51, 18, 26, 14);
-        g.fillStyle = '#dc2626'; g.fillRect(77, 18, 27, 14);
-        g.fillStyle = '#0f172a'; g.font = '900 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('SF', 64, 72);
+        // Photorealistic 3D Beveled Italian Yellow Racing Shield + Sculpted Prancing Stallion
+        drawShieldPath(0); g.fillStyle = chromeGrad; g.fill();
+        drawShieldPath(18);
+        const yel = g.createRadialGradient(220, 180, 30, 256, 260, 250);
+        yel.addColorStop(0, '#fef08a'); yel.addColorStop(0.55, '#facc15'); yel.addColorStop(1, '#ca8a04');
+        g.fillStyle = yel; g.fill();
+        g.save(); drawShieldPath(20); g.clip();
+        g.fillStyle = '#15803d'; g.fillRect(70, 34, 124, 52);
+        g.fillStyle = '#ffffff'; g.fillRect(194, 34, 124, 52);
+        g.fillStyle = '#dc2626'; g.fillRect(318, 34, 124, 52);
+        g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(70, 86, 372, 6);
+        // Sculpted Black Prancing Stallion Silhouette
+        g.fillStyle = '#0a0f18';
+        g.beginPath();
+        g.moveTo(222, 132); g.quadraticCurveTo(246, 112, 272, 128); g.lineTo(298, 152);
+        g.quadraticCurveTo(276, 162, 268, 178); g.lineTo(318, 198); g.lineTo(354, 174); g.lineTo(366, 190);
+        g.lineTo(324, 228); g.lineTo(292, 240); g.lineTo(334, 274); g.lineTo(318, 294);
+        g.lineTo(276, 266); g.lineTo(272, 332); g.lineTo(318, 398); g.lineTo(294, 412);
+        g.lineTo(254, 356); g.lineTo(224, 418); g.lineTo(200, 408); g.lineTo(224, 336);
+        g.lineTo(180, 304); g.quadraticCurveTo(148, 326, 134, 292); g.quadraticCurveTo(164, 286, 178, 260);
+        g.lineTo(204, 212); g.lineTo(170, 188); g.lineTo(182, 170); g.lineTo(214, 188);
+        g.closePath(); g.fill();
+        g.restore();
+        drawShieldPath(18); addGlossHighlight();
       } else if (kind === 1) {
-        // Nissan GT-R Red & Silver Badge
-        g.fillStyle = '#e2e8f0'; g.fillRect(10, 24, 108, 80);
-        g.strokeStyle = '#334155'; g.lineWidth = 6; g.strokeRect(10, 24, 108, 80);
-        g.fillStyle = '#dc2626'; g.fillRect(72, 30, 40, 68);
-        g.fillStyle = '#0f172a'; g.font = '900 32px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('GT', 42, 66);
-        g.fillStyle = '#ffffff'; g.fillText('R', 92, 66);
+        // Photorealistic 3D Brushed Chrome & Crimson GT-R Emblem
+        g.fillStyle = chromeGrad;
+        g.beginPath(); g.roundRect(24, 88, 464, 336, 28); g.fill();
+        g.fillStyle = '#1e293b';
+        g.beginPath(); g.roundRect(42, 106, 428, 300, 20); g.fill();
+        const redGrad = g.createLinearGradient(280, 110, 460, 400);
+        redGrad.addColorStop(0, '#ef4444'); redGrad.addColorStop(0.5, '#b91c1c'); redGrad.addColorStop(1, '#7f1d1d');
+        g.fillStyle = redGrad;
+        g.beginPath(); g.roundRect(272, 118, 186, 276, 14); g.fill();
+        g.fillStyle = chromeGrad;
+        g.font = 'italic 900 144px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('GT', 158, 260);
+        g.fillStyle = '#ffffff';
+        g.fillText('R', 365, 260);
+        g.save(); g.beginPath(); g.roundRect(42, 106, 428, 300, 20); addGlossHighlight(); g.restore();
       } else if (kind === 2) {
-        // Lamborghini-style Black & Gold Shield Emblem
-        g.fillStyle = '#0f172a';
-        g.beginPath(); g.moveTo(20, 14); g.lineTo(108, 14); g.lineTo(104, 78); g.lineTo(64, 118); g.lineTo(24, 78); g.closePath(); g.fill();
-        g.strokeStyle = '#facc15'; g.lineWidth = 7; g.stroke();
-        g.fillStyle = '#facc15'; g.font = '900 42px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('L', 64, 68);
+        // Photorealistic 3D Black Enamel & Sculpted Gold Bull Shield
+        drawShieldPath(0); g.fillStyle = goldGrad; g.fill();
+        drawShieldPath(22);
+        const blk = g.createRadialGradient(240, 180, 20, 256, 260, 260);
+        blk.addColorStop(0, '#334155'); blk.addColorStop(0.6, '#0f172a'); blk.addColorStop(1, '#020617');
+        g.fillStyle = blk; g.fill();
+        // Sculpted Golden Charging Bull Silhouette
+        g.fillStyle = goldGrad;
+        g.beginPath();
+        g.moveTo(132, 236); g.quadraticCurveTo(156, 178, 224, 174); g.lineTo(304, 188);
+        g.lineTo(356, 152); g.lineTo(372, 164); g.lineTo(342, 204); g.lineTo(384, 226);
+        g.lineTo(366, 248); g.lineTo(332, 240); g.lineTo(354, 336); g.lineTo(324, 344);
+        g.lineTo(298, 280); g.lineTo(220, 286); g.lineTo(202, 356); g.lineTo(172, 348);
+        g.lineTo(180, 274); g.lineTo(140, 326); g.lineTo(118, 310); g.lineTo(152, 256);
+        g.closePath(); g.fill();
+        drawShieldPath(22); addGlossHighlight();
       } else if (kind === 3) {
-        // Porsche-style Gold/Red/Black Crest
-        g.fillStyle = '#eab308';
-        g.beginPath(); g.moveTo(22, 14); g.lineTo(106, 14); g.lineTo(102, 78); g.lineTo(64, 116); g.lineTo(26, 78); g.closePath(); g.fill();
-        g.fillStyle = '#dc2626'; g.fillRect(26, 26, 36, 28); g.fillRect(66, 56, 36, 28);
-        g.fillStyle = '#0f172a'; g.fillRect(66, 26, 36, 28); g.fillRect(26, 56, 36, 28);
-        g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.stroke();
+        // Photorealistic 3D Heraldic Gold, Crimson & Black German Crest
+        drawShieldPath(0); g.fillStyle = goldGrad; g.fill();
+        drawShieldPath(18); g.fillStyle = goldGrad; g.fill();
+        g.save(); drawShieldPath(22); g.clip();
+        g.fillStyle = '#b91c1c'; g.fillRect(80, 120, 176, 145); g.fillRect(256, 265, 176, 145);
+        g.fillStyle = '#0f172a'; g.fillRect(256, 120, 176, 145); g.fillRect(80, 265, 176, 145);
+        // Gold horizontal heraldic bars
+        g.fillStyle = goldGrad;
+        g.fillRect(80, 158, 352, 20); g.fillRect(80, 204, 352, 20);
+        g.fillRect(80, 304, 352, 20); g.fillRect(80, 350, 352, 20);
+        // Central gold inner shield
+        g.beginPath(); g.roundRect(194, 198, 124, 134, 16); g.fillStyle = goldGrad; g.fill();
+        g.strokeStyle = '#0f172a'; g.lineWidth = 8; g.stroke();
+        g.fillStyle = '#0f172a'; g.beginPath(); g.arc(256, 265, 30, 0, Math.PI * 2); g.fill();
+        g.restore();
+        drawShieldPath(18); addGlossHighlight();
       } else {
-        // Toyota GR Supra Red/White/Black Badge
-        g.fillStyle = '#0f172a'; g.fillRect(8, 28, 112, 72);
-        g.fillStyle = '#dc2626'; g.fillRect(68, 28, 52, 72);
-        g.fillStyle = '#ffffff'; g.font = '900 40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('GR', 64, 66);
+        // Photorealistic 3D Brushed Aluminum, Carbon & Red GR Performance Badge
+        g.fillStyle = chromeGrad;
+        g.beginPath(); g.roundRect(20, 108, 472, 296, 24); g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.roundRect(38, 126, 224, 260, 16); g.fill();
+        const rG = g.createLinearGradient(262, 126, 474, 386);
+        rG.addColorStop(0, '#ef4444'); rG.addColorStop(1, '#991b1b');
+        g.fillStyle = rG;
+        g.beginPath(); g.roundRect(262, 126, 212, 260, 16); g.fill();
+        g.fillStyle = '#ffffff';
+        g.font = 'italic 900 170px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('G', 148, 262);
+        g.fillText('R', 366, 262);
+        g.save(); g.beginPath(); g.roundRect(38, 126, 436, 260, 16); addGlossHighlight(); g.restore();
       }
+
       const tex = new THREE.CanvasTexture(c);
       if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -16956,12 +17049,12 @@
 
       // Real-Life Brand Logo Emblems (Front Hood Nose + Rear Trunk + Side Fenders!)
       const badgeTex = makeCarBadgeTexture(mIdx);
-      const badgeMat = new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true });
-      const frontLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), badgeMat);
-      frontLogo.rotation.x = -Math.PI / 2 + 0.18;
-      frontLogo.position.set(0, 0.67, -1.90); grp.add(frontLogo);
-      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), badgeMat);
-      rearLogo.position.set(0, 0.72, 2.21); grp.add(rearLogo);
+      const badgeMat = new THREE.MeshStandardMaterial({ map: badgeTex, transparent: true, metalness: 0.65, roughness: 0.16, envMapIntensity: 1.5 });
+      const frontLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32), badgeMat);
+      frontLogo.rotation.x = -Math.PI / 2 + 0.22;
+      frontLogo.position.set(0, 0.69, -1.86); grp.add(frontLogo);
+      const rearLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), badgeMat);
+      rearLogo.position.set(0, 0.72, 2.215); grp.add(rearLogo);
 
       // Side Door Racing Livery Decal (488 GTB / GT-R R35 / HURACAN / GT3 RS / GR SUPRA)
       const sideTex = makeSideLiveryTexture(mIdx);
