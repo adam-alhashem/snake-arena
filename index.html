@@ -1473,6 +1473,7 @@
           <span class="text-purple-300">V-Stars: <b id="brStarsCount">0</b></span>
         </div>
         <button id="btnBRRestart" type="button" class="px-3 py-2 rounded-2xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-white text-xs font-black shadow-lg active:scale-95 cursor-pointer">Restart</button>
+        <button id="btnBRVoice" type="button" class="px-3 py-2 rounded-2xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/40 text-white text-xs font-black shadow-lg active:scale-95 cursor-pointer">Buddy Voice: ON</button>
       </div>
 
       <!-- Live Storm Minimap -->
@@ -4876,7 +4877,20 @@
 
     }
 
+    var snakeEatCombo = 0;
+    var snakeLastEatTs = 0;
     function addFoodBank(amount) {
+      const now = Date.now();
+      if (amount > 0 && amount <= 50) {
+        if (now - snakeLastEatTs < 2400) snakeEatCombo = Math.min(25, snakeEatCombo + 1);
+        else snakeEatCombo = 1;
+        snakeLastEatTs = now;
+        const mult = snakeEatCombo >= 15 ? 5 : snakeEatCombo >= 8 ? 3 : snakeEatCombo >= 4 ? 2 : 1;
+        amount = Math.round(amount * mult);
+        if (snakeEatCombo === 8 || snakeEatCombo === 15) {
+          centerBanner = { text: `${mult}x FOOD FRENZY!`, color: '#facc15', until: now + 1800 };
+        }
+      }
       foodBank += amount;
       saveFoodBank();
     }
@@ -14347,6 +14361,12 @@
     // ---- RENDER & SIMULATION: 2. MONEY TYCOON ----
     function stepAndDrawTycoon(W, H) {
       tycoonFrame++;
+      const tycoonRush = (tycoonFrame % 900) > 540;
+      if (tycoonRush && tycoonFrame % 45 === 0 && typeof tycoonState !== 'undefined') {
+        const bonus = Math.max(5, Math.round((tycoonState.droppers || 1) * (tycoonState.value || 1) * 2));
+        tycoonState.cash = (tycoonState.cash || 0) + bonus;
+        tycoonState.totalCollected = (tycoonState.totalCollected || 0) + bonus;
+      }
       // Industrial factory floor background
       miniCtx.fillStyle = '#0f172a';
       miniCtx.fillRect(0, 0, W, H);
@@ -14358,6 +14378,16 @@
       }
       for (let gy = 0; gy < H; gy += 32) {
         miniCtx.beginPath(); miniCtx.moveTo(0, gy); miniCtx.lineTo(W, gy); miniCtx.stroke();
+      }
+      if (tycoonRush) {
+        miniCtx.save();
+        miniCtx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        miniCtx.fillRect(0, 0, W, H);
+        miniCtx.fillStyle = '#facc15';
+        miniCtx.font = '900 13px system-ui, sans-serif';
+        miniCtx.textAlign = 'center';
+        miniCtx.fillText('2x GOLDEN CASH RUSH ACTIVE!', W / 2, 22);
+        miniCtx.restore();
       }
 
       // Spawn money cubes from droppers
@@ -14525,6 +14555,23 @@
 
       if (survival.state === 'playing') {
         survival.frame++;
+        if (survival.frame > 0 && survival.frame % 720 === 0) {
+          survival.shieldReady = true;
+          if (typeof playSFX === 'function') playSFX('powerup');
+        }
+        if (survival.shieldReady) {
+          miniCtx.save();
+          miniCtx.strokeStyle = '#38bdf8';
+          miniCtx.lineWidth = 3;
+          miniCtx.beginPath();
+          miniCtx.arc(survival.x, survival.y - 16, 26, 0, Math.PI * 2);
+          miniCtx.stroke();
+          miniCtx.fillStyle = '#7dd3fc';
+          miniCtx.font = '800 11px system-ui, sans-serif';
+          miniCtx.textAlign = 'center';
+          miniCtx.fillText('SHIELD READY', survival.x, survival.y - 46);
+          miniCtx.restore();
+        }
         if (Math.abs(miniKeys.joyX || 0) > 0.12) survival.x += miniKeys.joyX * 5.2;
         if (miniKeys.left) survival.x -= 4.8;
         if (miniKeys.right) survival.x += 4.8;
@@ -17337,11 +17384,15 @@
         r3.yaw = Math.atan2(-vx, -vz);
       }
 
-      if (miniKeys.jump && r3.onGround) {
-        r3.vy = 0.34;
+      if (r3.onGround) r3.jumpsLeft = 2;
+      if (miniKeys.jump && !r3.jumpHeld && (r3.onGround || (r3.jumpsLeft || 0) > 0)) {
+        const isDouble = !r3.onGround;
+        r3.vy = isDouble ? 0.31 : 0.34;
         r3.onGround = false;
-        if (typeof playSFX === 'function') playSFX('eat');
+        r3.jumpsLeft = isDouble ? 0 : 1;
+        if (typeof playSFX === 'function') playSFX(isDouble ? 'powerup' : 'eat');
       }
+      r3.jumpHeld = !!miniKeys.jump;
 
       const prevY = r3.py;
       r3.vy = Math.max(-0.65, r3.vy - 0.017);
@@ -19551,6 +19602,19 @@
 
       const reach = kind === 'special' ? 3.4 : kind === 'kick' ? 2.55 : 2.15;
       const dist = Math.abs(f3.ex - f3.px);
+      if (dist <= reach && Math.abs(f3.ey - f3.py) < 2.2) {
+        f3.pCombo = (f3.pCombo || 0) + 1;
+        if (f3.pCombo >= 3) {
+          f3.pCombo = 0;
+          f3.pSpec = Math.min(100, (f3.pSpec || 0) + 22);
+          f3.eHp = Math.max(0, f3.eHp - 10);
+          f3.bannerTitle = 'SUPER COMBO!';
+          f3.bannerSub = '+22% SPECIAL & BONUS DAMAGE';
+          f3.bannerT = 48;
+        }
+      } else {
+        f3.pCombo = 0;
+      }
       if (dist <= reach && Math.abs(f3.ey - f3.py) < 1.8) {
         const rawDmg = kind === 'special' ? 34 : kind === 'kick' ? 16 : 10;
         const dmg = f3.eBlock ? Math.max(2, Math.round(rawDmg * 0.25)) : rawDmg;
@@ -19931,6 +19995,9 @@
       streak: 0,
       streakTimer: 0,
       hitFlash: 0,
+      buddy: null,
+      buddyVoiceOn: true,
+      buddyLastSpeak: 0,
       botNames: ['Nova', 'Vortex', 'Blaze', 'Kairo', 'Zephyr', 'Rift', 'Echo', 'Orion', 'Titan', 'Nyx', 'Valkyrie', 'Drift', 'Shadow', 'Apex', 'Comet']
     };
 
@@ -20292,6 +20359,24 @@
       el._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
     }
 
+    function brBuddySpeak(enText, arText, force) {
+      const now = Date.now();
+      if (!force && now - (brState.buddyLastSpeak || 0) < 4200) return;
+      brState.buddyLastSpeak = now;
+      const isAr = (typeof currentLang !== 'undefined' && (currentLang === 'ar' || currentLang.startsWith('ar-')));
+      const text = isAr ? (arText || enText) : enText;
+      brPushKillFeed('Buddy AI: ' + text, true);
+      if (!brState.buddyVoiceOn || typeof window === 'undefined' || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = isAr ? 'ar-SA' : 'en-US';
+        u.rate = 1.05;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
     function brFlashHitMarker() {
       const hm = document.getElementById('brHitMarker');
       if (!hm) return;
@@ -20404,6 +20489,8 @@
       brState.bots = [];
       brState.bullets = [];
       if (brState.supplyDrop && brState.supplyDrop.mesh) sc.remove(brState.supplyDrop.mesh);
+      if (brState.buddy && brState.buddy.mesh) sc.remove(brState.buddy.mesh);
+      brState.buddy = null;
       brState.supplyDrop = null;
       brState.launchPads = [];
       brState.llamas = [];
@@ -20687,6 +20774,28 @@
       brSelectSlot(2);
       brUpdateHUD();
       brShowBanner('DROP IN! LOOT CHESTS, LLAMAS & LAUNCH PADS!');
+      // Spawn Talking AI Duo Teammate (Buddy AI) right next to you!
+      let bdParts = null, bdMesh;
+      if (typeof build3DCharacterGroup === 'function' && typeof generateAvatarForFriendName === 'function') {
+        bdParts = build3DCharacterGroup(generateAvatarForFriendName('BuddyAI'));
+        bdMesh = bdParts.group;
+      } else {
+        bdMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.6), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
+      }
+      const allyRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.65, 0.92, 20),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
+      );
+      allyRing.rotation.x = -Math.PI / 2;
+      allyRing.position.y = 0.06;
+      bdMesh.add(allyRing);
+      bdMesh.position.set(brState.px + 2.6, 0, brState.pz);
+      sc.add(bdMesh);
+      brState.buddy = {
+        x: brState.px + 2.6, z: brState.pz, yaw: 0, fireCd: 0.6, walkPhase: 0,
+        parts: bdParts, mesh: bdMesh
+      };
+      brBuddySpeak('I am your teammate! Let us win Victory Royale!', 'أنا زميلك في الفريق! هيا نفز بالنصر الملكي!', true);
     }
 
     function brSpawnBuild(type) {
@@ -20940,6 +21049,7 @@
           brStars += 15;
           try { localStorage.setItem('snakeBRStars_v1', String(brStars)); } catch (e) {}
           brPlaySfx('elim');
+          brBuddySpeak('Awesome elimination! Keep going!', 'إقصاء رائع! استمر!');
           const myName = (playerProfile && playerProfile.name) ? playerProfile.name : 'You';
           brPushKillFeed(`${myName} eliminated ${bot.name}! (+15 V-Stars)`, true);
         } else {
@@ -20982,6 +21092,7 @@
           localStorage.setItem('snakeBRStars_v1', String(brStars));
         } catch (e) {}
         brPlaySfx('chest');
+        brBuddySpeak('Victory Royale! We won together!', 'نصر ملكي! لقد فزنا معاً!', true);
       }
       const ov = document.getElementById('brEndOverlay');
       const badge = document.getElementById('brEndBadge');
@@ -21043,7 +21154,12 @@
           ctx.beginPath(); ctx.arc(cx + b.x * sc, cy + b.z * sc, 2.5, 0, Math.PI * 2); ctx.fill();
         }
       }
-      // Player dot
+      // Buddy AI green dot
+      if (brState.buddy) {
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(cx + brState.buddy.x * sc, cy + brState.buddy.z * sc, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+            // Player dot
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(cx + brState.px * sc, cy + brState.pz * sc, 3.8, 0, Math.PI * 2); ctx.fill();
     }
@@ -21230,7 +21346,61 @@
           }
         }
 
-        // Update AI Bots
+        // Update Talking AI Duo Teammate (Buddy AI)
+        if (brState.buddy && brState.buddy.mesh) {
+          const bd = brState.buddy;
+          const dxP = (brState.px + 2.4) - bd.x, dzP = (brState.pz + 1.8) - bd.z;
+          const distP = Math.hypot(dxP, dzP);
+          let buddyMoved = false;
+          if (distP > 3.2) {
+            const ang = Math.atan2(dxP, dzP);
+            bd.yaw = ang;
+            const spd = distP > 12 ? 12.2 : 8.5;
+            bd.x += Math.sin(ang) * spd * dt;
+            bd.z += Math.cos(ang) * spd * dt;
+            buddyMoved = true;
+          }
+          const bdPos = { x: bd.x, z: bd.z };
+          brResolveWallCollision(bdPos, 0.65, 0);
+          bd.x = bdPos.x; bd.z = bdPos.z;
+
+          // Buddy spots & shoots nearest visible enemy bot!
+          let enemyTarget = null, bestD = 28;
+          for (const eb of brState.bots) {
+            if (!eb.alive) continue;
+            const ed = Math.hypot(eb.x - bd.x, eb.z - bd.z);
+            if (ed < bestD && brHasLineOfSight(bd.x, bd.z, eb.x, eb.z)) {
+              bestD = ed; enemyTarget = eb;
+            }
+          }
+          if (enemyTarget) {
+            bd.yaw = Math.atan2(enemyTarget.x - bd.x, enemyTarget.z - bd.z);
+            bd.fireCd -= dt;
+            if (bd.fireCd <= 0) {
+              bd.fireCd = 0.72;
+              const sx = Math.sin(bd.yaw), sz = Math.cos(bd.yaw);
+              brSpawnBullet(bd.x, 1.4, bd.z, sx * 56, 0, sz * 56, 'player', 16, 0x34d399);
+              brBuddySpeak('Enemy spotted! Covering you!', 'عدو أمامنا! أنا أغطيك!');
+            }
+          }
+          bd.mesh.position.set(bd.x, 0, bd.z);
+          bd.mesh.rotation.y = bd.yaw + Math.PI;
+          if (bd.parts) {
+            if (buddyMoved) {
+              bd.walkPhase += dt * 12;
+              const sw = Math.sin(bd.walkPhase) * 0.6;
+              if (bd.parts.lLeg) bd.parts.lLeg.rotation.x = sw;
+              if (bd.parts.rLeg) bd.parts.rLeg.rotation.x = -sw;
+              if (bd.parts.lArm) bd.parts.lArm.rotation.x = -sw * 0.65;
+              if (bd.parts.rArm) bd.parts.rArm.rotation.x = sw * 0.65;
+            } else {
+              if (bd.parts.lLeg) bd.parts.lLeg.rotation.x *= 0.8;
+              if (bd.parts.rLeg) bd.parts.rLeg.rotation.x *= 0.8;
+            }
+          }
+        }
+
+                // Update AI Bots
         for (const b of brState.bots) {
           if (!b.alive) continue;
           const distToCenter = Math.hypot(b.x - brState.stormCenterX, b.z - brState.stormCenterZ);
@@ -21400,6 +21570,11 @@
       if (byId('btnCloseBR')) byId('btnCloseBR').addEventListener('click', () => closeBRGame(false));
       if (byId('btnBRBackLobby')) byId('btnBRBackLobby').addEventListener('click', () => closeBRGame(false));
       if (byId('btnBRRestart')) byId('btnBRRestart').addEventListener('click', brResetMatch);
+      if (byId('btnBRVoice')) byId('btnBRVoice').addEventListener('click', () => {
+        brState.buddyVoiceOn = !brState.buddyVoiceOn;
+        byId('btnBRVoice').textContent = brState.buddyVoiceOn ? 'Buddy Voice: ON' : 'Buddy Voice: OFF';
+        if (!brState.buddyVoiceOn && window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+      });
       if (byId('btnBRPlayAgain')) byId('btnBRPlayAgain').addEventListener('click', brResetMatch);
       for (let i = 1; i <= 4; i++) {
         const b = byId('brSlot' + i);
