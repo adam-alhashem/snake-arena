@@ -20060,8 +20060,77 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
+
+      // Load Real Nano Banana Photorealistic PBR Textures for Battle Island!
+      const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+      const loadNanoTex = (uri, rx, ry) => {
+        const tex = new THREE.TextureLoader().load(uri);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        tex.anisotropy = maxAniso;
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+      const makeWoodPlankTex = () => {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#b4692c';
+        g.fillRect(0, 0, 512, 512);
+        for (let row = 0; row < 6; row++) {
+          const y = Math.round((row * 512) / 6);
+          const h = Math.round(512 / 6);
+          g.fillStyle = row % 2 === 0 ? '#c97a36' : '#a85f24';
+          g.fillRect(0, y + 3, 512, h - 6);
+          for (let s = 0; s < 16; s++) {
+            g.fillStyle = s % 2 === 0 ? 'rgba(92,45,12,0.16)' : 'rgba(255,220,168,0.12)';
+            g.fillRect(0, y + 6 + s * 4.5, 512, 2);
+          }
+          g.fillStyle = '#4a250b';
+          g.fillRect(0, y, 512, 4);
+          // Nail heads
+          g.fillStyle = '#334155';
+          [24, 488, 256].forEach(nx => {
+            g.beginPath(); g.arc(nx, y + h / 2, 4.5, 0, Math.PI * 2); g.fill();
+          });
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = maxAniso;
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      brState.tex = {
+        grass: typeof NANO_BANANA_PARIS_GRASS_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_GRASS_URI, 18, 18) : null,
+        beach: typeof NANO_BANANA_PARIS_PLAZA_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 20, 20) : null,
+        road: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 2, 24) : null,
+        rock: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 2, 2) : null,
+        building: typeof NANO_BANANA_PARIS_HAUSSMANN_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_HAUSSMANN_URI, 2, 2) : null,
+        metal: typeof NANO_BANANA_CAR_PAINT_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 2, 2) : null,
+        wood: makeWoodPlankTex()
+      };
+
+      // Fluffy 3D Clouds in the Fortnite Sky
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.9 });
+      for (let i = 0; i < 14; i++) {
+        const cg = new THREE.Group();
+        for (let b = 0; b < 3; b++) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(4 + b * 1.1, 8, 8), cloudMat);
+          puff.position.set((b - 1) * 4.5, (b === 1 ? 1.4 : 0), 0);
+          puff.scale.set(1.2, 0.55, 0.9);
+          cg.add(puff);
+        }
+        const ang = (i / 14) * Math.PI * 2;
+        const r = 38 + (i % 3) * 28;
+        cg.position.set(Math.cos(ang) * r, 34 + (i % 4) * 4, Math.sin(ang) * r);
+        scene.add(cg);
+      }
 
       const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x166534, 0.95);
       scene.add(hemi);
@@ -20087,26 +20156,32 @@
       ocean.position.y = -0.65;
       scene.add(ocean);
 
-      // Sandy beach ring
+      // Sandy beach ring (Nano Banana limestone PBR tinted warm golden sand)
       const beach = new THREE.Mesh(
         new THREE.CylinderGeometry(82, 86, 0.8, 48),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.95 })
+        new THREE.MeshStandardMaterial({
+          color: 0xfef08a, map: brState.tex.beach, bumpMap: brState.tex.beach, bumpScale: 0.08, roughness: 0.92
+        })
       );
       beach.position.y = -0.45;
       beach.receiveShadow = true;
       scene.add(beach);
 
-      // Lush grassy island plateau
+      // Lush grassy island plateau (Real Nano Banana photorealistic grass PBR + bump relief!)
       const island = new THREE.Mesh(
         new THREE.CylinderGeometry(74, 79, 0.8, 48),
-        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 })
+        new THREE.MeshStandardMaterial({
+          color: 0x86efac, map: brState.tex.grass, bumpMap: brState.tex.grass, bumpScale: 0.14, roughness: 0.88
+        })
       );
       island.position.y = -0.35;
       island.receiveShadow = true;
       scene.add(island);
 
-      // Decorative dirt roads crossing the island
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.95 });
+      // Cobblestone/stone roads crossing the island (Real Nano Banana road PBR!)
+      const roadMat = new THREE.MeshStandardMaterial({
+        color: 0xd6b588, map: brState.tex.road, bumpMap: brState.tex.road, bumpScale: 0.12, roughness: 0.92
+      });
       const road1 = new THREE.Mesh(new THREE.BoxGeometry(7, 0.06, 130), roadMat);
       road1.position.y = 0.06; road1.receiveShadow = true; scene.add(road1);
       const road2 = new THREE.Mesh(new THREE.BoxGeometry(130, 0.06, 7), roadMat);
@@ -20347,7 +20422,7 @@
       }
 
       // Spawn 14 Rocks
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, map: brState.tex && brState.tex.rock, bumpMap: brState.tex && brState.tex.rock, bumpScale: 0.18, roughness: 0.92 });
       for (let i = 0; i < 14; i++) {
         const ang = Math.random() * Math.PI * 2;
         const r = 10 + Math.random() * 56;
@@ -20359,7 +20434,7 @@
       }
 
       // Spawn 12 Golden Loot Chests
-      const chestMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.45, roughness: 0.3, emissive: 0x854d0e, emissiveIntensity: 0.35 });
+      const chestMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, map: brState.tex && brState.tex.metal, bumpMap: brState.tex && brState.tex.metal, bumpScale: 0.06, metalness: 0.72, roughness: 0.24, emissive: 0x854d0e, emissiveIntensity: 0.35 });
       for (let i = 0; i < 12; i++) {
         const ang = (i / 12) * Math.PI * 2 + 0.2;
         const r = 10 + Math.random() * 48;
@@ -20404,7 +20479,7 @@
       brState.streakTimer = 0;
 
       // Spawn 4 Fortnite Wooden Supply Huts + Central Watchtower
-      const hutWallMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.85 });
+      const hutWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, map: brState.tex && brState.tex.building, bumpMap: brState.tex && brState.tex.building, bumpScale: 0.12, roughness: 0.82 });
       const hutRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
       const hutCoords = [[-22, -22], [22, -22], [-22, 22], [22, 22], [0, -14]];
       hutCoords.forEach(([hx, hz], idx) => {
@@ -20470,7 +20545,7 @@
       const dist = 3.2;
       const bx = brState.px - Math.sin(brState.camYaw) * dist;
       const bz = brState.pz - Math.cos(brState.camYaw) * dist;
-      const woodMat = new THREE.MeshStandardMaterial({ color: type === 'wall' ? 0xb45309 : 0xd97706, roughness: 0.85 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: type === 'wall' ? 0xfde68a : 0xfed7aa, map: brState.tex && brState.tex.wood, bumpMap: brState.tex && brState.tex.wood, bumpScale: 0.14, roughness: 0.82 });
       let mesh;
       if (type === 'wall') {
         mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.35), woodMat);
