@@ -7983,6 +7983,7 @@
       if (sCar && typeof carBestDist !== 'undefined') sCar.textContent = `Best: ${carBestDist}m`;
       const sFight = document.getElementById('hubStatFight');
       if (sFight && typeof fightBestWins !== 'undefined') sFight.textContent = `Best: ${fightBestWins} Wins`;
+      if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
       if (typeof renderFriendsUI === 'function') renderFriendsUI();
       if (typeof updateOnlineRoomUI === 'function') updateOnlineRoomUI();
       if (!hasRealProfile() && typeof mpDisconnectRoom === 'function' && mpConnected) mpDisconnectRoom();
@@ -8007,6 +8008,7 @@
       if (typeof closeMiniGameModal === 'function') closeMiniGameModal();
       updatePlatformHomeStats();
       if (platformHomePage) platformHomePage.classList.remove('hidden');
+      if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
     }
 
     function showWelcomeBlankPage() {
@@ -10554,22 +10556,88 @@
 
     const FULL_UI_DICT = {
       ar: {
-        "Player Platform": "منصة اللاعبين", "Play": "العب", "← Games": "الألعاب →",
-        "Snake Arena": "ساحة الأفعى", "Mega Obby": "ميجا أوبي", "Money Tycoon": "تايكون المال",
-        "Disaster Survival": "النجاة من الكوارث", "Paris Racing": "سباق باريس", "Arena Fighters": "مقاتلو الحلبة",
-        "Save": "حفظ", "Restart": "إعادة", "Full": "ملء الشاشة", "Sign Out": "تسجيل الخروج",
-        "Customize Avatar": "تخصيص الشخصية", "Add Players": "إضافة لاعبين", "+ Add Players": "+ إضافة لاعبين",
-        "Players": "اللاعبون", "Search": "بحث", "Garage": "الكراج", "Drive in Paris": "قُد في باريس",
-        "Paris Racing Garage": "كراج سباق باريس", "Horn": "بوق", "Rewind (R)": "إرجاع (R)",
-        "Exit Car (X)": "انزل من السيارة (X)", "Enter Car (X)": "اركب السيارة (X)",
-        "Cam: Chase": "كاميرا: خلفية", "Cam: Hood": "كاميرا: أمامية", "Cam: Cockpit": "كاميرا: داخلية",
-        "Paris Day": "نهار باريس", "Seine Sunset": "غروب السين", "Paris Rain": "مطر باريس", "Paris Night": "ليل باريس",
-        "Punch (J)": "لكمة (J)", "Kick (K)": "ركلة (K)", "Block (L)": "صد (L)", "Special (Space)": "ضربة خاصة (Space)",
-        "Continue to Lobby": "المتابعة إلى اللوبي", "Skip Profile": "تخطي الملف الشخصي", "← Back": "رجوع →",
-        "Players Playing With You": "اللاعبون الذين يلعبون معك", "Added Players": "اللاعبون المضافون",
-        "People You Can Add": "أشخاص يمكنك إضافتهم", "Join Room": "دخول الغرفة", "Mic: OFF": "المايك: مغلق",
-        "Mic: ON": "المايك: مفتوح", "Continue →": "متابعة ←", "Choose Your Language": "اختر لغتك"
-      },
+        "Player Platform": "منصة اللاعبين",
+        "Choose a game to play": "اختر لعبة للعب",
+        "3D: ON": "ثلاثي الأبعاد: مفعل",
+        "3D: OFF": "ثلاثي الأبعاد: متوقف",
+        "Play": "العب",
+        "← Games": "الألعاب →",
+        "Snake Arena": "ساحة الأفعى",
+        "Mega Obby": "ميجا أوبي",
+        "Money Tycoon": "تايكون المال",
+        "Disaster Survival": "النجاة من الكوارث",
+        "Paris Racing": "سباق باريس",
+        "Arena Fighters": "مقاتلو الحلبة",
+        "Save": "حفظ",
+        "Restart": "إعادة",
+        "Full": "ملء الشاشة",
+        "Sign Out": "تسجيل الخروج",
+        "Player": "لاعب",
+        "Customize Avatar": "تخصيص الشخصية",
+        "Hats, Faces & Outfits": "قبعات، وجوه وملابس",
+        "Add Players": "إضافة لاعبين",
+        "+ Add Players": "+ إضافة لاعبين",
+        "Players": "اللاعبون",
+        "Search": "بحث",
+        "Live Multiplayer & Voice Room": "غرفة اللعب الجماعي والصوت المباشر",
+        "Join the same Room Code on 2 tabs or devices to play & talk live": "انضم بنفس رمز الغرفة من جهازين أو نافذتين للعب والتحدث مباشرة",
+        "Join Room": "دخول الغرفة",
+        "Leave Room": "مغادرة الغرفة",
+        "Mic: OFF": "المايك: مغلق",
+        "Mic: ON": "المايك: مفتوح",
+        "Players Playing With You": "اللاعبون الذين يلعبون معك",
+        "No players added yet — click \"+ Add Players\" to add players to play with you!": "لا يوجد لاعبون مضافون بعد — اضغط \"+ إضافة لاعبين\" لإضافة لاعبين للعب معك!",
+        "Discover Games": "اكتشف الألعاب",
+        "Pick any game to play — each game has its own separate progress and currency.": "اختر أي لعبة للعب — لكل لعبة تقدمها وعملتها الخاصة.",
+        "Featured": "مميز",
+        "Grow your snake, hatch pets, unlock 100 skins, craft arrows, and battle bosses.": "كبّر أفعك، افقس الحيوانات الأليفة، افتح 100 مظهر، اصنع الأسهم وقاتل الزعماء.",
+        "Real 3D Parkour": "باركور ثلاثي الأبعاد",
+        "Jump across floating neon platforms, dodge red lava bricks, and grab the gold trophy.": "اقفز فوق منصات النيون العائمة، تجنب الحمم الحمراء، واحصل على الكأس الذهبي.",
+        "Tycoon": "تايكون",
+        "Build droppers, speed up your conveyor belt, multiply value, and collect huge cash.": "ابنِ المولدات، سرّع الحزام الناقل، ضاعف القيمة واجمع أموالاً ضخمة.",
+        "Survival": "البقاء",
+        "Dodge falling meteors and jump over sweeping red lasers to survive and collect Gems.": "تجنب النيازك الساقطة واقفز فوق الليزر الأحمر للبقاء وجمع الجواهر.",
+        "Paris 3D": "باريس ثلاثي الأبعاد",
+        "Drive through the streets of Paris past the Eiffel Tower, Arc de Triomphe, Louvre, and Champs-Elysees.": "قُد في شوارع باريس مروراً ببرج إيفل وقوس النصر واللوفر والشانزليزيه.",
+        "3D Combat": "قتال ثلاثي الأبعاد",
+        "Step into the 3D championship ring with your custom avatar. Punch, kick, block, and unleash Special KOs.": "ادخل حلبة البطولة ثلاثية الأبعاد بشخصيتك المخصصة. الكم، اركل، صد وأطلق الضربات القاضية.",
+        "Added Players": "اللاعبون المضافون",
+        "People You Can Add": "أشخاص يمكنك إضافتهم",
+        "Player Requests": "طلبات اللاعبين",
+        "Accept": "قبول",
+        "Decline": "رفض",
+        "Remove": "إزالة",
+        "Add": "إضافة",
+        "Garage": "الكراج",
+        "Drive in Paris": "قُد في باريس",
+        "Paris Racing Garage": "كراج سباق باريس",
+        "Horn": "بوق",
+        "Rewind (R)": "إرجاع (R)",
+        "Exit Car (X)": "انزل من السيارة (X)",
+        "Enter Car (X)": "اركب السيارة (X)",
+        "Cam: Chase": "كاميرا: خلفية",
+        "Cam: Hood": "كاميرا: أمامية",
+        "Cam: Cockpit": "كاميرا: داخلية",
+        "Paris Day": "نهار باريس",
+        "Seine Sunset": "غروب السين",
+        "Paris Rain": "مطر باريس",
+        "Paris Night": "ليل باريس",
+        "Punch (J)": "لكمة (J)",
+        "Kick (K)": "ركلة (K)",
+        "Block (L)": "صد (L)",
+        "Special (Space)": "ضربة خاصة (Space)",
+        "Continue to Lobby": "المتابعة إلى اللوبي",
+        "Skip Profile": "تخطي الملف الشخصي",
+        "← Back": "رجوع →",
+        "Continue →": "متابعة ←",
+        "Choose Your Language": "اختر لغتك",
+        "All World Languages (50)": "جميع لغات العالم (50)",
+        "Room code...": "رمز الغرفة...",
+        "Search a player's name...": "ابحث عن اسم لاعب...",
+        "Search any language or country...": "ابحث عن أي لغة أو دولة...",
+        "Type your name...": "اكتب اسمك...",
+        "Search 100 skins (name, #, beast, wolf, dragon)...": "ابحث بين 100 مظهر..."
+},
       fr: {
         "Player Platform": "Plateforme de Jeux", "Play": "Jouer", "← Games": "← Jeux",
         "Snake Arena": "Arène Serpent", "Mega Obby": "Méga Obby", "Money Tycoon": "Magnat de l'Argent",
@@ -10727,24 +10795,54 @@
       }
     };
 
+    function translateDynamicLabel(text, langCode) {
+      const base = (langCode || 'en').split('-')[0];
+      if (base === 'ar') {
+        if (/^Best:\s*([\d,]+)\s*Wins$/.test(text)) return text.replace(/^Best:\s*([\d,]+)\s*Wins$/, 'الأفضل: $1 انتصارات');
+        if (/^Best:\s*([\d,]+)s$/.test(text)) return text.replace(/^Best:\s*([\d,]+)s$/, 'الأفضل: $1 ث');
+        if (/^Best:\s*([\d,]+)m$/.test(text)) return text.replace(/^Best:\s*([\d,]+)m$/, 'الأفضل: $1 م');
+        if (/^Best:\s*([\d,]+)$/.test(text)) return text.replace(/^Best:\s*([\d,]+)$/, 'الأفضل: $1');
+        if (/^Stage\s*([\d,]+)$/.test(text)) return text.replace(/^Stage\s*([\d,]+)$/, 'المرحلة $1');
+        if (/^\$([\d,]+)\s*Earned$/.test(text)) return text.replace(/^\$([\d,]+)\s*Earned$/, '$$$1 مكتسب');
+        if (/^Lv\.\s*([\d,]+)$/.test(text)) return text.replace(/^Lv\.\s*([\d,]+)$/, 'مستوى $1');
+      }
+      return null;
+    }
+
     function translateWholeGameUI(langCode) {
       const baseCode = (langCode || 'en').split('-')[0];
       const map = FULL_UI_DICT[langCode] || FULL_UI_DICT[baseCode] || null;
-      const targets = document.querySelectorAll('button, h1, h2, h3, span, p, label');
+      const targets = document.querySelectorAll('div, button, h1, h2, h3, h4, span, p, label, option');
       targets.forEach(el => {
         if (el.children && el.children.length > 0) return;
         const cur = (el.textContent || '').trim();
         if (!cur) return;
         if (!el.dataset) el.dataset = {};
-        if (!el.dataset.origEn) {
-          // Record original English text on first encounter
+        const isDynamicEn = /^(Best:|Stage \d|\$[\d,]+ Earned|Lv\. \d)/.test(cur);
+        if (!el.dataset.origEn || isDynamicEn || (map && map[cur])) {
           el.dataset.origEn = cur;
         }
         const orig = el.dataset.origEn;
         if (map && map[orig]) {
           el.textContent = map[orig];
+        } else {
+          const dyn = translateDynamicLabel(orig, langCode);
+          if (dyn) {
+            el.textContent = dyn;
+          } else if (!map || langCode === 'en') {
+            if (orig) el.textContent = orig;
+          }
+        }
+      });
+      const inputs = document.querySelectorAll('input[placeholder]');
+      inputs.forEach(inp => {
+        if (!inp.dataset) inp.dataset = {};
+        if (!inp.dataset.origPlaceholder) inp.dataset.origPlaceholder = inp.getAttribute('placeholder') || '';
+        const origPh = inp.dataset.origPlaceholder;
+        if (map && map[origPh]) {
+          inp.setAttribute('placeholder', map[origPh]);
         } else if (!map || langCode === 'en') {
-          if (orig) el.textContent = orig;
+          inp.setAttribute('placeholder', origPh);
         }
       });
     }
@@ -15364,6 +15462,7 @@
           });
         }
       }
+      if (typeof translateWholeGameUI === 'function') translateWholeGameUI(currentLang);
     }
 
     function openFriendsModal() {
