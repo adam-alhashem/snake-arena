@@ -16908,21 +16908,37 @@
         g.restore();
         drawShieldPath(18); addGlossHighlight();
       } else if (kind === 1) {
-        // Photorealistic 3D Brushed Chrome & Crimson GT-R Emblem
+        // Iconic 3D Chrome Circular NISSAN Emblem (polished silver ring + horizontal chrome bar + NISSAN lettering!)
+        g.strokeStyle = chromeGrad;
+        g.lineWidth = 34;
+        g.beginPath();
+        g.arc(256, 256, 184, 0, Math.PI * 2);
+        g.stroke();
+        // Subtle dark inner shadow bevel on chrome ring
+        g.strokeStyle = 'rgba(15,23,42,0.55)';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.arc(256, 256, 166, 0, Math.PI * 2);
+        g.stroke();
+        // Horizontal brushed chrome crossbar
         g.fillStyle = chromeGrad;
-        g.beginPath(); g.roundRect(24, 88, 464, 336, 28); g.fill();
-        g.fillStyle = '#1e293b';
-        g.beginPath(); g.roundRect(42, 106, 428, 300, 20); g.fill();
-        const redGrad = g.createLinearGradient(280, 110, 460, 400);
-        redGrad.addColorStop(0, '#ef4444'); redGrad.addColorStop(0.5, '#b91c1c'); redGrad.addColorStop(1, '#7f1d1d');
-        g.fillStyle = redGrad;
-        g.beginPath(); g.roundRect(272, 118, 186, 276, 14); g.fill();
-        g.fillStyle = chromeGrad;
-        g.font = 'italic 900 144px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('GT', 158, 260);
-        g.fillStyle = '#ffffff';
-        g.fillText('R', 365, 260);
-        g.save(); g.beginPath(); g.roundRect(42, 106, 428, 300, 20); addGlossHighlight(); g.restore();
+        g.beginPath();
+        g.roundRect(24, 198, 464, 116, 18);
+        g.fill();
+        g.strokeStyle = '#334155';
+        g.lineWidth = 5;
+        g.stroke();
+        // Crisp dark metallic NISSAN wordmark across center bar
+        g.fillStyle = '#0f172a';
+        g.font = '900 84px system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('NISSAN', 256, 258);
+        g.save();
+        g.beginPath();
+        g.roundRect(24, 198, 464, 116, 18);
+        addGlossHighlight();
+        g.restore();
       } else if (kind === 2) {
         // Photorealistic 3D Black Enamel & Sculpted Gold Bull Shield
         drawShieldPath(0); g.fillStyle = goldGrad; g.fill();
