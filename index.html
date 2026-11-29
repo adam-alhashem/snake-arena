@@ -17216,6 +17216,7 @@
       const mR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.15), paint); mR.position.set(1.04, 0.80, -0.52); grp.add(mR);
 
       let steeringWheel = null;
+      let driverAvatar = null;
       const headlightBeams = [];
       let brakeLightMat = new THREE.MeshBasicMaterial({ color: '#991b1b' });
       if (isPlayer) {
@@ -17328,6 +17329,20 @@
         const shiftKnob = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), seatTrimMat);
         shiftKnob.position.set(0, 0.84, -0.18); grp.add(shiftKnob);
 
+        // Seated 3D Custom Avatar in the Driver Seat holding the steering wheel (visible from outside & Chase cam!)
+        if (typeof build3DCharacterGroup === 'function') {
+          const drv = build3DCharacterGroup(avatarConfig);
+          driverAvatar = drv.group;
+          driverAvatar.scale.set(0.42, 0.42, 0.42);
+          driverAvatar.position.set(-0.33, 0.14, 0.12);
+          // Pose arms reaching forward to hold the steering wheel & legs seated
+          if (drv.lArm) { drv.lArm.rotation.x = 1.15; drv.lArm.position.z = -0.18; }
+          if (drv.rArm) { drv.rArm.rotation.x = 1.15; drv.rArm.position.z = -0.18; }
+          if (drv.lLeg) { drv.lLeg.rotation.x = 1.45; drv.lLeg.position.z = -0.22; }
+          if (drv.rLeg) { drv.rLeg.rotation.x = 1.45; drv.rLeg.position.z = -0.22; }
+          grp.add(driverAvatar);
+        }
+
         steeringWheel = new THREE.Group();
         const swRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.024, 10, 24), dark);
         const swSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.025), rimMat);
@@ -17392,7 +17407,7 @@
         grp.add(wGrp);
         wheels.push(wGrp);
       });
-      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass };
+      return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
     }
 
     function rebuildPlayerFH6Car() {
@@ -17410,6 +17425,7 @@
       c3.headlightBeams = built.headlightBeams || [];
       c3.exteriorGlass = built.exteriorGlass || [];
       c3.windshieldMat = built.windshieldMat || null;
+      c3.driverAvatar = built.driverAvatar || null;
       if (typeof updateHeadlightsForSky === 'function') updateHeadlightsForSky();
       c3.playerCar.position.set(c3.px, 0, c3.pz);
       c3.playerCar.rotation.y = c3.heading;
@@ -18079,7 +18095,8 @@
       if (c3.onFoot) {
         updateCarEngineSound(900, 0, false);
         if (Array.isArray(c3.exteriorGlass)) c3.exteriorGlass.forEach(m => { m.visible = true; });
-        if (c3.windshieldMat) c3.windshieldMat.opacity = 0.78;
+        if (c3.windshieldMat) c3.windshieldMat.opacity = 0.34;
+        if (c3.driverAvatar) c3.driverAvatar.visible = false;
         const turnIn = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
         const moveIn = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0);
         c3.wyaw += turnIn * 0.055;
@@ -18360,6 +18377,9 @@
       }
       if (c3.windshieldMat) {
         c3.windshieldMat.opacity = (c3.camMode === 2) ? 0.16 : 0.34;
+      }
+      if (c3.driverAvatar) {
+        c3.driverAvatar.visible = (!c3.onFoot && c3.camMode !== 2);
       }
       if (c3.camMode === 1) {
         // Cam: Hood — low aerodynamic hood view over the front emblem & racing stripe
