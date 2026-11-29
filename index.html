@@ -20240,9 +20240,10 @@
         const r = 24 + Math.random() * 40;
         const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
         const bName = brState.botNames[i % brState.botNames.length];
-        let bMesh;
+        let bMesh, bParts = null;
         if (typeof build3DCharacterGroup === 'function' && typeof generateAvatarForFriendName === 'function') {
-          bMesh = build3DCharacterGroup(generateAvatarForFriendName(bName)).group;
+          bParts = build3DCharacterGroup(generateAvatarForFriendName(bName));
+          bMesh = bParts.group;
         } else {
           bMesh = new THREE.Mesh(
             new THREE.BoxGeometry(0.9, 1.8, 0.6),
@@ -20255,6 +20256,8 @@
           name: bName, x, y: 0, z, yaw: Math.random() * Math.PI * 2,
           hp: 100, alive: true, fireCd: 0.8 + Math.random() * 1.5,
           wanderAngle: Math.random() * Math.PI * 2, wanderTimer: 1 + Math.random() * 2,
+          walkPhase: Math.random() * 6,
+          parts: bParts,
           mesh: bMesh
         });
       }
@@ -20637,7 +20640,15 @@
             b.z += Math.cos(b.yaw) * 4.2 * dt;
           }
           b.mesh.position.set(b.x, 0, b.z);
-          b.mesh.rotation.y = b.yaw;
+          b.mesh.rotation.y = b.yaw + Math.PI;
+          if (b.parts) {
+            b.walkPhase = (b.walkPhase || 0) + dt * 11;
+            const sw = Math.sin(b.walkPhase) * 0.6;
+            if (b.parts.lLeg) b.parts.lLeg.rotation.x = sw;
+            if (b.parts.rLeg) b.parts.rLeg.rotation.x = -sw;
+            if (b.parts.lArm) b.parts.lArm.rotation.x = -sw * 0.65;
+            if (b.parts.rArm) b.parts.rArm.rotation.x = sw * 0.65;
+          }
         }
 
         // Update Bullets
