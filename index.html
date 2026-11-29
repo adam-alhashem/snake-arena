@@ -17116,12 +17116,35 @@
 
       // Rear Engine Deck Louvers & Brand-Specific Racing Stripe Details
       if (mIdx === 0) {
-        // Ferrari Italian Tricolore Stripe on Hood + Roof + Rear Deck ONLY (zero stripe inside cabin!)
-        [[-1.42, 0.835, 1.18], [0.18, 1.318, 1.28], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
-          const sG = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#16a34a' })); sG.position.set(-0.10, sy, sz);
-          const sW = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#ffffff' })); sW.position.set(0, sy, sz);
-          const sR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), new THREE.MeshBasicMaterial({ color: '#dc2626' })); sR.position.set(0.10, sy, sz);
-          grp.add(sG, sW, sR);
+        // Ferrari Italian Tricolore Stripe: smoothly CURVED down the sloped hood to the top of the front logo + Roof + Rear Deck!
+        const mG = new THREE.MeshBasicMaterial({ color: '#16a34a' });
+        const mW = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+        const mR = new THREE.MeshBasicMaterial({ color: '#dc2626' });
+        // Curved hood ribbon matching exact bodyShape quadratic curve from windshield (-0.80) down to front nose (-2.16)
+        const hoodPts = [
+          [-0.80, 0.835], [-1.05, 0.832], [-1.32, 0.818], [-1.58, 0.785],
+          [-1.82, 0.732], [-2.02, 0.655], [-2.16, 0.565]
+        ];
+        for (let hi = 0; hi < hoodPts.length - 1; hi++) {
+          const [z1, y1] = hoodPts[hi], [z2, y2] = hoodPts[hi + 1];
+          const dz = z2 - z1, dy = y2 - y1;
+          const segLen = Math.hypot(dz, dy) + 0.025;
+          const tiltX = Math.atan2(dy, -dz);
+          const mz = (z1 + z2) / 2, my = (y1 + y2) / 2;
+          [[-0.10, mG], [0, mW], [0.10, mR]].forEach(([ox, mat]) => {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.014, segLen), mat);
+            seg.position.set(ox, my, mz);
+            seg.rotation.x = tiltX;
+            grp.add(seg);
+          });
+        }
+        // Roof & Rear Deck Italian Tricolore Stripes
+        [[0.18, 1.318, 1.32], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
+          [[-0.10, mG], [0, mW], [0.10, mR]].forEach(([ox, mat]) => {
+            const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, slen), mat);
+            st.position.set(ox, sy, sz);
+            grp.add(st);
+          });
         });
       } else if (mIdx === 1 || mIdx === 2) {
         // Louvered Supercar Rear Engine Slats
@@ -17182,7 +17205,16 @@
       if (isPlayer) {
         if (mIdx !== 0) {
           const stripeMat = new THREE.MeshStandardMaterial({ color: stripeCol || '#f8fafc', roughness: 0.25 });
-          [[-1.42, 0.835, 1.18], [0.18, 1.318, 1.28], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
+          const hoodPts2 = [[-0.80, 0.835], [-1.05, 0.832], [-1.32, 0.818], [-1.58, 0.785], [-1.82, 0.732], [-2.02, 0.655], [-2.16, 0.565]];
+          for (let hi = 0; hi < hoodPts2.length - 1; hi++) {
+            const [z1, y1] = hoodPts2[hi], [z2, y2] = hoodPts2[hi + 1];
+            const dz = z2 - z1, dy = y2 - y1;
+            const stp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, Math.hypot(dz, dy) + 0.025), stripeMat);
+            stp.position.set(0, (y1 + y2) / 2, (z1 + z2) / 2);
+            stp.rotation.x = Math.atan2(dy, -dz);
+            grp.add(stp);
+          }
+          [[0.18, 1.318, 1.32], [1.54, 0.875, 1.04]].forEach(([sz, sy, slen]) => {
             const stp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.015, slen), stripeMat);
             stp.position.set(0, sy, sz); grp.add(stp);
           });
