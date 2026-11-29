@@ -1439,7 +1439,7 @@
        BATTLE ISLAND — 3D FORTNITE-STYLE BATTLE ROYALE MODAL
        ========================================================================= -->
   <div id="brGameModal" class="fixed inset-0 z-[74] bg-slate-950 w-full h-[100dvh] overflow-hidden hidden select-none">
-    <div id="br3DContainer" class="absolute inset-0 w-full h-full touch-none"></div>
+    <div id="br3DContainer" class="absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"></div>
 
     <!-- Storm Damage Screen Vignette -->
     <div id="brStormVignette" class="pointer-events-none absolute inset-0 transition-opacity duration-200 opacity-0" style="box-shadow: inset 0 0 90px 28px rgba(168,85,247,0.75);"></div>
@@ -1505,11 +1505,12 @@
       </div>
 
       <div class="hidden sm:flex items-center gap-3 text-[11px] font-bold text-white/80 bg-slate-950/60 px-3 py-1 rounded-full">
-        <span>WASD Move</span>
+        <span>WASD / Arrows Move</span>
+        <span>Drag Camera</span>
         <span>Space Jump</span>
         <span>Click / J Shoot</span>
-        <span>Q Build Wall</span>
-        <span>F Build Ramp</span>
+        <span>Q Wall</span>
+        <span>F Ramp</span>
         <span>E Chest</span>
       </div>
     </div>
@@ -19868,7 +19869,12 @@
       px: 0, py: 0, pz: 0,
       vx: 0, vy: 0, vz: 0,
       yaw: 0,
-      pitch: 0.22,
+      camYaw: 0,
+      camPitch: 0.42,
+      walkPhase: 0,
+      pParts: null,
+      camPointerId: null,
+      dragMoved: 0,
       onGround: true,
       hp: 100,
       shield: 50,
@@ -20094,53 +20100,37 @@
       brState.renderer = renderer;
       brState.stormMesh = stormMesh;
 
-      // Mouse look on canvas
-      renderer.domElement.addEventListener('mousedown', (e) => {
-        if (!brState.active || brState.gameOver) return;
-        if (e.button === 0) {
-          brState.dragging = true;
-          brState.lastMouseX = e.clientX;
-          brState.lastMouseY = e.clientY;
-          brPlayerFire();
-        }
+      // Mega Obby 3D style unified drag-to-orbit camera (mouse + touch) + quick click to shoot!
+      container.addEventListener('pointerdown', (e) => {
+        if (!brState.active || brState.gameOver || brState.camPointerId !== null) return;
+        brState.camPointerId = e.pointerId;
+        brState.dragging = true;
+        brState.dragMoved = 0;
+        brState.lastMouseX = e.clientX;
+        brState.lastMouseY = e.clientY;
       });
-      window.addEventListener('mousemove', (e) => {
-        if (!brState.active || !brState.dragging) return;
+      window.addEventListener('pointermove', (e) => {
+        if (!brState.active || !brState.dragging || e.pointerId !== brState.camPointerId) return;
         const dx = e.clientX - brState.lastMouseX;
         const dy = e.clientY - brState.lastMouseY;
         brState.lastMouseX = e.clientX;
         brState.lastMouseY = e.clientY;
-        brState.yaw -= dx * 0.0055;
-        brState.pitch = Math.max(-0.25, Math.min(0.65, brState.pitch + dy * 0.004));
+        brState.dragMoved += Math.hypot(dx, dy);
+        brState.camYaw -= dx * 0.007;
+        brState.camPitch = Math.max(0.12, Math.min(1.15, brState.camPitch + dy * 0.005));
       });
-      window.addEventListener('mouseup', () => { brState.dragging = false; });
-
-      // Touch drag to rotate camera on the right half of canvas
-      let touchLookId = null, lastTX = 0, lastTY = 0;
-      renderer.domElement.addEventListener('touchstart', (e) => {
-        if (!brState.active) return;
-        for (const t of e.changedTouches) {
-          if (touchLookId === null && t.clientX > window.innerWidth * 0.35) {
-            touchLookId = t.identifier;
-            lastTX = t.clientX; lastTY = t.clientY;
+      const stopBRCamDrag = (e) => {
+        if (e.pointerId === brState.camPointerId) {
+          const wasQuickClick = brState.dragMoved < 9;
+          brState.dragging = false;
+          brState.camPointerId = null;
+          if (wasQuickClick && brState.active && !brState.gameOver && e.pointerType === 'mouse') {
+            brPlayerFire();
           }
         }
-      }, { passive: true });
-      renderer.domElement.addEventListener('touchmove', (e) => {
-        if (!brState.active || touchLookId === null) return;
-        for (const t of e.changedTouches) {
-          if (t.identifier === touchLookId) {
-            brState.yaw -= (t.clientX - lastTX) * 0.007;
-            brState.pitch = Math.max(-0.2, Math.min(0.6, brState.pitch + (t.clientY - lastTY) * 0.005));
-            lastTX = t.clientX; lastTY = t.clientY;
-          }
-        }
-      }, { passive: true });
-      renderer.domElement.addEventListener('touchend', (e) => {
-        for (const t of e.changedTouches) {
-          if (t.identifier === touchLookId) touchLookId = null;
-        }
-      }, { passive: true });
+      };
+      window.addEventListener('pointerup', stopBRCamDrag);
+      window.addEventListener('pointercancel', stopBRCamDrag);
     }
 
     function brClearDynamicObjects() {
@@ -20165,7 +20155,7 @@
       const sc = brState.scene;
       brState.px = 0; brState.py = 0; brState.pz = 14;
       brState.vx = 0; brState.vy = 0; brState.vz = 0;
-      brState.yaw = 0; brState.pitch = 0.22;
+      brState.yaw = 0; brState.camYaw = 0; brState.camPitch = 0.42; brState.walkPhase = 0;
       brState.onGround = true;
       brState.hp = 100; brState.shield = 50;
       brState.wood = 60; brState.potions = 2;
@@ -20186,6 +20176,7 @@
       if (typeof build3DCharacterGroup === 'function') {
         const built = build3DCharacterGroup(avatarConfig);
         brState.pGrp = built.group;
+        brState.pParts = built;
       } else {
         brState.pGrp = new THREE.Mesh(
           new THREE.BoxGeometry(0.9, 1.8, 0.6),
@@ -20274,24 +20265,24 @@
       brState.wood -= 10;
       brState.buildCd = 0.22;
       const dist = 3.2;
-      const bx = brState.px - Math.sin(brState.yaw) * dist;
-      const bz = brState.pz - Math.cos(brState.yaw) * dist;
+      const bx = brState.px - Math.sin(brState.camYaw) * dist;
+      const bz = brState.pz - Math.cos(brState.camYaw) * dist;
       const woodMat = new THREE.MeshStandardMaterial({ color: type === 'wall' ? 0xb45309 : 0xd97706, roughness: 0.85 });
       let mesh;
       if (type === 'wall') {
         mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.35), woodMat);
         mesh.position.set(bx, brState.py + 1.6, bz);
-        mesh.rotation.y = brState.yaw;
+        mesh.rotation.y = brState.camYaw;
       } else {
         mesh = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.3, 4.4), woodMat);
         mesh.position.set(bx, brState.py + 1.35, bz);
         mesh.rotation.order = 'YXZ';
-        mesh.rotation.y = brState.yaw;
+        mesh.rotation.y = brState.camYaw;
         mesh.rotation.x = 0.56;
       }
       mesh.castShadow = true; mesh.receiveShadow = true;
       brState.scene.add(mesh);
-      brState.builds.push({ type, x: bx, y: brState.py, z: bz, yaw: brState.yaw, hp: 140, mesh });
+      brState.builds.push({ type, x: bx, y: brState.py, z: bz, yaw: brState.camYaw, hp: 140, mesh });
       brPlaySfx('build');
       brUpdateHUD();
     }
@@ -20310,9 +20301,11 @@
       if (brState.gameOver || brState.fireCd > 0) return;
       if (brState.slot === 4) { brUseShieldPotion(); return; }
 
-      const dirX = -Math.sin(brState.yaw) * Math.cos(brState.pitch * 0.4);
-      const dirY = -Math.sin(brState.pitch * 0.45);
-      const dirZ = -Math.cos(brState.yaw) * Math.cos(brState.pitch * 0.4);
+      brState.yaw = brState.camYaw;
+      const aimPitch = Math.max(-0.25, Math.min(0.35, brState.camPitch - 0.38));
+      const dirX = -Math.sin(brState.camYaw) * Math.cos(aimPitch);
+      const dirY = -Math.sin(aimPitch);
+      const dirZ = -Math.cos(brState.camYaw) * Math.cos(aimPitch);
 
       if (brState.slot === 1) {
         // Pickaxe harvest nearby trees/rocks or melee bots
@@ -20492,27 +20485,40 @@
         brState.fireCd = Math.max(0, brState.fireCd - dt);
         brState.buildCd = Math.max(0, brState.buildCd - dt);
 
-        // Keyboard yaw rotation
-        if (brState.keys['ArrowLeft']) brState.yaw += 2.3 * dt;
-        if (brState.keys['ArrowRight']) brState.yaw -= 2.3 * dt;
-
-        // Movement input (WASD + Mobile stick)
-        let fwd = 0, strafe = 0;
-        if (brState.keys['KeyW'] || brState.keys['ArrowUp']) fwd += 1;
-        if (brState.keys['KeyS'] || brState.keys['ArrowDown']) fwd -= 1;
-        if (brState.keys['KeyA']) strafe -= 1;
-        if (brState.keys['KeyD']) strafe += 1;
-        fwd -= brState.stickY;
-        strafe += brState.stickX;
+        // Mega Obby 3D style camera-relative 360 movement (WASD + Arrow Keys + Touch Thumbstick)
+        let fwd = ((brState.keys['KeyW'] || brState.keys['ArrowUp']) ? 1 : 0) - ((brState.keys['KeyS'] || brState.keys['ArrowDown']) ? 1 : 0) - brState.stickY;
+        let strafe = ((brState.keys['KeyD'] || brState.keys['ArrowRight']) ? 1 : 0) - ((brState.keys['KeyA'] || brState.keys['ArrowLeft']) ? 1 : 0) + brState.stickX;
         const mag = Math.hypot(fwd, strafe);
-        if (mag > 1) { fwd /= mag; strafe /= mag; }
-
-        const speed = 13.5;
-        const moveX = (-Math.sin(brState.yaw) * fwd + Math.cos(brState.yaw) * strafe) * speed;
-        const moveZ = (-Math.cos(brState.yaw) * fwd - Math.sin(brState.yaw) * strafe) * speed;
-
-        brState.px += moveX * dt;
-        brState.pz += moveZ * dt;
+        let moving = false;
+        if (mag > 0.04) {
+          moving = true;
+          const norm = mag > 1 ? mag : 1;
+          fwd /= norm; strafe /= norm;
+          const sinY = Math.sin(brState.camYaw);
+          const cosY = Math.cos(brState.camYaw);
+          const speed = 12.8;
+          const moveX = (-sinY * fwd + cosY * strafe) * speed;
+          const moveZ = (-cosY * fwd - sinY * strafe) * speed;
+          brState.px += moveX * dt;
+          brState.pz += moveZ * dt;
+          brState.yaw = Math.atan2(-moveX, -moveZ);
+        }
+        // Mega Obby limb walking animation
+        if (brState.pParts) {
+          if (moving && brState.onGround) {
+            brState.walkPhase += dt * 13;
+            const sw = Math.sin(brState.walkPhase) * 0.65;
+            if (brState.pParts.leftLeg) brState.pParts.leftLeg.rotation.x = sw;
+            if (brState.pParts.rightLeg) brState.pParts.rightLeg.rotation.x = -sw;
+            if (brState.pParts.leftArm) brState.pParts.leftArm.rotation.x = -sw * 0.7;
+            if (brState.pParts.rightArm) brState.pParts.rightArm.rotation.x = sw * 0.7;
+          } else {
+            if (brState.pParts.leftLeg) brState.pParts.leftLeg.rotation.x *= 0.8;
+            if (brState.pParts.rightLeg) brState.pParts.rightLeg.rotation.x *= 0.8;
+            if (brState.pParts.leftArm) brState.pParts.leftArm.rotation.x *= 0.8;
+            if (brState.pParts.rightArm) brState.pParts.rightArm.rotation.x *= 0.8;
+          }
+        }
 
         // Keep player on the island
         const rDist = Math.hypot(brState.px, brState.pz);
@@ -20675,23 +20681,19 @@
         }
       }
 
-      // Sync Player Avatar & Over-the-Shoulder Third-Person Fortnite Camera
+      // Sync Player Avatar & Mega Obby 3D Smooth Orbit Camera
       if (brState.pGrp) {
         brState.pGrp.position.set(brState.px, brState.py, brState.pz);
         brState.pGrp.rotation.y = brState.yaw + Math.PI;
       }
       if (brState.camera && brState.renderer && brState.scene) {
-        const camDist = 6.2;
-        const sideOffset = 1.15;
-        const camX = brState.px + Math.sin(brState.yaw) * camDist + Math.cos(brState.yaw) * sideOffset;
-        const camZ = brState.pz + Math.cos(brState.yaw) * camDist - Math.sin(brState.yaw) * sideOffset;
-        const camY = brState.py + 2.85 + Math.sin(brState.pitch) * 2.4;
+        const camDist = 8.4;
+        const horiz = Math.cos(brState.camPitch) * camDist;
+        const camX = brState.px + Math.sin(brState.camYaw) * horiz;
+        const camZ = brState.pz + Math.cos(brState.camYaw) * horiz;
+        const camY = brState.py + 1.8 + Math.sin(brState.camPitch) * camDist;
         brState.camera.position.set(camX, camY, camZ);
-        brState.camera.lookAt(
-          brState.px - Math.sin(brState.yaw) * 14,
-          brState.py + 1.5 - Math.sin(brState.pitch) * 6,
-          brState.pz - Math.cos(brState.yaw) * 14
-        );
+        brState.camera.lookAt(brState.px, brState.py + 1.5, brState.pz);
         brState.renderer.render(brState.scene, brState.camera);
       }
 
