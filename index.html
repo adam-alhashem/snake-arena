@@ -1373,6 +1373,7 @@
             <button id="btnCar3DSky" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Paris Day</button>
             <button id="btnCar3DCam" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Cam: Chase</button>
             <button id="btnCar3DRewind" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-fuchsia-600/90 hover:bg-fuchsia-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Rewind (R)</button>
+            <button id="btnCar3DExit" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer active:scale-95 transition-all">Exit Car (X)</button>
             <button id="btnCar3DHorn" type="button" class="pointer-events-auto px-2 py-1 rounded-lg bg-amber-500/90 hover:bg-amber-400 text-[10px] font-black uppercase tracking-wider text-slate-950 cursor-pointer active:scale-95 transition-all">Horn</button>
           </div>
           <div class="relative w-40 h-40 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/15 shadow-2xl flex items-center justify-center">
@@ -16718,7 +16719,7 @@
       inited: false, scene: null, camera: null, renderer: null,
       hemiLight: null, sunLight: null,
       playerCar: null, wheels: [], brakeLightMat: null, steeringWheel: null,
-      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, headlightMat: null, headlightBeams: [], blinkSignal: 0, blinkStartHeading: 0, blinkTurned: false, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
+      traffic: [], coins: [], smoke: [], skidMarks: [], colliders: [], trafficLights: [], skyDome: null, blinkerL: null, blinkerR: null, headlightMat: null, headlightBeams: [], blinkSignal: 0, onFoot: false, walkerGrp: null, walkerParts: null, wx: 0, wy: 0, wz: 110, wvy: 0, wyaw: 0, wWalkPhase: 0, blinkStartHeading: 0, blinkTurned: false, rewindBuf: [], speedTraps: [], rainGroup: null, roadMatRef: null, turnMatRef: null, trapBannerTimer: 0, trapTitle: '', trapSub: '',
       px: 0, pz: 110, heading: 0, kmh: 0, steerAng: 0, driftSlip: 0,
       camX: 0, camY: 3.2, camZ: 118, camYaw: 0, pitchAng: 0,
       rpm: 900, gear: 1, dist: 0, frame: 0,
@@ -17286,7 +17287,7 @@
 
     function resetReal3DCar() {
       c3.px = 0; c3.pz = 110; c3.heading = 0; c3.kmh = 0; c3.steerAng = 0; c3.driftSlip = 0; c3.camX = 0; c3.camY = 3.05; c3.camZ = 117.2; c3.pitchAng = 0;
-      c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
+      c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.onFoot = false; if (c3.walkerGrp) c3.walkerGrp.visible = false; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
     }
 
     function initReal3DCar() {
@@ -17790,7 +17791,43 @@
         if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') shiftGear(1);
         if (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
         if (e.code === 'KeyG' || e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.code === 'KeyX' || e.key === 'x' || e.key === 'X') toggleExitEnterCar();
       });
+      const toggleExitEnterCar = () => {
+        const btnEx = document.getElementById('btnCar3DExit');
+        if (!c3.onFoot) {
+          // Step out of the driver door onto the Paris street!
+          c3.onFoot = true;
+          c3.kmh = 0;
+          const sinH = Math.sin(c3.heading), cosH = Math.cos(c3.heading);
+          c3.wx = c3.px - cosH * 2.25;
+          c3.wz = c3.pz + sinH * 2.25;
+          c3.wy = 0; c3.wvy = 0;
+          c3.wyaw = c3.heading;
+          if (!c3.walkerGrp && typeof build3DCharacterGroup === 'function') {
+            const builtAv = build3DCharacterGroup(avatarConfig);
+            c3.walkerGrp = builtAv.group;
+            c3.walkerParts = builtAv;
+            c3.walkerGrp.scale.set(0.68, 0.68, 0.68);
+            c3.scene.add(c3.walkerGrp);
+          }
+          if (c3.walkerGrp) {
+            c3.walkerGrp.visible = true;
+            c3.walkerGrp.position.set(c3.wx, c3.wy, c3.wz);
+            c3.walkerGrp.rotation.y = c3.wyaw;
+          }
+          if (btnEx) btnEx.textContent = 'Enter Car (X)';
+          if (typeof playSFX === 'function') playSFX('eat');
+        } else {
+          // Hop back into the driver seat!
+          c3.onFoot = false;
+          if (c3.walkerGrp) c3.walkerGrp.visible = false;
+          if (btnEx) btnEx.textContent = 'Exit Car (X)';
+          if (typeof playSFX === 'function') playSFX('powerup');
+        }
+      };
+      const btnEx = document.getElementById('btnCar3DExit');
+      if (btnEx) btnEx.addEventListener('click', toggleExitEnterCar);
     }
 
     function addFH6Skill() {
@@ -17840,6 +17877,67 @@
 
       c3.frame++;
       const spec = FH6_CARS[c3.carIdx % FH6_CARS.length];
+
+      // ON-FOOT PARIS FREE-WALK MODE (step out of the car & explore Paris with your 3D custom avatar!)
+      if (c3.onFoot) {
+        updateCarEngineSound(900, 0, false);
+        if (Array.isArray(c3.exteriorGlass)) c3.exteriorGlass.forEach(m => { m.visible = true; });
+        if (c3.windshieldMat) c3.windshieldMat.opacity = 0.78;
+        const turnIn = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
+        const moveIn = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0);
+        c3.wyaw += turnIn * 0.055;
+        const walkSpd = 0.22;
+        const pwx = c3.wx, pwz = c3.wz;
+        if (moveIn !== 0) {
+          c3.wx -= Math.sin(c3.wyaw) * moveIn * walkSpd;
+          c3.wz -= Math.cos(c3.wyaw) * moveIn * walkSpd;
+          c3.wWalkPhase += 0.22;
+        }
+        c3.wx = Math.max(-155, Math.min(180, c3.wx));
+        c3.wz = Math.max(-180, Math.min(180, c3.wz));
+        for (let ci = 0; ci < c3.colliders.length; ci++) {
+          const b = c3.colliders[ci];
+          if (c3.wx > b.minX + 0.6 && c3.wx < b.maxX - 0.6 && c3.wz > b.minZ + 0.6 && c3.wz < b.maxZ - 0.6) {
+            c3.wx = pwx; c3.wz = pwz; break;
+          }
+        }
+        if (miniKeys.jump && c3.wy <= 0.01) c3.wvy = 0.24;
+        c3.wvy -= 0.014;
+        c3.wy += c3.wvy;
+        if (c3.wy < 0) { c3.wy = 0; c3.wvy = 0; }
+
+        if (c3.walkerGrp) {
+          c3.walkerGrp.visible = true;
+          c3.walkerGrp.position.set(c3.wx, c3.wy, c3.wz);
+          c3.walkerGrp.rotation.y = c3.wyaw;
+          const sw = moveIn !== 0 ? Math.sin(c3.wWalkPhase) * 0.55 : 0;
+          if (c3.walkerParts) {
+            if (c3.walkerParts.lLeg) c3.walkerParts.lLeg.rotation.x = sw;
+            if (c3.walkerParts.rLeg) c3.walkerParts.rLeg.rotation.x = -sw;
+            if (c3.walkerParts.lArm) c3.walkerParts.lArm.rotation.x = -sw * 0.8;
+            if (c3.walkerParts.rArm) c3.walkerParts.rArm.rotation.x = sw * 0.8;
+          }
+        }
+        if (c3.sunLight) {
+          c3.sunLight.position.set(c3.wx + 38, 65, c3.wz - 42);
+          c3.sunLight.target.position.set(c3.wx, 0, c3.wz);
+          c3.sunLight.target.updateMatrixWorld();
+        }
+        const sW = Math.sin(c3.wyaw), cW = Math.cos(c3.wyaw);
+        const desX = c3.wx + sW * 5.2, desY = 2.6 + c3.wy * 0.5, desZ = c3.wz + cW * 5.2;
+        c3.camX += (desX - c3.camX) * 0.16;
+        c3.camY += (desY - c3.camY) * 0.16;
+        c3.camZ += (desZ - c3.camZ) * 0.16;
+        c3.camera.position.set(c3.camX, c3.camY, c3.camZ);
+        c3.camera.lookAt(c3.wx - sW * 4, 1.35 + c3.wy * 0.5, c3.wz - cW * 4);
+        if (c3.frame % 3 === 0) {
+          const spEl = document.getElementById('car3DSpeedVal');
+          if (spEl) spEl.textContent = moveIn !== 0 ? '8' : '0';
+          drawFH6Minimap();
+        }
+        c3.renderer.render(c3.scene, c3.camera);
+        return;
+      }
       const gas = miniKeys.up;
       const brake = miniKeys.down;
       const handbrake = miniKeys.jump;
