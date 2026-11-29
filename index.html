@@ -17609,8 +17609,8 @@
       // Manual turn signal blinkers: F = Right, G = Left (auto-cancels after turning, like a real car!)
       if (c3.blinkSignal !== 0) {
         const turnedDelta = Math.abs(c3.heading - c3.blinkStartHeading);
-        if (turnedDelta > 0.55) c3.blinkTurned = true;
-        if ((c3.blinkTurned && Math.abs(c3.steerAng) < 0.18) || turnedDelta > 1.25) {
+        if (turnedDelta >= 1.42) c3.blinkTurned = true;
+        if ((c3.blinkTurned && Math.abs(c3.steerAng) < 0.12) || turnedDelta >= 1.62) {
           c3.blinkSignal = 0;
           c3.blinkTurned = false;
         }
