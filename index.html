@@ -20109,12 +20109,14 @@
       };
 
       brState.tex = {
-        grass: typeof NANO_BANANA_PARIS_GRASS_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_GRASS_URI, 18, 18) : null,
-        beach: typeof NANO_BANANA_PARIS_PLAZA_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 20, 20) : null,
-        road: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 2, 24) : null,
-        rock: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 2, 2) : null,
-        building: typeof NANO_BANANA_PARIS_HAUSSMANN_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_HAUSSMANN_URI, 2, 2) : null,
-        metal: typeof NANO_BANANA_CAR_PAINT_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 2, 2) : null,
+        grass: typeof NANO_BANANA_PARIS_GRASS_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_GRASS_URI, 10, 10) : null,
+        beach: typeof NANO_BANANA_PARIS_PLAZA_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 12, 12) : null,
+        wallStucco: typeof NANO_BANANA_PARIS_PLAZA_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 1, 1) : null,
+        houseFloor: typeof NANO_BANANA_PARIS_PLAZA_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_PLAZA_URI, 2, 2) : null,
+        roadNS: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 1, 16) : null,
+        roadEW: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 16, 1) : null,
+        rock: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 1, 1) : null,
+        metal: typeof NANO_BANANA_CAR_PAINT_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 1, 1) : null,
         wood: makeWoodPlankTex(),
         brick: (() => {
           const c = document.createElement('canvas');
@@ -20197,36 +20199,41 @@
       ocean.position.y = -0.65;
       scene.add(ocean);
 
-      // Sandy beach ring (Nano Banana limestone PBR tinted warm golden sand)
+      // Sandy beach ring (clean flat CircleGeometry below grass, zero Z-fighting!)
       const beach = new THREE.Mesh(
-        new THREE.CylinderGeometry(82, 86, 0.8, 48),
+        new THREE.CircleGeometry(85, 64),
         new THREE.MeshStandardMaterial({
-          color: 0xfef08a, map: brState.tex.beach, bumpMap: brState.tex.beach, bumpScale: 0.08, roughness: 0.92
+          color: 0xfde68a, map: brState.tex.beach, roughness: 0.95
         })
       );
-      beach.position.y = -0.45;
+      beach.rotation.x = -Math.PI / 2;
+      beach.position.y = -0.06;
       beach.receiveShadow = true;
       scene.add(beach);
 
-      // Lush grassy island plateau (Real Nano Banana photorealistic grass PBR + bump relief!)
+      // Lush grassy island floor (clean flat CircleGeometry with uniform 10x10 Nano Banana grass!)
       const island = new THREE.Mesh(
-        new THREE.CylinderGeometry(74, 79, 0.8, 48),
+        new THREE.CircleGeometry(75, 64),
         new THREE.MeshStandardMaterial({
-          color: 0x86efac, map: brState.tex.grass, bumpMap: brState.tex.grass, bumpScale: 0.14, roughness: 0.88
+          color: 0x86efac, map: brState.tex.grass, bumpMap: brState.tex.grass, bumpScale: 0.08, roughness: 0.9
         })
       );
-      island.position.y = -0.35;
+      island.rotation.x = -Math.PI / 2;
+      island.position.y = 0.0;
       island.receiveShadow = true;
       scene.add(island);
 
-      // Cobblestone/stone roads crossing the island (Real Nano Banana road PBR!)
-      const roadMat = new THREE.MeshStandardMaterial({
-        color: 0xd6b588, map: brState.tex.road, bumpMap: brState.tex.road, bumpScale: 0.12, roughness: 0.92
+      // Clean cobblestone roads at distinct heights (zero crossroads Z-fighting!)
+      const roadMatNS = new THREE.MeshStandardMaterial({
+        color: 0xd6b588, map: brState.tex.roadNS, roughness: 0.92
       });
-      const road1 = new THREE.Mesh(new THREE.BoxGeometry(7, 0.06, 130), roadMat);
-      road1.position.y = 0.06; road1.receiveShadow = true; scene.add(road1);
-      const road2 = new THREE.Mesh(new THREE.BoxGeometry(130, 0.06, 7), roadMat);
-      road2.position.y = 0.06; road2.receiveShadow = true; scene.add(road2);
+      const roadMatEW = new THREE.MeshStandardMaterial({
+        color: 0xd6b588, map: brState.tex.roadEW, roughness: 0.92
+      });
+      const road1 = new THREE.Mesh(new THREE.PlaneGeometry(7, 126), roadMatNS);
+      road1.rotation.x = -Math.PI / 2; road1.position.y = 0.025; road1.receiveShadow = true; scene.add(road1);
+      const road2 = new THREE.Mesh(new THREE.PlaneGeometry(126, 7), roadMatEW);
+      road2.rotation.x = -Math.PI / 2; road2.position.y = 0.032; road2.receiveShadow = true; scene.add(road2);
 
       // Shrinking purple Storm Cylinder
       const stormGeo = new THREE.CylinderGeometry(1, 1, 55, 48, 1, true);
@@ -20529,12 +20536,12 @@
       brState.streakTimer = 0;
 
       // Spawn 4 Walk-In Fortnite Brick & Wood Houses + Central Tilted Clock Tower!
-      const brickMat = new THREE.MeshStandardMaterial({ color: 0xc2543d, map: brState.tex && brState.tex.beach, bumpMap: brState.tex && brState.tex.beach, bumpScale: 0.05, roughness: 0.86 });
-      const woodWallMat = new THREE.MeshStandardMaterial({ color: 0xead4aa, map: brState.tex && brState.tex.beach, bumpMap: brState.tex && brState.tex.beach, bumpScale: 0.04, roughness: 0.85 });
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xc2543d, map: brState.tex && brState.tex.wallStucco, roughness: 0.86 });
+      const woodWallMat = new THREE.MeshStandardMaterial({ color: 0xead4aa, map: brState.tex && brState.tex.wallStucco, roughness: 0.85 });
       const shingleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.08 });
       const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
       const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.4 });
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, map: brState.tex && brState.tex.beach, roughness: 0.9 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, map: brState.tex && brState.tex.houseFloor, roughness: 0.9 });
 
       const hutCoords = [[-24, -24], [24, -24], [-24, 24], [24, 24], [0, -16]];
       hutCoords.forEach(([hx, hz], idx) => {
