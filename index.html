@@ -1382,10 +1382,10 @@
             </svg>
             <div class="relative z-10 flex flex-col items-center">
               <div class="flex items-center gap-1.5 mb-0.5">
-                <span id="car3DBlinkLeftHud" class="text-[10px] font-black text-slate-600" title="Left Signal (G)">G◀</span>
+                <span id="car3DBlinkLeftHud" class="text-[10px] font-black text-slate-600" title="Left Signal (F)">F◀</span>
                 <span id="car3DAbsBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">ABS</span>
                 <span id="car3DTcrBadge" class="text-[8px] font-black px-1 rounded bg-white/10 text-slate-400">TCR</span>
-                <span id="car3DBlinkRightHud" class="text-[10px] font-black text-slate-600" title="Right Signal (F)">▶F</span>
+                <span id="car3DBlinkRightHud" class="text-[10px] font-black text-slate-600" title="Right Signal (G)">▶G</span>
               </div>
               <span id="car3DSpeedVal" class="text-4xl font-black tracking-tighter tabular-nums leading-none text-white">0</span>
               <span class="text-[9px] font-black uppercase tracking-widest text-slate-300 mt-0.5">KM/H</span>
@@ -17483,8 +17483,8 @@
         if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') doForzaRewind();
         if (e.code === 'KeyQ' || e.key === 'q' || e.key === 'Q') shiftGear(-1);
         if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') shiftGear(1);
-        if (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
-        if (e.code === 'KeyG' || e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') { c3.blinkSignal = c3.blinkSignal === -1 ? 0 : -1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
+        if (e.code === 'KeyG' || e.key === 'g' || e.key === 'G') { c3.blinkSignal = c3.blinkSignal === 1 ? 0 : 1; c3.blinkStartHeading = c3.heading; c3.blinkTurned = false; if (typeof playSFX === 'function') playSFX('eat'); }
       });
     }
 
