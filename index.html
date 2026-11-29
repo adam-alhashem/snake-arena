@@ -468,6 +468,15 @@
         Continue →
       </button>
     </div>
+
+    <!-- All 50 World Languages Searchable Selector -->
+    <div class="w-full max-w-5xl bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">All World Languages (<span id="allLangCount">50</span>)</span>
+        <input id="langSearchInput" type="text" placeholder="Search any language or country..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white" />
+      </div>
+      <div id="allLanguagesGrid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
+    </div>
   </div>
 
   <!-- ========================================================================= -->
@@ -12615,20 +12624,56 @@
     // WORLD MAP LANGUAGE PICKER PAGE (VERY FIRST PAGE BEFORE PROFILE)
     // =========================================================================
     const WORLD_MAP_LANGS = [
-      { code: 'en', label: 'English',   region: 'USA / UK',    x: 20, y: 30 },
-      { code: 'pt', label: 'Português', region: 'Brazil',      x: 29, y: 69 },
-      { code: 'es', label: 'Español',   region: 'Spain',       x: 45, y: 34 },
-      { code: 'fr', label: 'Français',  region: 'France',      x: 48, y: 26 },
-      { code: 'de', label: 'Deutsch',   region: 'Germany',     x: 52, y: 21 },
-      { code: 'it', label: 'Italiano',  region: 'Italy',       x: 52, y: 33 },
-      { code: 'tr', label: 'Türkçe',    region: 'Turkey',      x: 58, y: 34 },
-      { code: 'ar', label: 'العربية',    region: 'Middle East', x: 60, y: 47 },
-      { code: 'ru', label: 'Русский',   region: 'Russia',      x: 69, y: 19 },
-      { code: 'ur', label: 'اردو',      region: 'Pakistan',    x: 68, y: 42 },
-      { code: 'hi', label: 'हिन्दी',     region: 'India',       x: 72, y: 50 },
-      { code: 'zh', label: '中文',       region: 'China',       x: 79, y: 36 },
-      { code: 'ko', label: '한국어',     region: 'Korea',       x: 84, y: 33 },
-      { code: 'ja', label: '日本語',     region: 'Japan',       x: 90, y: 36 }
+      { code: 'en', label: 'English',          region: 'USA / UK / Global', x: 20, y: 30, pin: true,  bcp47: 'en-US', hi: 'Welcome! Let us play!' },
+      { code: 'es', label: 'Español',          region: 'Spain / LatAm',     x: 45, y: 34, pin: true,  bcp47: 'es-ES', hi: '¡Hola! ¡Vamos a jugar!' },
+      { code: 'fr', label: 'Français',         region: 'France / Canada',   x: 48, y: 26, pin: true,  bcp47: 'fr-FR', hi: 'Bonjour ! Allons jouer !' },
+      { code: 'ar', label: 'العربية',           region: 'Middle East / MENA',x: 60, y: 47, pin: true,  bcp47: 'ar-SA', hi: 'مرحباً! هيا نلعب!', rtl: true },
+      { code: 'pt', label: 'Português',        region: 'Brazil / Portugal', x: 29, y: 69, pin: true,  bcp47: 'pt-BR', hi: 'Olá! Vamos jogar!' },
+      { code: 'de', label: 'Deutsch',          region: 'Germany / Austria', x: 52, y: 21, pin: true,  bcp47: 'de-DE', hi: 'Hallo! Lass uns spielen!' },
+      { code: 'it', label: 'Italiano',         region: 'Italy',             x: 52, y: 33, pin: true,  bcp47: 'it-IT', hi: 'Ciao! Giochiamo!' },
+      { code: 'tr', label: 'Türkçe',           region: 'Turkey',            x: 58, y: 34, pin: true,  bcp47: 'tr-TR', hi: 'Merhaba! Hadi oynayalım!' },
+      { code: 'ru', label: 'Русский',          region: 'Russia',            x: 69, y: 19, pin: true,  bcp47: 'ru-RU', hi: 'Привет! Давай играть!' },
+      { code: 'ur', label: 'اردو',             region: 'Pakistan',          x: 68, y: 42, pin: true,  bcp47: 'ur-PK', hi: 'خوش آمدید! آؤ کھیلیں!', rtl: true },
+      { code: 'hi', label: 'हिन्दी',            region: 'India',             x: 72, y: 50, pin: true,  bcp47: 'hi-IN', hi: 'नमस्ते! चलो खेलते हैं!' },
+      { code: 'zh', label: '中文 (简体)',       region: 'China',             x: 79, y: 36, pin: true,  bcp47: 'zh-CN', hi: '你好！一起玩吧！' },
+      { code: 'ko', label: '한국어',            region: 'South Korea',       x: 84, y: 33, pin: true,  bcp47: 'ko-KR', hi: '안녕하세요! 같이 게임해요!' },
+      { code: 'ja', label: '日本語',            region: 'Japan',             x: 90, y: 36, pin: true,  bcp47: 'ja-JP', hi: 'こんにちは！遊ぼう！' },
+      { code: 'sw', label: 'Kiswahili',        region: 'East Africa',       x: 57, y: 66, pin: true,  bcp47: 'sw-KE', hi: 'Habari! Tucheze!' },
+      { code: 'id', label: 'Bahasa Indonesia', region: 'Indonesia',         x: 81, y: 63, pin: true,  bcp47: 'id-ID', hi: 'Halo! Ayo bermain!' },
+      { code: 'th', label: 'ไทย',              region: 'Thailand',          x: 77, y: 51, pin: true,  bcp47: 'th-TH', hi: 'สวัสดี! มาเล่นกันเถอะ!' },
+      { code: 'nl', label: 'Nederlands',       region: 'Netherlands',       x: 49, y: 20, pin: false, bcp47: 'nl-NL', hi: 'Hallo! Laten we spelen!' },
+      { code: 'pl', label: 'Polski',           region: 'Poland',            x: 55, y: 22, pin: false, bcp47: 'pl-PL', hi: 'Cześć! Zagrajmy!' },
+      { code: 'uk', label: 'Українська',       region: 'Ukraine',           x: 59, y: 25, pin: false, bcp47: 'uk-UA', hi: 'Привіт! Граймо!' },
+      { code: 'sv', label: 'Svenska',          region: 'Sweden',            x: 53, y: 15, pin: false, bcp47: 'sv-SE', hi: 'Hej! Låt oss spela!' },
+      { code: 'no', label: 'Norsk',            region: 'Norway',            x: 50, y: 14, pin: false, bcp47: 'nb-NO', hi: 'Hei! La oss spille!' },
+      { code: 'da', label: 'Dansk',            region: 'Denmark',           x: 51, y: 18, pin: false, bcp47: 'da-DK', hi: 'Hej! Lad os spille!' },
+      { code: 'fi', label: 'Suomi',            region: 'Finland',           x: 56, y: 14, pin: false, bcp47: 'fi-FI', hi: 'Hei! Pelataan!' },
+      { code: 'el', label: 'Ελληνικά',         region: 'Greece',            x: 56, y: 36, pin: false, bcp47: 'el-GR', hi: 'Γεια σου! Ας παίξουμε!' },
+      { code: 'fa', label: 'فارسی',            region: 'Iran',              x: 64, y: 40, pin: false, bcp47: 'fa-IR', hi: 'سلام! بیایید بازی کنیم!', rtl: true },
+      { code: 'he', label: 'עברית',            region: 'Israel',            x: 58, y: 41, pin: false, bcp47: 'he-IL', hi: 'שלום! בואו נשחק!', rtl: true },
+      { code: 'bn', label: 'বাংলা',            region: 'Bangladesh / India',x: 74, y: 48, pin: false, bcp47: 'bn-BD', hi: 'হ্যালো! চলো খেলি!' },
+      { code: 'pa', label: 'ਪੰਜਾਬੀ',           region: 'Punjab',            x: 70, y: 44, pin: false, bcp47: 'pa-IN', hi: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ!' },
+      { code: 'ta', label: 'தமிழ்',            region: 'Tamil Nadu / Lanka',x: 72, y: 56, pin: false, bcp47: 'ta-IN', hi: 'வணக்கம்! விளையாடுவோம்!' },
+      { code: 'te', label: 'తెలుగు',           region: 'India',             x: 73, y: 53, pin: false, bcp47: 'te-IN', hi: 'నమస్కారం!' },
+      { code: 'vi', label: 'Tiếng Việt',       region: 'Vietnam',           x: 80, y: 51, pin: false, bcp47: 'vi-VN', hi: 'Xin chào! Cùng chơi nhé!' },
+      { code: 'ms', label: 'Bahasa Melayu',    region: 'Malaysia',          x: 79, y: 58, pin: false, bcp47: 'ms-MY', hi: 'Helo! Jom main!' },
+      { code: 'tl', label: 'Filipino',         region: 'Philippines',       x: 85, y: 52, pin: false, bcp47: 'fil-PH', hi: 'Kumusta! Maglaro tayo!' },
+      { code: 'zh-TW', label: '中文 (繁體)',   region: 'Taiwan / HK',       x: 83, y: 44, pin: false, bcp47: 'zh-TW', hi: '你好！一起來玩吧！' },
+      { code: 'cs', label: 'Čeština',          region: 'Czechia',           x: 53, y: 24, pin: false, bcp47: 'cs-CZ', hi: 'Ahoj! Pojďme hrát!' },
+      { code: 'sk', label: 'Slovenčina',       region: 'Slovakia',          x: 54, y: 25, pin: false, bcp47: 'sk-SK', hi: 'Ahoj! Poďme hrať!' },
+      { code: 'ro', label: 'Română',           region: 'Romania',           x: 56, y: 29, pin: false, bcp47: 'ro-RO', hi: 'Salut! Hai să jucăm!' },
+      { code: 'hu', label: 'Magyar',           region: 'Hungary',           x: 55, y: 27, pin: false, bcp47: 'hu-HU', hi: 'Szia! Játsszunk!' },
+      { code: 'bg', label: 'Български',        region: 'Bulgaria',          x: 57, y: 31, pin: false, bcp47: 'bg-BG', hi: 'Здравей! Хайде да играем!' },
+      { code: 'hr', label: 'Hrvatski',         region: 'Croatia',           x: 54, y: 29, pin: false, bcp47: 'hr-HR', hi: 'Bok! Idemo igrati!' },
+      { code: 'sr', label: 'Српски',           region: 'Serbia',            x: 55, y: 30, pin: false, bcp47: 'sr-RS', hi: 'Здраво! Хајде да играмо!' },
+      { code: 'am', label: 'አማርኛ',             region: 'Ethiopia',          x: 58, y: 57, pin: false, bcp47: 'am-ET', hi: 'ሰላም!' },
+      { code: 'yo', label: 'Yorùbá',           region: 'Nigeria',           x: 49, y: 56, pin: false, bcp47: 'yo-NG', hi: 'Bawo ni!' },
+      { code: 'ha', label: 'Hausa',            region: 'West Africa',       x: 50, y: 54, pin: false, bcp47: 'ha-NG', hi: 'Sannu!' },
+      { code: 'so', label: 'Soomaali',         region: 'Somalia',           x: 61, y: 58, pin: false, bcp47: 'so-SO', hi: 'Salaan!' },
+      { code: 'kk', label: 'Қазақша',          region: 'Kazakhstan',        x: 67, y: 27, pin: false, bcp47: 'kk-KZ', hi: 'Сәлем!' },
+      { code: 'uz', label: 'Oʻzbekcha',        region: 'Uzbekistan',        x: 66, y: 33, pin: false, bcp47: 'uz-UZ', hi: 'Salom!' },
+      { code: 'az', label: 'Azərbaycan',       region: 'Azerbaijan',        x: 62, y: 34, pin: false, bcp47: 'az-AZ', hi: 'Salam!' },
+      { code: 'af', label: 'Afrikaans',        region: 'South Africa',      x: 54, y: 79, pin: false, bcp47: 'af-ZA', hi: 'Hallo! Kom ons speel!' }
     ];
 
     const languageMapPage = document.getElementById('languageMapPage');
@@ -12644,7 +12689,37 @@
         langMapSelectedLabel.textContent = `${activeItem.label} (${activeItem.region})`;
       }
 
-      WORLD_MAP_LANGS.forEach(item => {
+      const gridEl = document.getElementById('allLanguagesGrid');
+      const cntEl = document.getElementById('allLangCount');
+      const qInp = document.getElementById('langSearchInput');
+      const q = (qInp ? qInp.value : '').trim().toLowerCase();
+      if (cntEl) cntEl.textContent = String(WORLD_MAP_LANGS.length);
+      if (gridEl) {
+        gridEl.innerHTML = '';
+        const filtered = q
+          ? WORLD_MAP_LANGS.filter(l => l.label.toLowerCase().includes(q) || l.region.toLowerCase().includes(q) || l.code.toLowerCase().includes(q))
+          : WORLD_MAP_LANGS;
+        filtered.forEach(item => {
+          const isSel = (item.code === currentLang);
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = isSel
+            ? 'px-2.5 py-1 rounded-full bg-slate-900 text-white border-2 border-emerald-400 text-[11px] font-black cursor-pointer'
+            : 'px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-200 hover:border-emerald-400 text-[11px] font-bold cursor-pointer';
+          pill.textContent = `${item.label} • ${item.region}`;
+          pill.addEventListener('click', () => {
+            currentLang = item.code;
+            applyLanguage(item.code);
+            if (item.rtl && platformHomePage) platformHomePage.dir = 'rtl';
+            else if (platformHomePage) platformHomePage.dir = 'ltr';
+            speakLanguageGreeting(item.code);
+            renderLanguageMapPins();
+          });
+          gridEl.appendChild(pill);
+        });
+      }
+
+      WORLD_MAP_LANGS.filter(l => l.pin !== false).forEach(item => {
         const isSelected = (item.code === currentLang);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -12698,6 +12773,8 @@
     if (btnProfileBackToLang) {
       btnProfileBackToLang.addEventListener('click', showLanguageMapPage);
     }
+    const langSearchInputEl = document.getElementById('langSearchInput');
+    if (langSearchInputEl) langSearchInputEl.addEventListener('input', renderLanguageMapPins);
     const btnProfileSkip = document.getElementById('btnProfileSkip');
     if (btnProfileSkip) {
       btnProfileSkip.addEventListener('click', () => {
