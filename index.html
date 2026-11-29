@@ -20113,7 +20113,46 @@
         rock: typeof NANO_BANANA_PARIS_ROAD_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_ROAD_URI, 2, 2) : null,
         building: typeof NANO_BANANA_PARIS_HAUSSMANN_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_PARIS_HAUSSMANN_URI, 2, 2) : null,
         metal: typeof NANO_BANANA_CAR_PAINT_URI !== 'undefined' ? loadNanoTex(NANO_BANANA_CAR_PAINT_URI, 2, 2) : null,
-        wood: makeWoodPlankTex()
+        wood: makeWoodPlankTex(),
+        brick: (() => {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 512;
+          const g = c.getContext('2d');
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(0, 0, 512, 512);
+          const rows = 10, cols = 5, bh = 512 / rows, bw = 512 / cols;
+          for (let r = 0; r < rows; r++) {
+            const off = (r % 2) * (bw / 2);
+            for (let col = -1; col <= cols; col++) {
+              const shade = ['#b94a39', '#a93f30', '#c45644', '#9e392b'][(r * 3 + col + 10) % 4];
+              g.fillStyle = shade;
+              g.fillRect(col * bw + off + 4, r * bh + 4, bw - 8, bh - 8);
+            }
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 2); tex.anisotropy = maxAniso;
+          if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
+        })(),
+        shingle: (() => {
+          const c = document.createElement('canvas');
+          c.width = 256; c.height = 256;
+          const g = c.getContext('2d');
+          g.fillStyle = '#334155';
+          g.fillRect(0, 0, 256, 256);
+          for (let r = 0; r < 8; r++) {
+            for (let col = 0; col < 6; col++) {
+              g.fillStyle = (r + col) % 2 === 0 ? '#475569' : '#3b485c';
+              g.fillRect(col * 44 + (r % 2) * 20 - 10, r * 32 + 2, 40, 28);
+            }
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 2); tex.anisotropy = maxAniso;
+          if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
+        })()
       };
 
       // Fluffy 3D Clouds in the Fortnite Sky
@@ -20478,22 +20517,84 @@
       brState.streak = 0;
       brState.streakTimer = 0;
 
-      // Spawn 4 Fortnite Wooden Supply Huts + Central Watchtower
-      const hutWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, map: brState.tex && brState.tex.building, bumpMap: brState.tex && brState.tex.building, bumpScale: 0.12, roughness: 0.82 });
-      const hutRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-      const hutCoords = [[-22, -22], [22, -22], [-22, 22], [22, 22], [0, -14]];
+      // Spawn 4 Walk-In Fortnite Brick & Wood Houses + Central Tilted Clock Tower!
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: brState.tex && brState.tex.brick, bumpMap: brState.tex && brState.tex.brick, bumpScale: 0.1, roughness: 0.86 });
+      const woodWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, map: brState.tex && brState.tex.wood, bumpMap: brState.tex && brState.tex.wood, bumpScale: 0.1, roughness: 0.84 });
+      const shingleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, map: brState.tex && brState.tex.shingle, bumpMap: brState.tex && brState.tex.shingle, bumpScale: 0.08, roughness: 0.75 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.4 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, map: brState.tex && brState.tex.beach, roughness: 0.9 });
+
+      const hutCoords = [[-24, -24], [24, -24], [-24, 24], [24, 24], [0, -16]];
       hutCoords.forEach(([hx, hz], idx) => {
         const g = new THREE.Group();
         const isTower = idx === 4;
-        const h = isTower ? 7.5 : 4.2;
-        const base = new THREE.Mesh(new THREE.BoxGeometry(isTower ? 5.2 : 6.4, h, isTower ? 5.2 : 6.4), hutWallMat);
-        base.position.y = h / 2; base.castShadow = true; base.receiveShadow = true;
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(isTower ? 4.4 : 5.2, 2.6, 4), hutRoofMat);
-        roof.position.y = h + 1.3; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
-        g.add(base, roof);
-        g.position.set(hx, 0, hz);
-        sc.add(g);
-        brState.huts.push({ x: hx, z: hz, r: isTower ? 3.2 : 3.8, mesh: g });
+        if (isTower) {
+          // Central Tilted-Style Clock Tower (flat parapet roof + glowing clock faces + doorway)
+          const tw = 5.4, th = 10.5;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(tw, th, tw), brickMat);
+          body.position.y = th / 2; body.castShadow = true; body.receiveShadow = true;
+          g.add(body);
+          // Stone parapet trim at top
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.6, 0.7, tw + 0.6), trimMat);
+          cap.position.y = th + 0.35; cap.castShadow = true; g.add(cap);
+          const spire = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 3.2), shingleMat);
+          spire.position.y = th + 1.2; spire.castShadow = true; g.add(spire);
+          // Glowing clock faces on all 4 sides
+          const clockMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 0.45, roughness: 0.3 });
+          [[0, 8.2, tw/2 + 0.06, 0], [0, 8.2, -tw/2 - 0.06, Math.PI], [tw/2 + 0.06, 8.2, 0, Math.PI/2], [-tw/2 - 0.06, 8.2, 0, -Math.PI/2]].forEach(([cx, cy, cz, ry]) => {
+            const cf = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.1, 20), clockMat);
+            cf.rotation.x = Math.PI / 2; cf.rotation.z = ry;
+            cf.position.set(cx, cy, cz); g.add(cf);
+          });
+          // Tall windows
+          [-1.3, 1.3].forEach(wx => {
+            const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.8, tw + 0.12), winMat);
+            w1.position.set(wx, 4.6, 0); g.add(w1);
+          });
+          g.position.set(hx, 0, hz);
+          sc.add(g);
+          brState.huts.push({ x: hx, z: hz, r: 3.1, mesh: g });
+        } else {
+          // Walk-In Fortnite House with Floor, 4 Walls (open front doorway!), Glowing Windows & Gabled Shingled Roof
+          const w = 7.4, d = 6.6, h = 4.2, wallT = 0.38;
+          const useMat = idx % 2 === 0 ? brickMat : woodWallMat;
+          const fl = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), floorMat);
+          fl.position.y = 0.1; fl.receiveShadow = true; g.add(fl);
+          // Back wall
+          const backW = new THREE.Mesh(new THREE.BoxGeometry(w, h, wallT), useMat);
+          backW.position.set(0, h/2, -d/2); backW.castShadow = true; backW.receiveShadow = true; g.add(backW);
+          // Left & Right side walls with glowing windows
+          [-w/2, w/2].forEach(sx => {
+            const sw = new THREE.Mesh(new THREE.BoxGeometry(wallT, h, d), useMat);
+            sw.position.set(sx, h/2, 0); sw.castShadow = true; sw.receiveShadow = true; g.add(sw);
+            const win = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.14, 1.35, 1.6), winMat);
+            win.position.set(sx, 2.3, 0); g.add(win);
+          });
+          // Front wall split with a wide walk-in doorway!
+          [-2.35, 2.35].forEach(fx => {
+            const fw = new THREE.Mesh(new THREE.BoxGeometry(2.7, h, wallT), useMat);
+            fw.position.set(fx, h/2, d/2); fw.castShadow = true; fw.receiveShadow = true; g.add(fw);
+          });
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, wallT), useMat);
+          lintel.position.set(0, h - 0.58, d/2); lintel.castShadow = true; g.add(lintel);
+          // Clean Corner Pillars
+          [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, h + 0.15, 0.48), trimMat);
+            col.position.set(px, h/2, pz); g.add(col);
+          });
+          // Sloped Gabled Fortnite Shingled Roof (two clean angled roof panels + ridge)
+          const leftRoof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.28, d + 0.9), shingleMat);
+          leftRoof.position.set(-w * 0.25, h + 1.05, 0); leftRoof.rotation.z = 0.52; leftRoof.castShadow = true; g.add(leftRoof);
+          const rightRoof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.28, d + 0.9), shingleMat);
+          rightRoof.position.set(w * 0.25, h + 1.05, 0); rightRoof.rotation.z = -0.52; rightRoof.castShadow = true; g.add(rightRoof);
+          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, d + 0.95), trimMat);
+          ridge.position.set(0, h + 2.02, 0); g.add(ridge);
+
+          g.position.set(hx, 0, hz);
+          sc.add(g);
+          brState.huts.push({ x: hx, z: hz, r: 0, mesh: g });
+        }
       });
 
       // Spawn 5 Glowing Blue Launch Pads!
