@@ -578,6 +578,7 @@
         <button id="btnHubEditProfile" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-extrabold active:scale-95 transition-all cursor-pointer">
           <span id="platformHomeProfileName">Player</span>
         </button>
+        <span id="hubControllerBadge" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">Controller: ON</span>
         <button id="btnHubSignOut" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold active:scale-95 transition-all cursor-pointer">
           Sign Out
         </button>
@@ -10758,6 +10759,9 @@
         "Paris Racing": "سباق باريس",
         "Arena Fighters": "مقاتلو الحلبة",
         "Battle Island": "جزيرة المعركة",
+        "Controller: ON": "يد التحكم: متصلة",
+        "Buddy Voice: ON": "صوت الزميل: مفعل",
+        "Buddy Voice: OFF": "صوت الزميل: متوقف",
         "Battle Royale": "باتل رويال",
         "Drop onto a 3D Battle Royale island with your custom avatar. Loot chests, build walls & ramps, outrun the Storm, and win Victory Royale.": "انزل إلى جزيرة باتل رويال ثلاثية الأبعاد بشخصيتك المخصصة. افتح الصناديق، ابنِ الجدران والمنحدرات، اهرب من العاصفة وفز بالنصر الملكي.",
         "Play Again": "العب مجدداً",
@@ -21656,6 +21660,162 @@
         const el = byId(id);
         if (el) el.addEventListener('pointerdown', (e) => e.stopPropagation());
       });
+    })();
+
+  
+    // =========================================================================
+    // UNIVERSAL GAMEPAD / CONTROLLER SUPPORT (PS4 / PS5 / XBOX / SWITCH / BT)
+    // =========================================================================
+    (() => {
+      const gpState = {
+        connected: false,
+        prevBtns: [],
+        lastSnakeDir: '',
+        rafId: null
+      };
+
+      function fireKeyEdge(code, key, isDown) {
+        try {
+          window.dispatchEvent(new KeyboardEvent(isDown ? 'keydown' : 'keyup', { code, key, bubbles: true }));
+        } catch (e) {}
+      }
+
+      function btnDown(gp, idx) {
+        const b = gp.buttons && gp.buttons[idx];
+        return !!(b && (b.pressed || b.value > 0.35));
+      }
+
+      function btnJustPressed(gp, idx) {
+        return btnDown(gp, idx) && !gpState.prevBtns[idx];
+      }
+
+      function updateControllerBadge(on) {
+        gpState.connected = on;
+        const badge = document.getElementById('hubControllerBadge');
+        if (badge) badge.classList.toggle('hidden', !on);
+      }
+
+      window.addEventListener('gamepadconnected', (e) => {
+        updateControllerBadge(true);
+        const isAr = (typeof currentLang !== 'undefined' && (currentLang === 'ar' || currentLang.startsWith('ar-')));
+        const msg = isAr
+          ? 'تم توصيل يد التحكم! جاهزة لجميع الألعاب الـ 7'
+          : 'Controller Connected! Ready for all 7 games';
+        if (typeof showVoiceToast === 'function') showVoiceToast(msg, 3400);
+      });
+
+      window.addEventListener('gamepaddisconnected', () => {
+        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+        if (pads.length === 0) updateControllerBadge(false);
+      });
+
+      function pollGamepad() {
+        const pads = (navigator.getGamepads ? navigator.getGamepads() : null);
+        let gp = null;
+        if (pads) {
+          for (let i = 0; i < pads.length; i++) {
+            if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
+          }
+        }
+        if (gp) {
+          if (!gpState.connected) updateControllerBadge(true);
+          const dead = (v) => (Math.abs(v || 0) < 0.16 ? 0 : v);
+          const lx = dead(gp.axes[0]);
+          const ly = dead(gp.axes[1]);
+          const rx = dead(gp.axes[2]);
+          const ry = dead(gp.axes[3]);
+
+          // Standard Gamepad button indices (Xbox / PlayStation / Switch):
+          // 0: A/Cross, 1: B/Circle, 2: X/Square, 3: Y/Triangle
+          // 4: LB/L1, 5: RB/R1, 6: LT/L2, 7: RT/R2, 9: Start/Options
+          // 12: D-Up, 13: D-Down, 14: D-Left, 15: D-Right
+          const dUp = btnDown(gp, 12), dDown = btnDown(gp, 13), dLeft = btnDown(gp, 14), dRight = btnDown(gp, 15);
+          const moveX = lx || (dRight ? 1 : dLeft ? -1 : 0);
+          const moveY = ly || (dDown ? 1 : dUp ? -1 : 0);
+
+          // 1) BATTLE ISLAND (FORTNITE 3D)
+          if (typeof brState !== 'undefined' && brState.active) {
+            brState.stickX = moveX;
+            brState.stickY = moveY;
+            if (rx !== 0) brState.camYaw -= rx * 0.055;
+            if (ry !== 0) brState.camPitch = Math.max(0.12, Math.min(1.15, brState.camPitch + ry * 0.038));
+            if (btnJustPressed(gp, 0) && brState.onGround) { brState.vy = 10.5; brState.onGround = false; } // A/Cross: Jump
+            if (btnDown(gp, 7)) brPlayerFire(); // RT/R2: Auto-Fire
+            if (btnJustPressed(gp, 2)) brOpenNearbyChest(); // X/Square: Door / Chest / Llama / Supply Drop
+            if (btnJustPressed(gp, 1)) brSpawnBuild('wall'); // B/Circle: Build Wall
+            if (btnJustPressed(gp, 3)) brSpawnBuild('ramp'); // Y/Triangle: Build Ramp
+            if (btnJustPressed(gp, 4)) brSelectSlot(brState.slot <= 1 ? 4 : brState.slot - 1); // LB/L1: Prev Slot
+            if (btnJustPressed(gp, 5)) brSelectSlot(brState.slot >= 4 ? 1 : brState.slot + 1); // RB/R1: Next Slot
+            if (btnJustPressed(gp, 9)) brResetMatch(); // Start: Restart
+          }
+          // 2) MINI-GAME MODAL (MEGA OBBY 3D, PARIS RACING, ARENA FIGHTERS, SURVIVAL, TYCOON)
+          else if (typeof miniGameModal !== 'undefined' && miniGameModal && !miniGameModal.classList.contains('hidden')) {
+            if (typeof miniKeys !== 'undefined') {
+              if (miniGameMode === 'car') {
+                // Paris Racing: Left Stick steers, R2 Gas, L2 Brake, L1/R1 Gears, Y Rewind, X Exit/Enter, B Horn, D-Pad Blinkers
+                miniKeys.left = moveX < -0.22;
+                miniKeys.right = moveX > 0.22;
+                miniKeys.up = btnDown(gp, 7) || btnDown(gp, 0) || moveY < -0.35;
+                miniKeys.down = btnDown(gp, 6) || moveY > 0.35;
+                if (btnJustPressed(gp, 4)) fireKeyEdge('KeyQ', 'q', true);
+                if (btnJustPressed(gp, 5)) fireKeyEdge('KeyE', 'e', true);
+                if (btnJustPressed(gp, 3)) fireKeyEdge('KeyR', 'r', true);
+                if (btnJustPressed(gp, 2)) fireKeyEdge('KeyX', 'x', true);
+                if (btnJustPressed(gp, 1)) fireKeyEdge('KeyH', 'h', true);
+                if (btnJustPressed(gp, 14)) fireKeyEdge('KeyF', 'f', true);
+                if (btnJustPressed(gp, 15)) fireKeyEdge('KeyG', 'g', true);
+              } else if (miniGameMode === 'fight') {
+                // Arena Fighters: Left Stick Move, X Punch, B Kick, L2/L1 Block, A Jump, Y/R2 Special
+                miniKeys.left = moveX < -0.25;
+                miniKeys.right = moveX > 0.25;
+                miniKeys.jump = btnDown(gp, 0);
+                if (btnJustPressed(gp, 2) && typeof triggerPlayerFightAction === 'function') triggerPlayerFightAction('punch');
+                if (btnJustPressed(gp, 1) && typeof triggerPlayerFightAction === 'function') triggerPlayerFightAction('kick');
+                if ((btnJustPressed(gp, 3) || btnJustPressed(gp, 7)) && typeof triggerPlayerFightAction === 'function') triggerPlayerFightAction('special');
+                if (typeof f3 !== 'undefined') f3.pBlock = btnDown(gp, 6) || btnDown(gp, 4);
+              } else if (miniGameMode === 'tycoon') {
+                // Money Tycoon: A Buy Dropper, X Buy Speed, Y Buy Value
+                if (btnJustPressed(gp, 0)) { const b = document.getElementById('btnTycoonBuyDropper'); if (b) b.click(); }
+                if (btnJustPressed(gp, 2)) { const b = document.getElementById('btnTycoonBuySpeed'); if (b) b.click(); }
+                if (btnJustPressed(gp, 3)) { const b = document.getElementById('btnTycoonBuyValue'); if (b) b.click(); }
+              } else {
+                // Mega Obby 3D & Disaster Survival: Left Stick Move, Right Stick Orbit Camera, A/Cross Jump & Double Jump
+                miniKeys.joyX = moveX;
+                miniKeys.joyY = moveY;
+                miniKeys.left = moveX < -0.3;
+                miniKeys.right = moveX > 0.3;
+                miniKeys.up = moveY < -0.3;
+                miniKeys.down = moveY > 0.3;
+                miniKeys.jump = btnDown(gp, 0) || btnDown(gp, 7);
+                if (typeof r3 !== 'undefined' && r3.inited) {
+                  if (rx !== 0) r3.camYaw -= rx * 0.055;
+                  if (ry !== 0) r3.camPitch = Math.max(0.12, Math.min(1.15, r3.camPitch + ry * 0.038));
+                }
+              }
+            }
+          }
+          // 3) SNAKE ARENA
+          else if (typeof isRunning !== 'undefined' && isRunning) {
+            if (Math.abs(moveX) > 0.35 || Math.abs(moveY) > 0.35) {
+              let dirCode = '';
+              if (Math.abs(moveX) > Math.abs(moveY)) dirCode = moveX > 0 ? 'ArrowRight' : 'ArrowLeft';
+              else dirCode = moveY > 0 ? 'ArrowDown' : 'ArrowUp';
+              if (dirCode && dirCode !== gpState.lastSnakeDir) {
+                gpState.lastSnakeDir = dirCode;
+                fireKeyEdge(dirCode, dirCode, true);
+              }
+            } else {
+              gpState.lastSnakeDir = '';
+            }
+            if (typeof setBoosting === 'function') setBoosting(btnDown(gp, 0) || btnDown(gp, 7));
+          }
+
+          gpState.prevBtns = gp.buttons ? gp.buttons.map(b => !!(b && (b.pressed || b.value > 0.35))) : [];
+        }
+        gpState.rafId = requestAnimationFrame(pollGamepad);
+      }
+
+      gpState.rafId = requestAnimationFrame(pollGamepad);
     })();
 
   </script>
