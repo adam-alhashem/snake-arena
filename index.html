@@ -17701,9 +17701,10 @@
       }
       if (c3.brakeLightMat) c3.brakeLightMat.color.set((brake && c3.kmh > 0) || handbrake ? '#ff2a2a' : '#991b1b');
       if (c3.steeringWheel) c3.steeringWheel.rotation.z = c3.steerAng * 1.05;
-      c3.wheels.forEach((w) => {
+      c3.wheels.forEach((w, idx) => {
+        w.rotation.order = 'YXZ';
         w.rotation.x -= worldStep * 1.4;
-        w.rotation.y = 0;
+        if (idx < 2) w.rotation.y = c3.steerAng * 0.42;
       });
 
       if (isDrifting && c3.frame % 3 === 0) {
