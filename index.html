@@ -750,6 +750,39 @@
             <button id="btnHubPlayCar" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm active:scale-95 transition-all cursor-pointer">Play</button>
           </div>
         </div>
+
+        <!-- Game Card 6: Arena Fighters (3D Fight Game) -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 hover:border-rose-400 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col">
+          <div class="h-40 bg-gradient-to-br from-rose-950 via-slate-900 to-amber-950 flex items-center justify-center relative p-4">
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-rose-500/40 border border-rose-300/60 text-rose-100 text-[10px] font-black uppercase tracking-wide">3D Combat</span>
+            <svg viewBox="0 0 120 84" class="w-28 h-20 drop-shadow-lg">
+              <!-- Ring Canvas & Ropes -->
+              <polygon points="10,64 110,64 118,80 2,80" fill="#334155"/>
+              <line x1="8" y1="54" x2="112" y2="54" stroke="#ef4444" stroke-width="2.5"/>
+              <line x1="8" y1="44" x2="112" y2="44" stroke="#f8fafc" stroke-width="2.5"/>
+              <!-- Left Fighter (Player) -->
+              <circle cx="38" cy="24" r="8" fill="#facc15"/>
+              <rect x="30" y="33" width="16" height="22" rx="4" fill="#3b82f6"/>
+              <rect x="44" y="36" width="16" height="6" rx="3" fill="#ef4444"/>
+              <!-- Impact Spark -->
+              <polygon points="62,30 66,38 74,36 67,43 72,50 63,46 58,52 59,43 52,39 60,38" fill="#fde047"/>
+              <!-- Right Fighter (Champion) -->
+              <circle cx="84" cy="24" r="8" fill="#fca5a5"/>
+              <rect x="76" y="33" width="16" height="22" rx="4" fill="#dc2626"/>
+              <rect x="64" y="38" width="14" height="6" rx="3" fill="#1e293b"/>
+            </svg>
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1">
+            <div class="flex flex-col gap-1 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-black text-slate-900">Arena Fighters</h2>
+                <span id="hubStatFight" class="text-[11px] font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg">Best: 0 Wins</span>
+              </div>
+              <p class="text-xs font-medium text-slate-500">Step into the 3D championship ring with your custom avatar. Punch, kick, block, and unleash Special KOs.</p>
+            </div>
+            <button id="btnHubPlayFight" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm active:scale-95 transition-all cursor-pointer">Play</button>
+          </div>
+        </div>
       </div>
       <div class="h-16 shrink-0"></div>
     </div>
@@ -1355,6 +1388,48 @@
       <canvas id="miniGameCanvas" width="580" height="340" class="w-full h-full block cursor-pointer touch-none"></canvas>
       <div id="obby3DContainer" class="hidden absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"></div>
       <div id="car3DContainer" class="hidden absolute inset-0 w-full h-full touch-none"></div>
+      <div id="fight3DContainer" class="hidden absolute inset-0 w-full h-full touch-none"></div>
+      <!-- Arena Fighters HUD: Player vs Opponent HP Bars, Round, Special Meter & Combat Actions -->
+      <div id="fightHudOverlay" dir="ltr" class="hidden pointer-events-none absolute inset-0 z-20">
+        <div class="absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 w-[92vw] max-w-2xl flex items-center gap-2 sm:gap-3 bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-2xl px-3 py-2 shadow-2xl">
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-300">
+              <span id="fightPlayerName">You</span>
+              <span id="fightPlayerHpTxt">100%</span>
+            </div>
+            <div class="h-3 rounded-full bg-white/15 overflow-hidden">
+              <div id="fightPlayerHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all" style="width:100%"></div>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div id="fightSpecialBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="px-2.5 py-1 rounded-xl bg-rose-600 text-white text-center shrink-0 shadow-md">
+            <div class="text-[8px] font-black uppercase tracking-widest opacity-80">Round</div>
+            <div id="fightRoundNum" class="text-sm font-black leading-none">1</div>
+          </div>
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-rose-300">
+              <span id="fightEnemyHpTxt">100%</span>
+              <span id="fightEnemyName">Shadow Boxer</span>
+            </div>
+            <div class="h-3 rounded-full bg-white/15 overflow-hidden">
+              <div id="fightEnemyHpBar" class="h-full bg-gradient-to-l from-rose-500 to-orange-400 transition-all ml-auto" style="width:100%"></div>
+            </div>
+            <div class="text-[9px] font-extrabold text-right text-slate-400">Move: A/D • Jump: W</div>
+          </div>
+        </div>
+        <div id="fightCenterBanner" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-3 rounded-3xl bg-slate-950/85 backdrop-blur-md border-2 border-amber-400 text-center shadow-2xl">
+          <div id="fightBannerTitle" class="text-2xl sm:text-3xl font-black uppercase tracking-wider text-amber-300">K.O.!</div>
+          <div id="fightBannerSub" class="text-xs font-extrabold text-white mt-0.5">Next Challenger Incoming...</div>
+        </div>
+        <div class="absolute bottom-4 right-4 flex items-center gap-2 bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-2xl p-2 shadow-2xl">
+          <button id="btnFightPunch" type="button" class="pointer-events-auto px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider cursor-pointer active:scale-95 transition-all">Punch (J)</button>
+          <button id="btnFightKick" type="button" class="pointer-events-auto px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-black uppercase tracking-wider cursor-pointer active:scale-95 transition-all">Kick (K)</button>
+          <button id="btnFightBlock" type="button" class="pointer-events-auto px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider cursor-pointer active:scale-95 transition-all">Block (L)</button>
+          <button id="btnFightSpecial" type="button" class="pointer-events-auto px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider cursor-pointer active:scale-95 transition-all">Special (Space)</button>
+        </div>
+      </div>
       <!-- Forza Horizon 6 Free-Roam HUD: Skill Chain + Minimap + Dashboard (Car / Sky / Cam / Gear / RPM / KM/H) -->
       <div id="car3DHudOverlay" dir="ltr" class="hidden pointer-events-none absolute inset-0 z-20">
         <!-- Forza Skill Chain Banner (Top-Center) -->
@@ -7861,6 +7936,8 @@
       if (sSurv && typeof survivalBestSec !== 'undefined') sSurv.textContent = `Best: ${survivalBestSec}s`;
       const sCar = document.getElementById('hubStatCar');
       if (sCar && typeof carBestDist !== 'undefined') sCar.textContent = `Best: ${carBestDist}m`;
+      const sFight = document.getElementById('hubStatFight');
+      if (sFight && typeof fightBestWins !== 'undefined') sFight.textContent = `Best: ${fightBestWins} Wins`;
       if (typeof renderFriendsUI === 'function') renderFriendsUI();
       if (typeof updateOnlineRoomUI === 'function') updateOnlineRoomUI();
       if (!hasRealProfile() && typeof mpDisconnectRoom === 'function' && mpConnected) mpDisconnectRoom();
@@ -12637,6 +12714,10 @@
     let survivalBestSec = parseInt(localStorage.getItem('snakeHubSurvivalBest_v1') || '0', 10) || 0;
     let survivalGems = parseInt(localStorage.getItem('snakeHubSurvivalGems_v1') || '0', 10) || 0;
     let carBestDist = parseInt(localStorage.getItem('snakeHubCarBest_v1') || '0', 10) || 0;
+      fightCoins = parseInt(localStorage.getItem('snakeHubFightCoins_v1') || '0', 10) || 0;
+      fightBestWins = parseInt(localStorage.getItem('snakeHubFightBest_v1') || '0', 10) || 0;
+    let fightCoins = parseInt(localStorage.getItem('snakeHubFightCoins_v1') || '0', 10) || 0;
+    let fightBestWins = parseInt(localStorage.getItem('snakeHubFightBest_v1') || '0', 10) || 0;
     let carCoins = parseInt(localStorage.getItem('snakeHubCarCoins_v1') || '0', 10) || 0;
     let carSavedRun = (() => {
       try {
@@ -12814,6 +12895,13 @@
         if (sEl) sEl.textContent = `${Math.floor(carGame.dist)}m`;
         if (bEl) bEl.textContent = `${carBestDist}m`;
         if (hEl) hEl.textContent = 'Steer with A/D or Arrows to dodge traffic & grab coins!';
+      } else if (miniGameMode === 'fight') {
+        if (cLbl) cLbl.textContent = 'Fight Coins';
+        if (mEl) mEl.textContent = fightCoins.toLocaleString();
+        if (sLbl) sLbl.textContent = 'Wins';
+        if (sEl) sEl.textContent = String((typeof f3 !== 'undefined') ? f3.wins : 0);
+        if (bEl) bEl.textContent = `${fightBestWins} Wins`;
+        if (hEl) hEl.textContent = 'A/D Move, W Jump, J Punch, K Kick, L Block, Space Special!';
       } else {
         if (cLbl) cLbl.textContent = 'Survival Gems';
         if (mEl) mEl.textContent = survivalGems.toLocaleString();
@@ -12828,6 +12916,7 @@
         titleEl.textContent = miniGameMode === 'obby' ? 'Mega Obby'
           : miniGameMode === 'tycoon' ? 'Money Tycoon'
           : miniGameMode === 'car' ? 'Paris Racing'
+          : miniGameMode === 'fight' ? 'Arena Fighters'
           : 'Disaster Survival';
       }
       updateTycoonButtonsUI();
@@ -14253,6 +14342,13 @@
         return;
       }
       else if (miniGameMode === 'car') stepAndDrawCar(W, H);
+      else if (miniGameMode === 'fight' && typeof isReal3DFightActive === 'function' && isReal3DFightActive()) {
+        miniCtx.restore();
+        stepAndRenderReal3DFight();
+        miniGameRafId = requestAnimationFrame(miniGameLoop);
+        return;
+      }
+      else if (miniGameMode === 'fight') stepAndDrawFight2D(W, H);
       else stepAndDrawSurvival(W, H);
       miniCtx.restore();
       miniGameRafId = requestAnimationFrame(miniGameLoop);
@@ -14348,6 +14444,8 @@
     if (btnHubPlaySurvival) btnHubPlaySurvival.addEventListener('click', () => openMiniGameModal('survival'));
     const btnHubPlayCar = document.getElementById('btnHubPlayCar');
     if (btnHubPlayCar) btnHubPlayCar.addEventListener('click', () => openMiniGameModal('car'));
+    const btnHubPlayFight = document.getElementById('btnHubPlayFight');
+    if (btnHubPlayFight) btnHubPlayFight.addEventListener('click', () => openMiniGameModal('fight'));
     if (btnHubEditProfile) btnHubEditProfile.addEventListener('click', showProfileSetupPage);
     if (btnHubSignOut) {
       btnHubSignOut.addEventListener('click', () => {
@@ -14547,6 +14645,8 @@
       }
       if (pr.game === 'car') {
         return { label: 'Playing Paris Racing', dotCls: 'bg-emerald-500 animate-pulse', chipCls: 'bg-emerald-50 border-emerald-300 text-emerald-900' };
+      } else if (g === 'fight') {
+        return { label: 'Playing Arena Fighters', dotCls: 'bg-rose-500 animate-pulse', chipCls: 'bg-rose-50 border-rose-300 text-rose-900' };
       }
       return { label: 'In Lobby', dotCls: 'bg-sky-500', chipCls: 'bg-sky-50 border-sky-300 text-sky-900' };
     }
@@ -15066,6 +15166,11 @@
             localStorage.setItem('snakeHubCarBest_v1', String(carBestDist));
           } catch (e) {}
           pushMiniPopup(carGame.x, carGame.y - 36, `SAVED (${Math.floor(carGame.dist)}m)!`, '#38bdf8');
+        } else if (miniGameMode === 'fight') {
+          try {
+            localStorage.setItem('snakeHubFightCoins_v1', String(fightCoins));
+            localStorage.setItem('snakeHubFightBest_v1', String(fightBestWins));
+          } catch (e) {}
         } else {
           survivalSavedRun = { seconds: survival.seconds, lives: Math.max(1, survival.lives) };
           try {
@@ -15101,6 +15206,8 @@
           try { localStorage.removeItem('snakeHubCarSaved_v1'); } catch (e) {}
           resetCarGame();
           if (typeof resetReal3DCar === 'function') resetReal3DCar();
+        } else if (miniGameMode === 'fight') {
+          if (typeof resetFightMatch === 'function') resetFightMatch(true);
         } else {
           tycoonCubes = [];
           updateMiniGameHUD();
@@ -15964,14 +16071,24 @@
       return !!(is3DMode && miniGameMode === 'car' && typeof THREE !== 'undefined' && document.getElementById('car3DContainer') && miniGameModal && !miniGameModal.classList.contains('hidden'));
     }
 
+    function isReal3DFightActive() {
+      return !!(is3DMode && miniGameMode === 'fight' && typeof THREE !== 'undefined' && document.getElementById('fight3DContainer') && miniGameModal && !miniGameModal.classList.contains('hidden'));
+    }
+
     function syncObby3DVisibility() {
       const useObby3D = isReal3DObbyActive();
       const useCar3D = isReal3DCarActive();
-      const any3D = useObby3D || useCar3D;
+      const useFight3D = isReal3DFightActive();
+      const useFightAny = miniGameMode === 'fight' && miniGameModal && !miniGameModal.classList.contains('hidden');
+      const any3D = useObby3D || useCar3D || useFight3D;
       const joyEl = document.getElementById('robloxJoystickBase');
       const arrowsEl = document.getElementById('hub2DArrowsGroup');
       const carDiv = document.getElementById('car3DContainer');
       const carHud = document.getElementById('car3DHudOverlay');
+      const fightDiv = document.getElementById('fight3DContainer');
+      const fightHud = document.getElementById('fightHudOverlay');
+      if (fightDiv) { if (useFight3D) fightDiv.classList.remove('hidden'); else fightDiv.classList.add('hidden'); }
+      if (fightHud) { if (useFightAny) fightHud.classList.remove('hidden'); else fightHud.classList.add('hidden'); }
 
       if (obby3DContainer) {
         if (useObby3D) obby3DContainer.classList.remove('hidden');
@@ -16002,6 +16119,9 @@
         initReal3DCar();
         const hEl = document.getElementById('miniGameHint');
         if (hEl) hEl.textContent = 'Paris 3D Driving: W / Up for Gas, S / Down for Brake, A / D or Arrows to Steer, C for Camera!';
+      } else if (useFight3D) {
+        initReal3DFight();
+        rebuildFightAvatars();
       }
     }
 
@@ -18562,6 +18682,377 @@
       }
 
       c3.renderer.render(c3.scene, c3.camera);
+    }
+
+
+    // =========================================================================
+    // ARENA FIGHTERS — 3D WEBGL & 2D CHAMPIONSHIP FIGHTING ENGINE!
+    // =========================================================================
+    const FIGHT_CHAMPIONS = [
+      { name: 'Shadow Boxer',  hp: 100, dmg: 8,  spd: 0.085, cfg: { skin: '#d97706', shirt: 'ninja_suit',  pants: 'dark_cargo', hat: 'ninja_band', face: 'shades' } },
+      { name: 'Iron Striker',  hp: 125, dmg: 11, spd: 0.095, cfg: { skin: '#f59e0b', shirt: 'flame_jacket', pants: 'flame_pants', hat: 'knight',    face: 'hero' } },
+      { name: 'Cyber Sensei',  hp: 150, dmg: 13, spd: 0.105, cfg: { skin: '#94a3b8', shirt: 'astronaut',    pants: 'space_boots', hat: 'headphones', face: 'robot' } },
+      { name: 'Golden Titan',  hp: 185, dmg: 16, spd: 0.112, cfg: { skin: '#facc15', shirt: 'gold_armor',   pants: 'royal_slacks', hat: 'crown',     face: 'star' } }
+    ];
+
+    var f3 = {
+      inited: false, scene: null, camera: null, renderer: null,
+      pGrp: null, pParts: null, eGrp: null, eParts: null,
+      sparks: [],
+      px: -3.2, py: 0, pvy: 0, pHp: 100, pMaxHp: 100, pSpec: 0, pAct: '', pActT: 0, pCd: 0, pBlock: false, pHitFlash: 0,
+      ex: 3.2,  ey: 0, evy: 0, eHp: 100, eMaxHp: 100, eAct: '', eActT: 0, eCd: 30, eBlock: false, eHitFlash: 0,
+      round: 1, wins: 0, bannerT: 0, bannerTitle: '', bannerSub: '', roundOver: false, frame: 0
+    };
+
+    function getFightChamp() {
+      return FIGHT_CHAMPIONS[(f3.round - 1) % FIGHT_CHAMPIONS.length];
+    }
+
+    function resetFightMatch(fullReset) {
+      if (fullReset) { f3.round = 1; f3.wins = 0; }
+      const ch = getFightChamp();
+      const scale = 1 + Math.floor((f3.round - 1) / FIGHT_CHAMPIONS.length) * 0.25;
+      f3.px = -3.2; f3.py = 0; f3.pvy = 0; f3.pHp = 100; f3.pMaxHp = 100; f3.pSpec = 0;
+      f3.pAct = ''; f3.pActT = 0; f3.pCd = 0; f3.pBlock = false; f3.pHitFlash = 0;
+      f3.ex = 3.2; f3.ey = 0; f3.evy = 0; f3.eMaxHp = Math.round(ch.hp * scale); f3.eHp = f3.eMaxHp;
+      f3.eAct = ''; f3.eActT = 0; f3.eCd = 40; f3.eBlock = false; f3.eHitFlash = 0;
+      f3.roundOver = false;
+      f3.bannerTitle = `ROUND ${f3.round}`;
+      f3.bannerSub = `VS ${ch.name.toUpperCase()} — FIGHT!`;
+      f3.bannerT = 85;
+      rebuildFightAvatars();
+      updateFightHudDOM();
+      updateMiniGameHUD();
+    }
+
+    function spawnFightSparks3D(x, y, col, count) {
+      if (!f3.scene) return;
+      const mat = new THREE.MeshBasicMaterial({ color: col });
+      const geo = new THREE.SphereGeometry(0.11, 6, 6);
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, 0);
+        f3.scene.add(m);
+        f3.sparks.push({ mesh: m, vx: (Math.random() - 0.5) * 0.28, vy: 0.08 + Math.random() * 0.22, vz: (Math.random() - 0.5) * 0.25, life: 22 });
+      }
+    }
+
+    function triggerPlayerFightAction(kind) {
+      if (miniGameMode !== 'fight' || f3.roundOver) return;
+      if (kind === 'block') { f3.pBlock = true; return; }
+      if (f3.pCd > 0) return;
+      if (kind === 'special' && f3.pSpec < 100) return;
+      f3.pBlock = false;
+      f3.pAct = kind;
+      f3.pActT = kind === 'special' ? 24 : kind === 'kick' ? 18 : 13;
+      f3.pCd = kind === 'special' ? 32 : kind === 'kick' ? 24 : 16;
+      if (kind === 'special') f3.pSpec = 0;
+
+      const reach = kind === 'special' ? 3.4 : kind === 'kick' ? 2.55 : 2.15;
+      const dist = Math.abs(f3.ex - f3.px);
+      if (dist <= reach && Math.abs(f3.ey - f3.py) < 1.8) {
+        const rawDmg = kind === 'special' ? 34 : kind === 'kick' ? 16 : 10;
+        const dmg = f3.eBlock ? Math.max(2, Math.round(rawDmg * 0.25)) : rawDmg;
+        f3.eHp = Math.max(0, f3.eHp - dmg);
+        f3.eHitFlash = 10;
+        const kb = (f3.ex >= f3.px ? 1 : -1) * (kind === 'special' ? 2.1 : kind === 'kick' ? 1.15 : 0.65);
+        f3.ex = Math.max(-6.4, Math.min(6.4, f3.ex + kb));
+        if (kind !== 'special') f3.pSpec = Math.min(100, f3.pSpec + (kind === 'kick' ? 22 : 14));
+        spawnFightSparks3D((f3.px + f3.ex) / 2, 1.5 + f3.ey, kind === 'special' ? '#facc15' : f3.eBlock ? '#38bdf8' : '#fb923c', kind === 'special' ? 16 : 8);
+        if (typeof playSFX === 'function') playSFX(kind === 'special' ? 'powerup' : 'eat');
+        if (f3.eHp <= 0) {
+          f3.roundOver = true;
+          f3.wins++;
+          if (f3.wins > fightBestWins) fightBestWins = f3.wins;
+          fightCoins += 50 + f3.round * 25;
+          f3.bannerTitle = 'K.O.! YOU WIN!';
+          f3.bannerSub = `+${50 + f3.round * 25} Fight Coins • Preparing Round ${f3.round + 1}...`;
+          f3.bannerT = 130;
+          if (typeof playSFX === 'function') playSFX('powerup');
+          updateMiniGameHUD();
+          setTimeout(() => {
+            if (miniGameMode === 'fight' && f3.roundOver && f3.eHp <= 0) {
+              f3.round++;
+              resetFightMatch(false);
+            }
+          }, 2100);
+        }
+      } else {
+        if (typeof playSFX === 'function') playSFX('eat');
+      }
+      updateFightHudDOM();
+    }
+
+    function rebuildFightAvatars() {
+      if (!f3.scene || typeof build3DCharacterGroup !== 'function') return;
+      if (f3.pGrp) f3.scene.remove(f3.pGrp);
+      if (f3.eGrp) f3.scene.remove(f3.eGrp);
+      const pBuilt = build3DCharacterGroup(avatarConfig);
+      f3.pGrp = pBuilt.group; f3.pParts = pBuilt;
+      f3.pGrp.position.set(f3.px, f3.py, 0);
+      f3.pGrp.rotation.y = -Math.PI / 2;
+      f3.scene.add(f3.pGrp);
+
+      const ch = getFightChamp();
+      const eBuilt = build3DCharacterGroup(ch.cfg);
+      f3.eGrp = eBuilt.group; f3.eParts = eBuilt;
+      f3.eGrp.position.set(f3.ex, f3.ey, 0);
+      f3.eGrp.rotation.y = Math.PI / 2;
+      f3.scene.add(f3.eGrp);
+    }
+
+    function initReal3DFight() {
+      const container = document.getElementById('fight3DContainer');
+      if (f3.inited || typeof THREE === 'undefined' || !container) return;
+      f3.inited = true;
+
+      f3.scene = new THREE.Scene();
+      f3.scene.background = new THREE.Color('#090d16');
+      f3.scene.fog = new THREE.Fog('#090d16', 18, 65);
+      f3.camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 120);
+      f3.camera.position.set(0, 4.4, 13.5);
+      f3.camera.lookAt(0, 1.6, 0);
+
+      f3.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      f3.renderer.shadowMap.enabled = true;
+      f3.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (THREE.ACESFilmicToneMapping !== undefined) {
+        f3.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        f3.renderer.toneMappingExposure = 1.15;
+      }
+      f3.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(f3.renderer.domElement);
+      f3.renderer.domElement.style.width = '100%';
+      f3.renderer.domElement.style.height = '100%';
+      f3.renderer.domElement.style.display = 'block';
+
+      f3.scene.add(new THREE.HemisphereLight('#ffffff', '#1e293b', 0.85));
+      const spot = new THREE.DirectionalLight('#fffbeb', 1.6);
+      spot.position.set(4, 16, 10);
+      spot.castShadow = true;
+      spot.shadow.mapSize.width = 1024; spot.shadow.mapSize.height = 1024;
+      f3.scene.add(spot);
+
+      const matFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(15.2, 1.4, 11.2),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.72 })
+      );
+      matFloor.position.set(0, -0.7, 0); matFloor.receiveShadow = true; f3.scene.add(matFloor);
+      const ringApron = new THREE.Mesh(
+        new THREE.BoxGeometry(15.6, 0.35, 11.6),
+        new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.5 })
+      );
+      ringApron.position.set(0, -1.25, 0); f3.scene.add(ringApron);
+      const centerLogo = new THREE.Mesh(
+        new THREE.RingGeometry(1.7, 2.2, 32),
+        new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide })
+      );
+      centerLogo.rotation.x = -Math.PI / 2; centerLogo.position.y = 0.02; f3.scene.add(centerLogo);
+
+      const postCols = ['#ef4444', '#3b82f6', '#ef4444', '#3b82f6'];
+      [[-7.2, -5.2], [7.2, -5.2], [7.2, 5.2], [-7.2, 5.2]].forEach(([px, pz], idx) => {
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 3.2, 12),
+          new THREE.MeshStandardMaterial({ color: postCols[idx], metalness: 0.4, roughness: 0.4 })
+        );
+        post.position.set(px, 1.5, pz); f3.scene.add(post);
+      });
+      const ropeCols = ['#ef4444', '#f8fafc', '#3b82f6'];
+      [0.9, 1.75, 2.6].forEach((ry, idx) => {
+        const rMat = new THREE.MeshStandardMaterial({ color: ropeCols[idx], roughness: 0.45 });
+        const backR = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.09, 0.09), rMat); backR.position.set(0, ry, -5.2); f3.scene.add(backR);
+        const leftR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 10.4), rMat); leftR.position.set(-7.2, ry, 0); f3.scene.add(leftR);
+        const rightR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 10.4), rMat); rightR.position.set(7.2, ry, 0); f3.scene.add(rightR);
+      });
+
+      const bindBtn = (id, kind) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (kind === 'block') {
+          b.addEventListener('pointerdown', () => { f3.pBlock = true; });
+          b.addEventListener('pointerup', () => { f3.pBlock = false; });
+          b.addEventListener('pointerleave', () => { f3.pBlock = false; });
+        } else {
+          b.addEventListener('click', () => triggerPlayerFightAction(kind));
+        }
+      };
+      bindBtn('btnFightPunch', 'punch');
+      bindBtn('btnFightKick', 'kick');
+      bindBtn('btnFightBlock', 'block');
+      bindBtn('btnFightSpecial', 'special');
+
+      document.addEventListener('keydown', (e) => {
+        if (miniGameMode !== 'fight' || !miniGameModal || miniGameModal.classList.contains('hidden')) return;
+        if (e.code === 'KeyJ') triggerPlayerFightAction('punch');
+        if (e.code === 'KeyK') triggerPlayerFightAction('kick');
+        if (e.code === 'KeyL' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') f3.pBlock = true;
+        if (e.code === 'Space') { e.preventDefault(); triggerPlayerFightAction('special'); }
+      });
+      document.addEventListener('keyup', (e) => {
+        if (e.code === 'KeyL' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') f3.pBlock = false;
+      });
+
+      resetFightMatch(true);
+    }
+
+    function updateFightHudDOM() {
+      const ch = getFightChamp();
+      const pName = document.getElementById('fightPlayerName');
+      const eName = document.getElementById('fightEnemyName');
+      const pBar = document.getElementById('fightPlayerHpBar');
+      const eBar = document.getElementById('fightEnemyHpBar');
+      const pTxt = document.getElementById('fightPlayerHpTxt');
+      const eTxt = document.getElementById('fightEnemyHpTxt');
+      const spBar = document.getElementById('fightSpecialBar');
+      const rNum = document.getElementById('fightRoundNum');
+      const ban = document.getElementById('fightCenterBanner');
+      const bT = document.getElementById('fightBannerTitle');
+      const bS = document.getElementById('fightBannerSub');
+      const pPct = Math.max(0, Math.round((f3.pHp / f3.pMaxHp) * 100));
+      const ePct = Math.max(0, Math.round((f3.eHp / f3.eMaxHp) * 100));
+      if (pName) pName.textContent = (playerProfile && playerProfile.name) ? playerProfile.name : 'You';
+      if (eName) eName.textContent = ch.name;
+      if (pBar) pBar.style.width = `${pPct}%`;
+      if (eBar) eBar.style.width = `${ePct}%`;
+      if (pTxt) pTxt.textContent = `${pPct}%`;
+      if (eTxt) eTxt.textContent = `${ePct}%`;
+      if (spBar) spBar.style.width = `${Math.round(f3.pSpec)}%`;
+      if (rNum) rNum.textContent = String(f3.round);
+      if (ban) {
+        if (f3.bannerT > 0) {
+          ban.classList.remove('hidden');
+          if (bT) bT.textContent = f3.bannerTitle;
+          if (bS) bS.textContent = f3.bannerSub;
+        } else {
+          ban.classList.add('hidden');
+        }
+      }
+    }
+
+    function stepFightLogic() {
+      f3.frame++;
+      if (f3.bannerT > 0) f3.bannerT--;
+      if (f3.pCd > 0) f3.pCd--;
+      if (f3.pActT > 0) { f3.pActT--; if (f3.pActT === 0) f3.pAct = ''; }
+      if (f3.eActT > 0) { f3.eActT--; if (f3.eActT === 0) f3.eAct = ''; }
+      if (f3.pHitFlash > 0) f3.pHitFlash--;
+      if (f3.eHitFlash > 0) f3.eHitFlash--;
+
+      if (!f3.roundOver) {
+        const mv = (miniKeys.right ? 1 : 0) - (miniKeys.left ? 1 : 0);
+        if (!f3.pBlock) f3.px = Math.max(-6.4, Math.min(6.4, f3.px + mv * 0.16));
+        if (miniKeys.up && f3.py <= 0.01) f3.pvy = 0.28;
+        f3.pvy -= 0.016;
+        f3.py += f3.pvy;
+        if (f3.py < 0) { f3.py = 0; f3.pvy = 0; }
+
+        const ch = getFightChamp();
+        const dist = f3.px - f3.ex;
+        const absD = Math.abs(dist);
+        if (absD > 1.95) {
+          f3.ex += Math.sign(dist) * ch.spd;
+          f3.eBlock = false;
+        } else {
+          f3.eBlock = (f3.pActT > 0 && Math.random() < 0.28);
+          if (f3.eCd > 0) {
+            f3.eCd--;
+          } else {
+            f3.eAct = Math.random() < 0.38 ? 'kick' : 'punch';
+            f3.eActT = 16;
+            f3.eCd = Math.max(26, 56 - f3.round * 4);
+            if (absD < 2.25 && f3.py < 1.3) {
+              const raw = ch.dmg + (f3.eAct === 'kick' ? 4 : 0);
+              const dmg = f3.pBlock ? Math.max(1, Math.round(raw * 0.2)) : raw;
+              f3.pHp = Math.max(0, f3.pHp - dmg);
+              f3.pHitFlash = 10;
+              f3.px = Math.max(-6.4, Math.min(6.4, f3.px + Math.sign(dist) * (f3.pBlock ? 0.35 : 0.9)));
+              f3.pSpec = Math.min(100, f3.pSpec + 8);
+              spawnFightSparks3D((f3.px + f3.ex) / 2, 1.5, f3.pBlock ? '#38bdf8' : '#ef4444', 7);
+              if (typeof playSFX === 'function') playSFX(f3.pBlock ? 'eat' : 'gameover');
+              if (f3.pHp <= 0) {
+                f3.roundOver = true;
+                f3.bannerTitle = 'DEFEATED!';
+                f3.bannerSub = 'Click Restart or wait for Rematch...';
+                f3.bannerT = 140;
+                setTimeout(() => {
+                  if (miniGameMode === 'fight' && f3.roundOver && f3.pHp <= 0) resetFightMatch(true);
+                }, 2300);
+              }
+            }
+          }
+        }
+        f3.ex = Math.max(-6.4, Math.min(6.4, f3.ex));
+      }
+      if (f3.frame % 3 === 0) updateFightHudDOM();
+    }
+
+    function stepAndRenderReal3DFight() {
+      if (!f3.inited || !f3.renderer || !f3.scene || !f3.camera) return;
+      const container = document.getElementById('fight3DContainer');
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          const w = Math.round(rect.width), h = Math.round(rect.height);
+          if (f3.renderer.domElement.width !== w || f3.renderer.domElement.height !== h) {
+            f3.renderer.setSize(w, h, false);
+            f3.camera.aspect = w / h;
+            f3.camera.updateProjectionMatrix();
+          }
+        }
+      }
+      stepFightLogic();
+
+      const faceDir = f3.ex >= f3.px ? -Math.PI / 2 : Math.PI / 2;
+      if (f3.pGrp) {
+        f3.pGrp.position.set(f3.px, f3.py, 0);
+        f3.pGrp.rotation.y = faceDir;
+        if (f3.pParts) {
+          const swing = f3.pActT > 0 ? 1.55 : (f3.pBlock ? 0.95 : Math.sin(f3.frame * 0.14) * 0.12);
+          if (f3.pParts.rArm) f3.pParts.rArm.rotation.x = (f3.pAct === 'punch' || f3.pAct === 'special' || f3.pBlock) ? swing : 0;
+          if (f3.pParts.lArm) f3.pParts.lArm.rotation.x = (f3.pBlock || f3.pAct === 'special') ? swing : 0;
+          if (f3.pParts.rLeg) f3.pParts.rLeg.rotation.x = f3.pAct === 'kick' ? 1.45 : 0;
+        }
+      }
+      if (f3.eGrp) {
+        f3.eGrp.position.set(f3.ex, f3.ey, 0);
+        f3.eGrp.rotation.y = -faceDir;
+        if (f3.eParts) {
+          const eswing = f3.eActT > 0 ? 1.45 : (f3.eBlock ? 0.95 : Math.sin(f3.frame * 0.13) * 0.12);
+          if (f3.eParts.rArm) f3.eParts.rArm.rotation.x = (f3.eAct === 'punch' || f3.eBlock) ? eswing : 0;
+          if (f3.eParts.rLeg) f3.eParts.rLeg.rotation.x = f3.eAct === 'kick' ? 1.35 : 0;
+        }
+      }
+      for (let i = f3.sparks.length - 1; i >= 0; i--) {
+        const sp = f3.sparks[i];
+        sp.life--;
+        sp.mesh.position.x += sp.vx; sp.mesh.position.y += sp.vy; sp.mesh.position.z += sp.vz;
+        sp.vy -= 0.015;
+        if (sp.life <= 0) { f3.scene.remove(sp.mesh); f3.sparks.splice(i, 1); }
+      }
+      const midX = (f3.px + f3.ex) * 0.5;
+      f3.camera.position.x += (midX - f3.camera.position.x) * 0.1;
+      f3.camera.lookAt(midX, 1.5, 0);
+      f3.renderer.render(f3.scene, f3.camera);
+    }
+
+    function stepAndDrawFight2D(W, H) {
+      stepFightLogic();
+      miniCtx.fillStyle = '#0f172a'; miniCtx.fillRect(0, 0, W, H);
+      miniCtx.fillStyle = '#1e293b'; miniCtx.fillRect(28, H - 72, W - 56, 46);
+      miniCtx.strokeStyle = '#ef4444'; miniCtx.lineWidth = 3;
+      miniCtx.beginPath(); miniCtx.moveTo(28, H - 105); miniCtx.lineTo(W - 28, H - 105); miniCtx.stroke();
+      const mapX = (x) => W / 2 + x * 36;
+      const drawFighter2D = (x, y, col, punch, kick, blk) => {
+        const sx = mapX(x), sy = H - 72 - y * 28;
+        miniCtx.fillStyle = col; miniCtx.fillRect(sx - 14, sy - 46, 28, 36);
+        miniCtx.fillStyle = '#fde68a'; miniCtx.beginPath(); miniCtx.arc(sx, sy - 56, 11, 0, Math.PI * 2); miniCtx.fill();
+        if (punch) { miniCtx.fillStyle = '#facc15'; miniCtx.fillRect(sx + (x < f3.ex ? 14 : -34), sy - 38, 20, 8); }
+        if (kick)  { miniCtx.fillStyle = '#fb923c'; miniCtx.fillRect(sx + (x < f3.ex ? 12 : -36), sy - 20, 24, 9); }
+        if (blk)   { miniCtx.strokeStyle = '#38bdf8'; miniCtx.lineWidth = 4; miniCtx.strokeRect(sx - 18, sy - 68, 36, 62); }
+      };
+      drawFighter2D(f3.px, f3.py, '#3b82f6', f3.pAct === 'punch' || f3.pAct === 'special', f3.pAct === 'kick', f3.pBlock);
+      drawFighter2D(f3.ex, f3.ey, '#dc2626', f3.eAct === 'punch', f3.eAct === 'kick', f3.eBlock);
     }
 
     // Initialize rewards, language, sound & 60 FPS render loop on load
