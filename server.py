@@ -426,22 +426,37 @@ class GameServerHandler(BaseHTTPRequestHandler):
             if not name:
                 self._send_json(400, {"ok": False, "message": "Please enter a name."})
                 return
+            key = name.lower()
             with players_lock:
+                # 1) Check if this device (owner_id) already owns a different active profile
+                if owner_id:
+                    for k, entry in list(players_db.items()):
+                        if entry.get("owner_id") == owner_id and (entry.get("name") or "").strip().lower() != key:
+                            self._send_json(409, {
+                                "ok": False,
+                                "device_locked": True,
+                                "message": "This device already has a profile! Sign out first to make a new one.",
+                            })
+                            return
+                # 2) Check if this name (case-insensitive) is already claimed by another device
                 exact_match = None
-                for entry in players_db.values():
-                    if entry.get("name") == name:
+                for k, entry in list(players_db.items()):
+                    if (entry.get("name") or "").strip().lower() == key:
                         exact_match = entry
                         break
                 if exact_match:
                     prev_owner = exact_match.get("owner_id") or ""
-                    if not owner_id or prev_owner != owner_id:
+                    if prev_owner and (not owner_id or prev_owner != owner_id):
                         self._send_json(409, {
                             "ok": False,
                             "taken": True,
                             "message": "Someone else used this name, choose another one!",
                         })
                         return
-                players_db[name] = {
+                # Remove any old case-variant keys for this name
+                for k in [k for k, v in players_db.items() if (v.get("name") or "").strip().lower() == key and k != key]:
+                    del players_db[k]
+                players_db[key] = {
                     "name": name,
                     "owner_id": owner_id,
                     "avatar": avatar if avatar is not None else (exact_match.get("avatar") if exact_match else None),
@@ -453,10 +468,29 @@ class GameServerHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True})
             return
 
+        if path == "/api/release_name":
+            name = (body.get("name") or "").strip()[:24]
+            owner_id = (body.get("owner_id") or "").strip()[:48]
+            key = name.lower()
+            released = False
+            with players_lock:
+                for k in list(players_db.keys()):
+                    entry = players_db.get(k) or {}
+                    entry_name_low = (entry.get("name") or k).strip().lower()
+                    entry_owner = entry.get("owner_id") or ""
+                    if (key and entry_name_low == key and (not entry_owner or not owner_id or entry_owner == owner_id)) or (owner_id and entry_owner == owner_id):
+                        del players_db[k]
+                        released = True
+                if released:
+                    save_players_db()
+            self._send_json(200, {"ok": True, "released": released})
+            return
+
         if path == "/api/register_player":
             name = (body.get("name") or "").strip()[:24]
             avatar = body.get("avatar")
             game = (body.get("game") or "hub").strip()[:24]
+            owner_id = (body.get("owner_id") or "").strip()[:48]
             if not name:
                 self._send_json(400, {"error": "missing name"})
                 return
@@ -465,6 +499,7 @@ class GameServerHandler(BaseHTTPRequestHandler):
                 prev = players_db.get(key, {})
                 players_db[key] = {
                     "name": name,
+                    "owner_id": owner_id or prev.get("owner_id") or "",
                     "avatar": avatar if avatar is not None else prev.get("avatar"),
                     "game": game,
                     "online": True,
@@ -486,6 +521,7 @@ class GameServerHandler(BaseHTTPRequestHandler):
                 prev = players_db.get(key, {})
                 players_db[key] = {
                     "name": prev.get("name") or name,
+                    "owner_id": prev.get("owner_id") or "",
                     "avatar": body.get("avatar") if body.get("avatar") is not None else prev.get("avatar"),
                     "game": game if online else "offline",
                     "online": bool(online),

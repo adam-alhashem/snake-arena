@@ -10636,6 +10636,9 @@
         "Search a player's name...": "ابحث عن اسم لاعب...",
         "Search any language or country...": "ابحث عن أي لغة أو دولة...",
         "Type your name...": "اكتب اسمك...",
+        "Someone else used this name, choose another one!": "شخص آخر يستخدم هذا الاسم، اختر اسماً آخر!",
+        "This device already has a profile! Sign out first to make a new one.": "هذا الجهاز لديه ملف شخصي بالفعل! سجل الخروج أولاً لإنشاء ملف جديد.",
+        "Please enter your name, date, and pick Boy or Girl!": "يرجى إدخال اسمك وتاريخك واختيار ولد أو بنت!",
         "Search 100 skins (name, #, beast, wolf, dragon)...": "ابحث بين 100 مظهر..."
 },
       fr: {
@@ -12733,7 +12736,48 @@
       if (lobbyProfileName) lobbyProfileName.textContent = playerProfile.name || 'Player';
     }
 
+    async function releaseAndSignOutProfile() {
+      const oldName = (playerProfile && playerProfile.name) ? playerProfile.name.trim() : '';
+      const oldOwnerId = (playerProfile && playerProfile.ownerId) || (typeof getProfileOwnerId === 'function' ? getProfileOwnerId() : '');
+      if (oldName && typeof registeredPlayers !== 'undefined' && Array.isArray(registeredPlayers)) {
+        const low = oldName.toLowerCase();
+        for (let i = registeredPlayers.length - 1; i >= 0; i--) {
+          if ((registeredPlayers[i].name || '').toLowerCase() === low) {
+            registeredPlayers.splice(i, 1);
+          }
+        }
+        try { localStorage.setItem('snakeRegisteredPlayers_v1', JSON.stringify(registeredPlayers)); } catch (e) {}
+      }
+      if (oldName && window.location.protocol !== 'file:') {
+        try {
+          await fetch('/api/release_name', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ name: oldName, owner_id: oldOwnerId })
+          });
+        } catch (e) {}
+      }
+      playerProfile = { name: '', date: '', gender: '' };
+      selectedGender = '';
+      try { localStorage.removeItem('snakePlayerProfile_v1'); } catch (err) {}
+      if (typeof rotateProfileOwnerId === 'function') rotateProfileOwnerId();
+      updateLobbyProfileBadge();
+      if (typeof renderFriendsUI === 'function') renderFriendsUI();
+      showLanguageMapPage();
+    }
+
     function showProfileSetupPage() {
+      if (typeof hasRealProfile === 'function' && hasRealProfile()) {
+        showPlatformHomePage();
+        if (typeof showVoiceToast === 'function') {
+          const msg = (typeof currentLang !== 'undefined' && (currentLang === 'ar' || currentLang.startsWith('ar-')))
+            ? 'هذا الجهاز لديه ملف شخصي بالفعل! سجل الخروج أولاً لإنشاء ملف جديد.'
+            : 'This device already has a profile! Sign out first to make a new one.';
+          showVoiceToast(msg, 3400);
+        }
+        return;
+      }
       isRunning = false;
       isPaused = false;
       setBoosting(false);
@@ -12812,12 +12856,7 @@
       btnSignOut.addEventListener('click', (e) => {
         e.stopPropagation();
         if (profileMenuDropdown) profileMenuDropdown.classList.add('hidden');
-        playerProfile = { name: '', date: '', gender: '' };
-        selectedGender = '';
-        try { localStorage.removeItem('snakePlayerProfile_v1'); } catch (err) {}
-        if (typeof rotateProfileOwnerId === 'function') rotateProfileOwnerId();
-        updateLobbyProfileBadge();
-        showLanguageMapPage();
+        releaseAndSignOutProfile();
       });
     }
 
@@ -12875,14 +12914,27 @@
           return;
         }
 
+        const isAr = (typeof currentLang !== 'undefined' && (currentLang === 'ar' || currentLang.startsWith('ar-')));
+        if (typeof hasRealProfile === 'function' && hasRealProfile()) {
+          if (profileErrorMsg) {
+            profileErrorMsg.textContent = isAr
+              ? 'هذا الجهاز لديه ملف شخصي بالفعل! سجل الخروج أولاً لإنشاء ملف جديد.'
+              : 'This device already has a profile! Sign out first to make a new one.';
+            profileErrorMsg.classList.remove('hidden');
+          }
+          return;
+        }
+
         const myOwnerId = getProfileOwnerId();
 
-        // Check local registered players list first (exact name match only!)
+        // Check local registered players list first (case-insensitive)
         if (typeof registeredPlayers !== 'undefined' && Array.isArray(registeredPlayers)) {
-          const localTaken = registeredPlayers.find(p => p.name === nameVal && p.ownerId !== myOwnerId);
+          const localTaken = registeredPlayers.find(p => (p.name || '').toLowerCase() === nameVal.toLowerCase() && p.ownerId !== myOwnerId);
           if (localTaken) {
             if (profileErrorMsg) {
-              profileErrorMsg.textContent = 'Someone else used this name, choose another one!';
+              profileErrorMsg.textContent = isAr
+                ? 'شخص آخر يستخدم هذا الاسم، اختر اسماً آخر!'
+                : 'Someone else used this name, choose another one!';
               profileErrorMsg.classList.remove('hidden');
             }
             return;
@@ -12898,8 +12950,18 @@
               body: JSON.stringify({ name: nameVal, owner_id: myOwnerId, avatar: typeof avatarConfig !== 'undefined' ? avatarConfig : null })
             });
             if (resp.status === 409) {
+              let data = {};
+              try { data = await resp.json(); } catch (e) {}
               if (profileErrorMsg) {
-                profileErrorMsg.textContent = 'Someone else used this name, choose another one!';
+                if (data.device_locked) {
+                  profileErrorMsg.textContent = isAr
+                    ? 'هذا الجهاز لديه ملف شخصي بالفعل! سجل الخروج أولاً لإنشاء ملف جديد.'
+                    : 'This device already has a profile! Sign out first to make a new one.';
+                } else {
+                  profileErrorMsg.textContent = isAr
+                    ? 'شخص آخر يستخدم هذا الاسم، اختر اسماً آخر!'
+                    : 'Someone else used this name, choose another one!';
+                }
                 profileErrorMsg.classList.remove('hidden');
               }
               return;
@@ -13063,7 +13125,11 @@
     if (btnLangMapContinue) {
       btnLangMapContinue.addEventListener('click', () => {
         if (languageMapPage) languageMapPage.classList.add('hidden');
-        showProfileSetupPage();
+        if (typeof hasRealProfile === 'function' && hasRealProfile()) {
+          showPlatformHomePage();
+        } else {
+          showProfileSetupPage();
+        }
       });
     }
     const btnProfileBackToLang = document.getElementById('btnProfileBackToLang');
@@ -14863,12 +14929,7 @@
     if (btnHubEditProfile) btnHubEditProfile.addEventListener('click', showProfileSetupPage);
     if (btnHubSignOut) {
       btnHubSignOut.addEventListener('click', () => {
-        playerProfile = { name: '', date: '', gender: '' };
-        selectedGender = '';
-        try { localStorage.removeItem('snakePlayerProfile_v1'); } catch (err) {}
-        if (typeof rotateProfileOwnerId === 'function') rotateProfileOwnerId();
-        updateLobbyProfileBadge();
-        showLanguageMapPage();
+        releaseAndSignOutProfile();
       });
     }
 
