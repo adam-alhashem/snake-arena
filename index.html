@@ -1441,6 +1441,18 @@
         <!-- Bottom-Left Live Radar Minimap -->
         <canvas id="car3DMinimap" width="116" height="116" class="hidden sm:block absolute bottom-4 left-4 rounded-full border-2 border-white/30 bg-slate-950/75 shadow-2xl"></canvas>
 
+        <!-- Roblox-Style Touch Controls for Phones & Tablets (Left/Right Steer + Gas/Brake/Drift — auto-shown on touch devices!) -->
+        <div id="carTouchControls" class="hidden pointer-events-none absolute inset-x-3 bottom-4 z-25 flex items-end justify-between">
+          <div class="pointer-events-auto flex items-center gap-2.5">
+            <button id="btnCarTouchLeft" type="button" class="w-14 h-14 rounded-full bg-slate-950/65 active:bg-white/30 backdrop-blur-md border-2 border-white/35 text-white text-xl font-black shadow-xl select-none touch-none">◀</button>
+            <button id="btnCarTouchRight" type="button" class="w-14 h-14 rounded-full bg-slate-950/65 active:bg-white/30 backdrop-blur-md border-2 border-white/35 text-white text-xl font-black shadow-xl select-none touch-none">▶</button>
+          </div>
+          <div class="pointer-events-auto flex items-center gap-2 mr-44 sm:mr-48">
+            <button id="btnCarTouchBrake" type="button" class="w-14 h-14 rounded-full bg-rose-600/75 active:bg-rose-500 backdrop-blur-md border-2 border-white/40 text-white text-[11px] font-black uppercase shadow-xl select-none touch-none">BRK</button>
+            <button id="btnCarTouchGas" type="button" class="w-16 h-16 rounded-full bg-emerald-500/80 active:bg-emerald-400 backdrop-blur-md border-2 border-white/50 text-slate-950 text-xs font-black uppercase shadow-xl select-none touch-none">GAS</button>
+          </div>
+        </div>
+
         <!-- Bottom-Right Forza Horizon 6 Circular Tachometer Dashboard -->
         <div class="absolute bottom-4 right-4 flex flex-col items-end gap-2 text-white">
           <div class="flex flex-wrap justify-end items-center gap-1.5 bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-xl px-2 py-1.5 shadow-xl">
@@ -1467,9 +1479,9 @@
               <span id="car3DSpeedVal" class="text-4xl font-black tracking-tighter tabular-nums leading-none text-white">0</span>
               <span class="text-[9px] font-black uppercase tracking-widest text-slate-300 mt-0.5">KM/H</span>
               <div class="mt-1 flex items-center gap-1.5">
-                <span class="text-[8px] font-black text-slate-400">Q-</span>
+                <button id="btnCarGearDown" type="button" class="pointer-events-auto px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[9px] font-black text-white cursor-pointer">Q-</button>
                 <span id="car3DGearVal" class="w-6 h-6 rounded-full bg-fuchsia-600 text-white text-xs font-black flex items-center justify-center shadow-md">1</span>
-                <span class="text-[8px] font-black text-slate-400">E+</span>
+                <button id="btnCarGearUp" type="button" class="pointer-events-auto px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[9px] font-black text-white cursor-pointer">E+</button>
               </div>
             </div>
           </div>
@@ -1501,9 +1513,9 @@
 
       <!-- Floating Translucent Single-Row Top Bar (never wraps or shrinks the game on mobile!) -->
       <div class="pointer-events-none absolute top-2 inset-x-2 sm:top-3 sm:inset-x-4 z-20 flex items-center justify-between gap-2">
-        <div class="pointer-events-auto flex items-center gap-1.5 bg-slate-900/70 backdrop-blur-sm border border-white/15 rounded-2xl px-2 py-1.5 text-white shrink-0 shadow-lg">
-          <button id="btnCloseMiniGame" type="button" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-xs active:scale-95 transition-all cursor-pointer">← Games</button>
-          <span id="miniGameActiveTitle" class="hidden sm:inline text-xs sm:text-sm font-black tracking-tight text-white px-1">Mega Obby</span>
+        <div class="pointer-events-auto flex items-center gap-1.5 bg-neutral-950/75 backdrop-blur-md border border-white/20 rounded-full px-2.5 py-1.5 text-white shrink-0 shadow-xl">
+          <button id="btnCloseMiniGame" type="button" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-xs active:scale-95 transition-all cursor-pointer">← Games</button>
+          <span id="miniGameActiveTitle" class="hidden sm:inline text-xs sm:text-sm font-black tracking-tight text-white px-1.5">Mega Obby</span>
         </div>
 
         <div class="pointer-events-auto flex items-center gap-1.5 bg-slate-900/70 backdrop-blur-sm border border-white/15 rounded-2xl px-2 py-1.5 text-white overflow-x-auto no-scrollbar max-w-[72vw] sm:max-w-none shadow-lg">
@@ -16154,8 +16166,13 @@
         if (any3D) miniGameCanvas.classList.add('hidden');
         else miniGameCanvas.classList.remove('hidden');
       }
-      // 2D shows ← → arrow buttons; 3D shows NO on-screen movement buttons
-      if (joyEl) joyEl.classList.add('hidden');
+      // Universal Cross-Device Roblox Controls: Touch devices (phones/tablets) get Roblox floating analog thumbstick + driving pads; desktop stays clean!
+      const isTouchDev = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+      const carTouchEl = document.getElementById('carTouchControls');
+      const touchWrap = document.getElementById('hubTouchControls');
+      if (carTouchEl) carTouchEl.classList.toggle('hidden', !(useCar3D && isTouchDev));
+      if (joyEl) joyEl.classList.toggle('hidden', !(isTouchDev && (useObby3D || useFight3D)));
+      if (touchWrap && (useObby3D || useFight3D)) touchWrap.classList.toggle('hidden', !isTouchDev);
       if (arrowsEl) { if (any3D) arrowsEl.classList.add('hidden'); else arrowsEl.classList.remove('hidden'); }
 
       if (useObby3D) {
@@ -18258,6 +18275,20 @@
       if (btnRewind) btnRewind.addEventListener('click', doForzaRewind);
       const btnHorn = document.getElementById('btnCar3DHorn');
       if (btnHorn) btnHorn.addEventListener('click', () => playRealCarHorn());
+      const bindHoldTouch = (id, keyName) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const on = (e) => { if (e && e.preventDefault) e.preventDefault(); miniKeys[keyName] = true; };
+        const off = () => { miniKeys[keyName] = false; };
+        el.addEventListener('pointerdown', on);
+        el.addEventListener('pointerup', off);
+        el.addEventListener('pointercancel', off);
+        el.addEventListener('pointerleave', off);
+      };
+      bindHoldTouch('btnCarTouchLeft', 'left');
+      bindHoldTouch('btnCarTouchRight', 'right');
+      bindHoldTouch('btnCarTouchGas', 'up');
+      bindHoldTouch('btnCarTouchBrake', 'down');
       const shiftGear = (delta) => {
         let nextG = c3.gear + delta;
         if (nextG === 0) nextG = delta > 0 ? 1 : -1;
@@ -18269,6 +18300,10 @@
           if (typeof playSFX === 'function') playSFX('eat');
         }
       };
+      const bGD = document.getElementById('btnCarGearDown');
+      const bGU = document.getElementById('btnCarGearUp');
+      if (bGD) bGD.addEventListener('click', () => shiftGear(-1));
+      if (bGU) bGU.addEventListener('click', () => shiftGear(1));
       document.addEventListener('keydown', (e) => {
         if (!isReal3DCarActive()) return;
         if (e.code === 'KeyC' || e.key === 'c' || e.key === 'C') cycleCam();
