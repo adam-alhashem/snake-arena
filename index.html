@@ -17116,12 +17116,12 @@
         const sL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sL.position.set(-0.68, 0.90, 1.92); grp.add(sL);
         const sR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sR.position.set(0.68, 0.90, 1.92); grp.add(sR);
         // Detailed Forza-style Cockpit Interior (positioned cleanly in lower third so the Paris road is 100% clear!)
-        const dash = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.14, 0.42), dark);
-        dash.position.set(0, 0.80, -0.58); grp.add(dash);
-        const clusterHood = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.22), dark);
-        clusterHood.position.set(-0.32, 0.90, -0.56); grp.add(clusterHood);
-        const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.09), new THREE.MeshBasicMaterial({ color: '#0ea5e9' }));
-        clusterScreen.position.set(-0.32, 0.90, -0.448); grp.add(clusterScreen);
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.12, 0.42), dark);
+        dash.position.set(0, 0.74, -0.58); grp.add(dash);
+        const clusterHood = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.10, 0.22), dark);
+        clusterHood.position.set(-0.32, 0.82, -0.56); grp.add(clusterHood);
+        const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.08), new THREE.MeshBasicMaterial({ color: '#0ea5e9' }));
+        clusterScreen.position.set(-0.32, 0.82, -0.448); grp.add(clusterScreen);
         // Sleek A-pillars & Top Rear-View Mirror framing the windshield
         [-0.73, 0.73].forEach(px => {
           const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.62, 0.055), dark);
@@ -17139,7 +17139,7 @@
         const swHub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 16), dark); swHub.rotation.x = Math.PI / 2;
         const swLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.075), badgeMat); swLogo.position.z = 0.021;
         steeringWheel.add(swRing, swSpokeH, swSpokeV, swHub, swLogo);
-        steeringWheel.position.set(-0.32, 0.91, -0.34);
+        steeringWheel.position.set(-0.32, 0.81, -0.34);
         steeringWheel.rotation.x = -0.18;
         grp.add(steeringWheel);
         brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
