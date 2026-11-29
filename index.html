@@ -16702,7 +16702,7 @@
     // =========================================================================
     const car3DContainer = document.getElementById('car3DContainer');
     const FH6_CARS = [
-      { name: 'Ferrari 488',   col: '#dc2626', stripe: '#f8fafc', maxKmh: 330, accel: 1.75 },
+      { name: 'Ferrari 488',   col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82 },
       { name: 'Nissan GT-R',   col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68 },
       { name: 'Huracan Gold',  col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.84 },
       { name: 'Porsche GT3',   col: '#f8fafc', stripe: '#dc2626', maxKmh: 320, accel: 1.72 },
@@ -17219,10 +17219,56 @@
             stp.position.set(0, sy, sz); grp.add(stp);
           });
         }
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.40), dark);
-        wing.position.set(0, 1.08, 1.94); wing.castShadow = true; grp.add(wing);
-        const sL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sL.position.set(-0.68, 0.90, 1.92); grp.add(sL);
-        const sR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sR.position.set(0.68, 0.90, 1.92); grp.add(sR);
+        if (mIdx === 0) {
+          // Real Ferrari 488 GTB Signature Details: sleek integrated rear blown spoiler, visible Red V8 Engine Bay, Yellow Scuderia Fender Shields, F1 Diffuser Fins & Rain Light!
+          const ducktail = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.08, 0.22), paint);
+          ducktail.position.set(0, 0.85, 2.04); ducktail.rotation.x = 0.28; grp.add(ducktail);
+
+          // Visible Red Twin-Turbo V8 Engine under clear rear engine deck glass!
+          const engineBay = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.18, 0.82), dark);
+          engineBay.position.set(0, 0.78, 1.48); grp.add(engineBay);
+          const v8RedMat = new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.45, roughness: 0.3 });
+          [-0.24, 0.24].forEach(vx => {
+            const bank = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.62), v8RedMat);
+            bank.position.set(vx, 0.88, 1.48); bank.rotation.z = vx < 0 ? 0.28 : -0.28; grp.add(bank);
+          });
+          const intakeMan = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.07, 0.56), chrome);
+          intakeMan.position.set(0, 0.90, 1.48); grp.add(intakeMan);
+          const engGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.78), wsGlass);
+          engGlass.rotation.x = -Math.PI / 2 + 0.08;
+          engGlass.position.set(0, 0.94, 1.48); grp.add(engGlass);
+
+          // Iconic Yellow Scuderia Ferrari Shields on BOTH Front Fenders!
+          [-1.056, 1.056].forEach(fx => {
+            const fShield = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.20), badgeMat);
+            fShield.position.set(fx, 0.58, -1.02);
+            fShield.rotation.y = fx < 0 ? -Math.PI / 2 : Math.PI / 2;
+            grp.add(fShield);
+          });
+
+          // Aggressive 4-Fin F1 Rear Diffuser + Central Red F1 Rain Light!
+          [-0.62, -0.24, 0.24, 0.62].forEach(dfx => {
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.28), dark);
+            fin.position.set(dfx, 0.24, 2.22); grp.add(fin);
+          });
+          const f1Light = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: '#ff1e1e' }));
+          f1Light.position.set(0, 0.24, 2.28); grp.add(f1Light);
+
+          // Swept-Back Ferrari Fender LED Headlight Blades!
+          const drlMat = new THREE.MeshBasicMaterial({ color: '#f8fafc' });
+          [-0.74, 0.74].forEach(hx => {
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.52), drlMat);
+            blade.position.set(hx, 0.66, -1.78);
+            blade.rotation.x = 0.26;
+            blade.rotation.y = hx < 0 ? 0.16 : -0.16;
+            grp.add(blade);
+          });
+        } else {
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.40), dark);
+          wing.position.set(0, 1.08, 1.94); wing.castShadow = true; grp.add(wing);
+          const sL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sL.position.set(-0.68, 0.90, 1.92); grp.add(sL);
+          const sR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.16), dark); sR.position.set(0.68, 0.90, 1.92); grp.add(sR);
+        }
         // Detailed Forza-style Cockpit Interior (positioned cleanly in lower third so the Paris road is 100% clear!)
         const dash = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.12, 0.42), dark);
         dash.position.set(0, 0.74, -0.58); grp.add(dash);
