@@ -19252,12 +19252,16 @@
           c3.kmh *= 0.992;
         }
       } else if (brake) {
-        if (c3.kmh > 2) c3.kmh = Math.max(0, c3.kmh - 3.6);
-        else if (c3.kmh < -2) c3.kmh = Math.min(0, c3.kmh + 3.6);
-        else c3.kmh = Math.max(-65, c3.kmh - 1.1);
+        // Strong carbon-ceramic supercar brakes (stops cleanly instead of sliding!)
+        if (c3.kmh > 2) c3.kmh = Math.max(0, c3.kmh - 9.5);
+        else if (c3.kmh < -2) c3.kmh = Math.min(0, c3.kmh + 9.5);
+        else c3.kmh = Math.max(-55, c3.kmh - 1.4);
       } else {
-        c3.kmh *= 0.988;
-        if (Math.abs(c3.kmh) < 0.4) c3.kmh = 0;
+        // Crisp engine braking & rolling resistance when releasing gas
+        c3.kmh *= 0.945;
+        if (c3.kmh > 0) c3.kmh = Math.max(0, c3.kmh - 0.45);
+        else if (c3.kmh < 0) c3.kmh = Math.min(0, c3.kmh + 0.45);
+        if (Math.abs(c3.kmh) < 0.5) c3.kmh = 0;
       }
       if (handbrake && c3.kmh > 30) c3.kmh *= 0.992;
 
@@ -19276,7 +19280,7 @@
       const isDrifting = handbrake && absKmh > 55 && Math.abs(c3.steerAng) > 0.25;
       c3.driftSlip += ((isDrifting ? c3.steerAng * 0.42 : 0) - c3.driftSlip) * 0.14;
 
-      const worldStep = (c3.kmh / 3.6) * (1 / 60);
+      const worldStep = (c3.kmh / 3.6) * (1 / 60) * 0.58;
       const prevX = c3.px, prevZ = c3.pz;
       c3.px -= Math.sin(c3.heading) * worldStep;
       c3.pz -= Math.cos(c3.heading) * worldStep;
