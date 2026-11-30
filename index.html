@@ -19439,7 +19439,7 @@
         }
       });
 
-      const targetFov = 62 + (absKmh / 320) * 14;
+      const targetFov = 60;
       c3.camera.fov += (targetFov - c3.camera.fov) * 0.1;
       c3.camera.updateProjectionMatrix();
       const carYaw = c3.heading + c3.driftSlip;
@@ -19466,15 +19466,14 @@
         c3.camera.position.set(wx, 1.14 + cobbleBounce, wz);
         c3.camera.lookAt(wx - Math.sin(lookYaw) * 32, 1.06, wz - Math.cos(lookYaw) * 32);
       } else {
-        // Smooth spring-damped chase camera that naturally swings into Paris corners
-        const camDist = 7.2 + (absKmh / 320) * 1.6;
+        // Fixed-distance rigid chase camera: car stays at the EXACT same distance whether fast or slow!
+        const camDist = 7.0;
         const desiredX = c3.px + sinH * camDist;
-        const desiredY = 3.05 + (absKmh / 320) * 0.25;
+        const desiredY = 3.0;
         const desiredZ = c3.pz + cosH * camDist;
-        if (!c3.camX && !c3.camZ) { c3.camX = desiredX; c3.camY = desiredY; c3.camZ = desiredZ; }
-        c3.camX += (desiredX - c3.camX) * 0.16;
-        c3.camY += (desiredY - c3.camY) * 0.16;
-        c3.camZ += (desiredZ - c3.camZ) * 0.16;
+        c3.camX = desiredX;
+        c3.camY = desiredY;
+        c3.camZ = desiredZ;
         c3.camera.position.set(c3.camX, c3.camY, c3.camZ);
         c3.camera.lookAt(c3.px - sinH * 12, 1.12, c3.pz - cosH * 12);
       }
