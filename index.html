@@ -11124,6 +11124,7 @@
     }
 
     function playSFX(type) {
+      if (type === 'eat') return;
       const ac = getAudioCtx();
       if (!ac) return;
       try {
