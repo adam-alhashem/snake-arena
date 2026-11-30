@@ -18387,9 +18387,9 @@
       const ledWhiteMat = new THREE.MeshBasicMaterial({ color: '#f8fafc' });
       const ledRedMat = new THREE.MeshBasicMaterial({ color: '#ef4444' });
       const titaniumMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.92, roughness: 0.16 });
-      const accentStripMat = new THREE.MeshStandardMaterial({ color: stripeHex || '#f97316', roughness: 0.25, metalness: 0.3 });
+      const accentStripMat = new THREE.MeshStandardMaterial({ color: stripeCol || '#f97316', roughness: 0.25, metalness: 0.3 });
 
-      if (style === 5) {
+      if (modelIdx === 5) {
         // KOENIGSEGG JESKO ABSOLUT: Twin F-15 Fighter-Jet Vertical Rear Aero Fins + Tang Orange Pearl Pinstripes!
         [-0.56, 0.56].forEach(fx => {
           const finShape = new THREE.Shape();
@@ -18414,7 +18414,7 @@
         const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.05, 0.18), accentStripMat);
         fSplit.position.set(0, 0.26, -2.42);
         grp.add(fSplit);
-      } else if (style === 6) {
+      } else if (modelIdx === 6) {
         // LAMBORGHINI REVUELTO: Iconic Y-Shaped LED Headlights & Taillights + High Central Twin Hexagonal Exhausts!
         [-0.78, 0.78].forEach(sx => {
           const dir = sx < 0 ? -1 : 1;
@@ -18442,10 +18442,10 @@
           hex.position.set(ex, 0.82, 2.38);
           grp.add(hex);
         });
-      } else if (style === 7) {
+      } else if (modelIdx === 7) {
         // 2022 FORD GT: Signature Gaping Flying Buttresses + Dual White Le Mans Stripes + Hollow Round Jet-Burner Taillights!
         [-0.78, 0.78].forEach(bx => {
-          const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 1.55), bodyMat);
+          const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 1.55), paint);
           buttress.position.set(bx, 1.06, 1.15);
           buttress.rotation.x = -0.22;
           buttress.castShadow = true;
@@ -18470,7 +18470,7 @@
           pipe.position.set(ex, 0.56, 2.38);
           grp.add(pipe);
         });
-      } else if (style === 8) {
+      } else if (modelIdx === 8) {
         // PAGANI HUAYRA R: Iconic Quad Central 2x2 Circular Inconel Exhausts + Gold Track Wing & Pinstripes!
         [[-0.13, 0.76], [0.13, 0.76], [-0.13, 0.56], [0.13, 0.56]].forEach(([ex, ey]) => {
           const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 14), titaniumMat);
@@ -18489,7 +18489,7 @@
           const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.52), accentStripMat);
           ep.position.set(epx, 1.36, 2.22); grp.add(ep);
         });
-      } else if (style === 9) {
+      } else if (modelIdx === 9) {
         // MCLAREN P1: Volcano Yellow + Sweeping Boomerang LED Headlights + Active Swan-Neck Wing + Central Trapezoidal Exhaust!
         [-0.78, 0.78].forEach(bx => {
           const dir = bx < 0 ? -1 : 1;
