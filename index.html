@@ -17566,6 +17566,14 @@
     // =========================================================================
     const car3DContainer = document.getElementById('car3DContainer');
     const FH6_CARS = [
+      { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, plate: 'F1-SF24' },
+      { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, plate: 'CYBR-TRK' },
+      { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, plate: 'AMG-G63-P' },
+      { name: 'Jesko Absolut',    col: '#475569', stripe: '#f97316', maxKmh: 500, accel: 2.35, style: 5, plate: 'KG-500-AB' },
+      { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6, plate: 'LB-V12-RV' },
+      { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7, plate: 'FD-GT-LM' },
+      { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8, plate: 'PG-V12-R' },
+      { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9, plate: 'MC-P1-HY' },
       { name: 'Ferrari 488',      col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82, style: 0, plate: 'F-488-GT' },
       { name: 'Nissan GT-R',      col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68, style: 1, plate: 'GT-R35-75' },
       { name: 'Huracan EVO',      col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.86, style: 2, plate: 'LB-610-FR' },
@@ -17577,15 +17585,7 @@
       { name: 'BMW M4 Comp',      col: '#0f766e', stripe: '#ef4444', maxKmh: 310, accel: 1.66, style: 1, plate: 'BM-M4-75' },
       { name: 'AMG GT R',         col: '#16a34a', stripe: '#0f172a', maxKmh: 325, accel: 1.76, style: 3, plate: 'AM-GTR-75' },
       { name: 'Audi R8 V10',      col: '#64748b', stripe: '#dc2626', maxKmh: 330, accel: 1.80, style: 2, plate: 'AU-R8-75' },
-      { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4, plate: 'CV-Z06-75' },
-      { name: 'Jesko Absolut',    col: '#475569', stripe: '#f97316', maxKmh: 500, accel: 2.35, style: 5, plate: 'KG-500-AB' },
-      { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6, plate: 'LB-V12-RV' },
-      { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7, plate: 'FD-GT-LM' },
-      { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8, plate: 'PG-V12-R' },
-      { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9, plate: 'MC-P1-HY' },
-      { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, plate: 'AMG-G63-P' },
-      { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, plate: 'CYBR-TRK' },
-      { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, plate: 'F1-SF24' }
+      { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4, plate: 'CV-Z06-75' }
     ];
     const FH6_SKIES = [
       { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
