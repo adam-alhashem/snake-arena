@@ -19186,10 +19186,14 @@
         if (c3.driverAvatar) c3.driverAvatar.visible = false;
         // Only show touch thumbstick & jump circle on touchscreens (keep PC screen 100% clean!)
         const isTouchDev = (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const tcEl = document.getElementById('hubTouchControls');
         const joyEl = document.getElementById('robloxJoystickBase');
+        const arrEl = document.getElementById('hub2DArrowsGroup');
         const jmpEl = document.getElementById('btnHubJump');
-        if (joyEl) joyEl.classList.toggle('hidden', !isTouchDev);
-        if (jmpEl) jmpEl.classList.toggle('hidden', !isTouchDev);
+        if (tcEl) tcEl.classList.remove('hidden');
+        if (joyEl) joyEl.classList.remove('hidden');
+        if (arrEl) arrEl.classList.add('hidden');
+        if (jmpEl) jmpEl.classList.remove('hidden');
 
         // Exact Mega Obby 3D camera-relative 360 movement (WASD + Arrows + Roblox Thumbstick!)
         let fwd = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0) - (miniKeys.joyY || 0);
@@ -19274,14 +19278,19 @@
         c3.renderer.render(c3.scene, c3.camera);
         return;
       }
-      const joyElDrv = document.getElementById('robloxJoystickBase');
-      const jmpElDrv = document.getElementById('btnHubJump');
-      if (joyElDrv && !joyElDrv.classList.contains('hidden')) joyElDrv.classList.add('hidden');
-      if (jmpElDrv && !jmpElDrv.classList.contains('hidden')) jmpElDrv.classList.add('hidden');
-            const gas = miniKeys.up;
-      const brake = miniKeys.down;
+      const tcDrv = document.getElementById('hubTouchControls');
+      const joyDrv = document.getElementById('robloxJoystickBase');
+      const arrDrv = document.getElementById('hub2DArrowsGroup');
+      const jmpDrv = document.getElementById('btnHubJump');
+      if (tcDrv) tcDrv.classList.remove('hidden');
+      if (joyDrv) joyDrv.classList.remove('hidden');
+      if (arrDrv) arrDrv.classList.add('hidden');
+      if (jmpDrv) jmpDrv.classList.remove('hidden');
+      const gas = miniKeys.up || (miniKeys.joyY < -0.22);
+      const brake = miniKeys.down || (miniKeys.joyY > 0.22);
       const handbrake = miniKeys.jump;
-      const steerInput = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
+      const keySteer = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
+      const steerInput = keySteer !== 0 ? keySteer : -(miniKeys.joyX || 0);
 
       const gearTops = [55, 105, 155, 210, 265, spec.maxKmh];
       if (gas) {
