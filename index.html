@@ -17577,7 +17577,12 @@
       { name: 'BMW M4 Comp',      col: '#0f766e', stripe: '#ef4444', maxKmh: 310, accel: 1.66, style: 1, plate: 'BM-M4-75' },
       { name: 'AMG GT R',         col: '#16a34a', stripe: '#0f172a', maxKmh: 325, accel: 1.76, style: 3, plate: 'AM-GTR-75' },
       { name: 'Audi R8 V10',      col: '#64748b', stripe: '#dc2626', maxKmh: 330, accel: 1.80, style: 2, plate: 'AU-R8-75' },
-      { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4, plate: 'CV-Z06-75' }
+      { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4, plate: 'CV-Z06-75' },
+      { name: 'Jesko Absolut',    col: '#475569', stripe: '#f97316', maxKmh: 500, accel: 2.35, style: 5, plate: 'KG-500-AB' },
+      { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6, plate: 'LB-V12-RV' },
+      { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7, plate: 'FD-GT-LM' },
+      { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8, plate: 'PG-V12-R' },
+      { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9, plate: 'MC-P1-HY' }
     ];
     const FH6_SKIES = [
       { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
@@ -18374,6 +18379,137 @@
         grp.add(wGrp);
         wheels.push(wGrp);
       });
+      
+      // =========================================================================
+      // BESPOKE REAL-WORLD 3D HYPERCAR SIGNATURES (WEB-RESEARCHED EXACT DESIGNS)
+      // =========================================================================
+      const carbonMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.55 });
+      const ledWhiteMat = new THREE.MeshBasicMaterial({ color: '#f8fafc' });
+      const ledRedMat = new THREE.MeshBasicMaterial({ color: '#ef4444' });
+      const titaniumMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.92, roughness: 0.16 });
+      const accentStripMat = new THREE.MeshStandardMaterial({ color: stripeHex || '#f97316', roughness: 0.25, metalness: 0.3 });
+
+      if (style === 5) {
+        // KOENIGSEGG JESKO ABSOLUT: Twin F-15 Fighter-Jet Vertical Rear Aero Fins + Tang Orange Pearl Pinstripes!
+        [-0.56, 0.56].forEach(fx => {
+          const finShape = new THREE.Shape();
+          finShape.moveTo(0, 0);
+          finShape.lineTo(1.25, 0);
+          finShape.lineTo(1.42, 0.54);
+          finShape.lineTo(0.85, 0.48);
+          finShape.closePath();
+          const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.06, bevelEnabled: false });
+          const fin = new THREE.Mesh(finGeo, carbonMat);
+          fin.rotation.y = Math.PI / 2;
+          fin.position.set(fx - 0.03, 0.86, 2.38);
+          fin.castShadow = true;
+          grp.add(fin);
+          // Tang Orange Pearl top edge pinstripe
+          const pin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.72), accentStripMat);
+          pin.position.set(fx, 1.38, 1.48);
+          pin.rotation.x = 0.08;
+          grp.add(pin);
+        });
+        // Tang Orange front splitter & side skirt highlights
+        const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.05, 0.18), accentStripMat);
+        fSplit.position.set(0, 0.26, -2.42);
+        grp.add(fSplit);
+      } else if (style === 6) {
+        // LAMBORGHINI REVUELTO: Iconic Y-Shaped LED Headlights & Taillights + High Central Twin Hexagonal Exhausts!
+        [-0.78, 0.78].forEach(sx => {
+          const dir = sx < 0 ? -1 : 1;
+          // Front Y-shaped LED DRLs
+          const yStem = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.06), ledWhiteMat);
+          yStem.position.set(sx, 0.62, -2.35);
+          const yUp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.06), ledWhiteMat);
+          yUp.position.set(sx + dir * 0.14, 0.69, -2.34); yUp.rotation.z = dir * 0.65;
+          const yDn = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.06), ledWhiteMat);
+          yDn.position.set(sx + dir * 0.14, 0.55, -2.34); yDn.rotation.z = -dir * 0.65;
+          grp.add(yStem, yUp, yDn);
+          // Rear Y-shaped LED Taillights
+          const rStem = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.06), ledRedMat);
+          rStem.position.set(sx, 0.80, 2.38);
+          const rUp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.045, 0.06), ledRedMat);
+          rUp.position.set(sx + dir * 0.14, 0.87, 2.38); rUp.rotation.z = dir * 0.65;
+          const rDn = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.045, 0.06), ledRedMat);
+          rDn.position.set(sx + dir * 0.14, 0.73, 2.38); rDn.rotation.z = -dir * 0.65;
+          grp.add(rStem, rUp, rDn);
+        });
+        // High-mounted Central Twin Hexagonal Exhausts
+        [-0.18, 0.18].forEach(ex => {
+          const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 6), titaniumMat);
+          hex.rotation.x = Math.PI / 2;
+          hex.position.set(ex, 0.82, 2.38);
+          grp.add(hex);
+        });
+      } else if (style === 7) {
+        // 2022 FORD GT: Signature Gaping Flying Buttresses + Dual White Le Mans Stripes + Hollow Round Jet-Burner Taillights!
+        [-0.78, 0.78].forEach(bx => {
+          const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 1.55), bodyMat);
+          buttress.position.set(bx, 1.06, 1.15);
+          buttress.rotation.x = -0.22;
+          buttress.castShadow = true;
+          grp.add(buttress);
+        });
+        // Dual White Le Mans Racing Stripes
+        [-0.22, 0.22].forEach(sx => {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 4.45), accentStripMat);
+          st.position.set(sx, 0.90, -0.05);
+          grp.add(st);
+        });
+        // Iconic Hollow Round Jet-Burner Taillights (glowing crimson rings!)
+        [-0.72, 0.72].forEach(tx => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 10, 22), ledRedMat);
+          ring.position.set(tx, 0.78, 2.38);
+          grp.add(ring);
+        });
+        // Center Twin Exhausts
+        [-0.16, 0.16].forEach(ex => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.16, 14), titaniumMat);
+          pipe.rotation.x = Math.PI / 2;
+          pipe.position.set(ex, 0.56, 2.38);
+          grp.add(pipe);
+        });
+      } else if (style === 8) {
+        // PAGANI HUAYRA R: Iconic Quad Central 2x2 Circular Inconel Exhausts + Gold Track Wing & Pinstripes!
+        [[-0.13, 0.76], [0.13, 0.76], [-0.13, 0.56], [0.13, 0.56]].forEach(([ex, ey]) => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 14), titaniumMat);
+          pipe.rotation.x = Math.PI / 2;
+          pipe.position.set(ex, ey, 2.39);
+          grp.add(pipe);
+        });
+        // Massive Carbon GT Track Wing with Gold Endplates
+        const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.42), carbonMat);
+        wingBlade.position.set(0, 1.38, 2.22); wingBlade.castShadow = true; grp.add(wingBlade);
+        [-0.55, 0.55].forEach(px => {
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.48, 0.24), carbonMat);
+          strut.position.set(px, 1.12, 2.18); grp.add(strut);
+        });
+        [-1.06, 1.06].forEach(epx => {
+          const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.52), accentStripMat);
+          ep.position.set(epx, 1.36, 2.22); grp.add(ep);
+        });
+      } else if (style === 9) {
+        // MCLAREN P1: Volcano Yellow + Sweeping Boomerang LED Headlights + Active Swan-Neck Wing + Central Trapezoidal Exhaust!
+        [-0.78, 0.78].forEach(bx => {
+          const dir = bx < 0 ? -1 : 1;
+          const boom = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 8, 16, Math.PI * 0.75), ledWhiteMat);
+          boom.position.set(bx, 0.62, -2.35);
+          boom.rotation.z = dir < 0 ? 0.35 : Math.PI - 0.35;
+          grp.add(boom);
+        });
+        // Active Swan-Neck Carbon Rear Wing
+        const p1Wing = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.07, 0.38), carbonMat);
+        p1Wing.position.set(0, 1.28, 2.24); p1Wing.rotation.x = -0.14; p1Wing.castShadow = true; grp.add(p1Wing);
+        [-0.45, 0.45].forEach(px => {
+          const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.22), carbonMat);
+          neck.position.set(px, 1.08, 2.16); grp.add(neck);
+        });
+        // Central Trapezoidal Exhaust
+        const trapEx = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.14), titaniumMat);
+        trapEx.position.set(0, 0.68, 2.38); grp.add(trapEx);
+      }
+
       return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
     }
 
