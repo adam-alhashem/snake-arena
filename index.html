@@ -17582,7 +17582,10 @@
       { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6, plate: 'LB-V12-RV' },
       { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7, plate: 'FD-GT-LM' },
       { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8, plate: 'PG-V12-R' },
-      { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9, plate: 'MC-P1-HY' }
+      { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9, plate: 'MC-P1-HY' },
+      { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, plate: 'AMG-G63-P' },
+      { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, plate: 'CYBR-TRK' },
+      { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, plate: 'F1-SF24' }
     ];
     const FH6_SKIES = [
       { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
@@ -18360,6 +18363,205 @@
       const bRL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.12), blinkerLMat); bRL.position.set(-0.86, 0.58, 2.31); grp.add(bRL);
       const bFR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.15, 0.12), blinkerRMat); bFR.position.set(0.86, 0.52, -2.30); grp.add(bFR);
       const bRR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.12), blinkerRMat); bRR.position.set(0.86, 0.58, 2.31); grp.add(bRR);
+
+      
+      // =========================================================================
+      // BESPOKE REAL-WORLD SILHOUETTES: G-WAGON (10), CYBERTRUCK (11), F1 SF-24 (12)
+      // =========================================================================
+      if (modelIdx === 10 || modelIdx === 11 || modelIdx === 12) {
+        const wheels = [];
+        const brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
+        const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#451a03' });
+        const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#451a03' });
+        const headMat = new THREE.MeshBasicMaterial({ color: '#fef9c3' });
+        const headlightBeams = [];
+        const wsGlass = new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.85, roughness: 0.12, transparent: true, opacity: 0.42 });
+        const wheelMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.88 });
+        const rimFaceMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', map: _cachedCarRimTex, metalness: 0.82, roughness: 0.22 });
+        const steeringWheel = new THREE.Group();
+        const swRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 20), dark);
+        steeringWheel.add(swRing);
+        let driverAvatar = null;
+        if (isPlayer && typeof build3DCharacterGroup === 'function') {
+          const builtAv = build3DCharacterGroup(avatarConfig);
+          driverAvatar = builtAv.group;
+          driverAvatar.scale.set(0.55, 0.55, 0.55);
+        }
+
+        if (modelIdx === 10) {
+          // MERCEDES-AMG G 63 (G-WAGON): Tall boxy SUV, round LED headlights, AMG vertical grille, rear spare tire, side exhausts!
+          const gMat = new THREE.MeshStandardMaterial({ color: '#111827', metalness: 0.55, roughness: 0.28 });
+          const lower = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.78, 4.55), gMat);
+          lower.position.set(0, 0.76, 0); lower.castShadow = true; grp.add(lower);
+          const hood = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 1.48), gMat);
+          hood.position.set(0, 1.24, -1.52); hood.castShadow = true; grp.add(hood);
+          const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.92, 2.98), gMat);
+          cabin.position.set(0, 1.56, 0.72); cabin.castShadow = true; grp.add(cabin);
+          // Flat windshield & side/rear windows
+          const fWin = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.72, 0.08), wsGlass);
+          fWin.position.set(0, 1.58, -0.78); fWin.rotation.x = -0.14; grp.add(fWin);
+          [-0.99, 0.99].forEach(sx => {
+            const sWin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68, 2.55), wsGlass);
+            sWin.position.set(sx, 1.58, 0.72); grp.add(sWin);
+          });
+          // Iconic Panamericana Vertical-Slat AMG Front Grille + Bull Bar
+          const grille = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.44, 0.12), dark);
+          grille.position.set(0, 0.92, -2.28); grp.add(grille);
+          for (let sl = -5; sl <= 5; sl++) {
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.40, 0.15), chrome);
+            slat.position.set(sl * 0.10, 0.92, -2.29); grp.add(slat);
+          }
+          const star = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.024, 8, 20), chrome);
+          star.position.set(0, 0.92, -2.37); grp.add(star);
+          // Iconic Round LED Ring Headlights + Hood Turn Signals
+          [-0.78, 0.78].forEach(hx => {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 20), headMat);
+            ring.position.set(hx, 0.92, -2.30); grp.add(ring);
+            const hl = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), headMat);
+            hl.position.set(hx, 0.92, -2.31); hl.rotation.y = Math.PI; grp.add(hl);
+            const topSig = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.22), hx < 0 ? blinkerLMat : blinkerRMat);
+            topSig.position.set(hx, 1.38, -2.02); grp.add(topSig);
+          });
+          // Rear-Mounted Full-Size Spare Tire in Stainless Steel Shell!
+          const spareRing = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.30, 24), chrome);
+          spareRing.rotation.x = Math.PI / 2; spareRing.position.set(0, 1.08, 2.40); spareRing.castShadow = true; grp.add(spareRing);
+          const spareFace = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.32, 24), gMat);
+          spareFace.rotation.x = Math.PI / 2; spareFace.position.set(0, 1.08, 2.41); grp.add(spareFace);
+          // Rear horizontal taillights & AMG side-exit exhaust pipes
+          [-0.80, 0.80].forEach(tx => {
+            const tl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.08), brakeLightMat);
+            tl.position.set(tx, 0.72, 2.29); grp.add(tl);
+          });
+          [-1.06, 1.06].forEach(ex => {
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 10), chrome);
+            pipe.rotation.z = Math.PI / 2; pipe.position.set(ex, 0.36, 0.85); grp.add(pipe);
+          });
+          steeringWheel.position.set(-0.42, 1.24, -0.35); grp.add(steeringWheel);
+          if (driverAvatar) { driverAvatar.position.set(-0.42, 0.65, 0.15); grp.add(driverAvatar); }
+          [[-1.02, 0.44, -1.48], [1.02, 0.44, -1.48], [-1.02, 0.44, 1.48], [1.02, 0.44, 1.48]].forEach(([wx, wy, wz]) => {
+            const wGrp = new THREE.Group();
+            const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.34, 22), wheelMat);
+            tire.rotation.z = Math.PI / 2; tire.castShadow = true;
+            const rO = new THREE.Mesh(new THREE.CircleGeometry(0.43, 24), rimFaceMat);
+            rO.position.x = wx < 0 ? -0.175 : 0.175; rO.rotation.y = wx < 0 ? -Math.PI / 2 : Math.PI / 2;
+            wGrp.add(tire, rO); wGrp.position.set(wx, wy, wz); grp.add(wGrp); wheels.push(wGrp);
+          });
+        } else if (modelIdx === 11) {
+          // TESLA CYBERTRUCK: 30X Cold-Rolled Stainless Steel Triangle Monopitch Exoskeleton + Full-Width Front & Rear Light Bars!
+          const steelMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.86, roughness: 0.22 });
+          const cyberShape = new THREE.Shape();
+          cyberShape.moveTo(-2.52, 0.44);
+          cyberShape.lineTo(-2.44, 1.04); // angular nose
+          cyberShape.lineTo(-0.35, 1.88); // iconic triangle roof peak!
+          cyberShape.lineTo(2.48, 1.22);  // sloping tonneau rear bed
+          cyberShape.lineTo(2.44, 0.44);  // vertical tailgate
+          cyberShape.closePath();
+          const cyberGeo = new THREE.ExtrudeGeometry(cyberShape, { depth: 2.02, bevelEnabled: false });
+          cyberGeo.translate(0, 0, -1.01);
+          const cyberBody = new THREE.Mesh(cyberGeo, steelMat);
+          cyberBody.rotation.y = -Math.PI / 2;
+          cyberBody.castShadow = true; cyberBody.receiveShadow = true;
+          grp.add(cyberBody);
+          // Dark tinted glass canopy strip on sides & massive angled windshield
+          const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 1.65), wsGlass);
+          ws.position.set(0, 1.50, -1.35); ws.rotation.x = -1.16; grp.add(ws);
+          // Iconic Full-Width Front White LED DRL Blade Light Bar!
+          const frontBar = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.08), headMat);
+          frontBar.position.set(0, 1.01, -2.47); grp.add(frontBar);
+          // Iconic Full-Width Rear Red LED Tailgate Light Bar!
+          const rearBar = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.09, 0.08), brakeLightMat);
+          rearBar.position.set(0, 1.18, 2.48); grp.add(rearBar);
+          // Angular Black Cybertruck Bumpers & Side Trim
+          const fBump = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.28, 0.22), dark);
+          fBump.position.set(0, 0.46, -2.50); grp.add(fBump);
+          const rBump = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.28, 0.22), dark);
+          rBump.position.set(0, 0.46, 2.46); grp.add(rBump);
+          steeringWheel.position.set(-0.42, 1.16, -0.55); grp.add(steeringWheel);
+          if (driverAvatar) { driverAvatar.position.set(-0.42, 0.55, -0.05); grp.add(driverAvatar); }
+          [[-1.06, 0.45, -1.62], [1.06, 0.45, -1.62], [-1.06, 0.45, 1.58], [1.06, 0.45, 1.58]].forEach(([wx, wy, wz]) => {
+            const wGrp = new THREE.Group();
+            const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.36, 22), wheelMat);
+            tire.rotation.z = Math.PI / 2; tire.castShadow = true;
+            const aeroCap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.38, 7), dark);
+            aeroCap.rotation.z = Math.PI / 2;
+            wGrp.add(tire, aeroCap); wGrp.position.set(wx, wy, wz); grp.add(wGrp); wheels.push(wGrp);
+          });
+        } else if (modelIdx === 12) {
+          // FERRARI SF-24 FORMULA 1: Open-Wheel Single-Seater, Wide Front Wing, Sidepods with Yellow & White Stripes, Halo, Airbox & DRS Rear Wing!
+          const f1Red = new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.35, roughness: 0.32 });
+          const f1Yel = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.3 });
+          const f1Wht = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 });
+          // Narrow pointed F1 monocoque nose & chassis
+          const nose = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 3.65), f1Red);
+          nose.position.set(0, 0.44, -0.65); nose.castShadow = true; grp.add(nose);
+          const noseTip = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 1.15), f1Red);
+          noseTip.position.set(0, 0.36, -2.55); noseTip.castShadow = true; grp.add(noseTip);
+          // SF-24 Longitudinal Yellow & White Stripes along the nose & sidepods!
+          const yStripe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 4.1), f1Yel);
+          yStripe.position.set(-0.07, 0.62, -0.75); grp.add(yStripe);
+          const wStripe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 4.1), f1Wht);
+          wStripe.position.set(0.07, 0.62, -0.75); grp.add(wStripe);
+          // Sculpted F1 Sidepods & Floor
+          const floor = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.06, 3.4), dark);
+          floor.position.set(0, 0.16, 0.25); grp.add(floor);
+          [-0.64, 0.64].forEach(sx => {
+            const pod = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.44, 2.05), f1Red);
+            pod.position.set(sx, 0.44, 0.35); pod.castShadow = true; grp.add(pod);
+            const pYel = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.06, 1.85), f1Yel);
+            pYel.position.set(sx, 0.56, 0.35); grp.add(pYel);
+          });
+          // Overhead Airbox + Shark Fin Engine Cover
+          const airbox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.58, 1.75), f1Red);
+          airbox.position.set(0, 0.86, 0.95); airbox.castShadow = true; grp.add(airbox);
+          // Cockpit Safety Halo!
+          const haloArc = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 18, Math.PI), dark);
+          haloArc.rotation.x = Math.PI / 2; haloArc.position.set(0, 0.86, -0.15); grp.add(haloArc);
+          const haloPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), dark);
+          haloPillar.position.set(0, 0.72, -0.50); haloPillar.rotation.x = 0.35; grp.add(haloPillar);
+          // Wide Multi-Element F1 Front Wing + Endplates
+          const fWing = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.07, 0.56), f1Red);
+          fWing.position.set(0, 0.22, -2.75); fWing.castShadow = true; grp.add(fWing);
+          [-1.13, 1.13].forEach(ex => {
+            const fep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.62), f1Red);
+            fep.position.set(ex, 0.34, -2.75); grp.add(fep);
+          });
+          // Tall F1 Rear DRS Wing + Endplates + Rain Light
+          const rWing = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 0.44), dark);
+          rWing.position.set(0, 1.18, 2.22); rWing.castShadow = true; grp.add(rWing);
+          const rWingTop = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.06, 0.22), f1Red);
+          rWingTop.position.set(0, 1.34, 2.30); grp.add(rWingTop);
+          [-0.76, 0.76].forEach(ex => {
+            const rep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.56), f1Red);
+            rep.position.set(ex, 1.12, 2.22); grp.add(rep);
+          });
+          const rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.08), brakeLightMat);
+          rainLight.position.set(0, 0.42, 2.35); grp.add(rainLight);
+          // Carbon Suspension Arms to Open Wheels
+          [-1.78, 1.55].forEach(az => {
+            const axle = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.05, 0.08), dark);
+            axle.position.set(0, 0.38, az); grp.add(axle);
+          });
+          steeringWheel.position.set(0, 0.66, -0.52); grp.add(steeringWheel);
+          if (driverAvatar) { driverAvatar.position.set(0, 0.14, -0.10); grp.add(driverAvatar); }
+          // Exposed Wide F1 Slick Tires with Ferrari Red & Yellow Wheel Covers
+          [[-1.08, 0.38, -1.78], [1.08, 0.38, -1.78], [-1.12, 0.41, 1.55], [1.12, 0.41, 1.55]].forEach(([wx, wy, wz], wi) => {
+            const wGrp = new THREE.Group();
+            const rad = wi >= 2 ? 0.41 : 0.38;
+            const wid = wi >= 2 ? 0.46 : 0.38;
+            const tire = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, wid, 22), wheelMat);
+            tire.rotation.z = Math.PI / 2; tire.castShadow = true;
+            const cover = new THREE.Mesh(new THREE.CircleGeometry(rad * 0.72, 20), f1Red);
+            cover.position.x = wx < 0 ? -wid/2 - 0.01 : wid/2 + 0.01;
+            cover.rotation.y = wx < 0 ? -Math.PI / 2 : Math.PI / 2;
+            const rimRing = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.72, 0.025, 6, 20), f1Yel);
+            rimRing.position.x = wx < 0 ? -wid/2 - 0.015 : wid/2 + 0.015;
+            rimRing.rotation.y = Math.PI / 2;
+            wGrp.add(tire, cover, rimRing); wGrp.position.set(wx, wy, wz); grp.add(wGrp); wheels.push(wGrp);
+          });
+        }
+
+        return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
+      }
 
       const wheels = [];
       const wPos = [[-1.04, 0.36, -1.36], [1.04, 0.36, -1.36], [-1.04, 0.36, 1.36], [1.04, 0.36, 1.36]];
