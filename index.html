@@ -19184,11 +19184,12 @@
         if (Array.isArray(c3.exteriorGlass)) c3.exteriorGlass.forEach(m => { m.visible = true; });
         if (c3.windshieldMat) c3.windshieldMat.opacity = 0.34;
         if (c3.driverAvatar) c3.driverAvatar.visible = false;
-        // Show Mega Obby Roblox Analog Thumbstick & Round Jump Button when walking around Paris!
+        // Only show touch thumbstick & jump circle on touchscreens (keep PC screen 100% clean!)
+        const isTouchDev = (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         const joyEl = document.getElementById('robloxJoystickBase');
         const jmpEl = document.getElementById('btnHubJump');
-        if (joyEl) joyEl.classList.remove('hidden');
-        if (jmpEl) jmpEl.classList.remove('hidden');
+        if (joyEl) joyEl.classList.toggle('hidden', !isTouchDev);
+        if (jmpEl) jmpEl.classList.toggle('hidden', !isTouchDev);
 
         // Exact Mega Obby 3D camera-relative 360 movement (WASD + Arrows + Roblox Thumbstick!)
         let fwd = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0) - (miniKeys.joyY || 0);
@@ -19274,7 +19275,9 @@
         return;
       }
       const joyElDrv = document.getElementById('robloxJoystickBase');
+      const jmpElDrv = document.getElementById('btnHubJump');
       if (joyElDrv && !joyElDrv.classList.contains('hidden')) joyElDrv.classList.add('hidden');
+      if (jmpElDrv && !jmpElDrv.classList.contains('hidden')) jmpElDrv.classList.add('hidden');
             const gas = miniKeys.up;
       const brake = miniKeys.down;
       const handbrake = miniKeys.jump;
