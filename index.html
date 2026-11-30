@@ -16033,7 +16033,7 @@
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') miniKeys.right = true;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') miniKeys.up = true;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') miniKeys.down = true;
-      if (e.code === 'Space' || ((miniGameMode !== 'obby' || !isReal3DObbyActive()) && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'))) {
+      if (e.code === 'Space' || ((miniGameMode !== 'obby' || !isReal3DObbyActive()) && miniGameMode !== 'car' && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'))) {
         e.preventDefault();
         miniKeys.jump = true;
         if (miniGameMode === 'survival' && survival.state !== 'playing') {
@@ -16059,7 +16059,7 @@
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') miniKeys.right = false;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') miniKeys.up = false;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') miniKeys.down = false;
-      if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') miniKeys.jump = false;
+      if (e.code === 'Space' || (miniGameMode !== 'car' && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'))) miniKeys.jump = false;
     });
 
     // =========================================================================
@@ -18471,6 +18471,24 @@
     function initReal3DCar() {
       if (c3.inited || typeof THREE === 'undefined' || !car3DContainer) return;
       c3.inited = true;
+      c3.wCamYaw = 0; c3.wCamPitch = 0.38; c3.wCamPid = null; c3.wDragging = false; c3.wLastX = 0; c3.wLastY = 0;
+      const carContEl = document.getElementById('car3DContainer');
+      if (carContEl) {
+        carContEl.addEventListener('pointerdown', (e) => {
+          if (!c3.onFoot || c3.wCamPid !== null) return;
+          c3.wCamPid = e.pointerId; c3.wDragging = true; c3.wLastX = e.clientX; c3.wLastY = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!c3.onFoot || !c3.wDragging || e.pointerId !== c3.wCamPid) return;
+          const dx = e.clientX - c3.wLastX, dy = e.clientY - c3.wLastY;
+          c3.wLastX = e.clientX; c3.wLastY = e.clientY;
+          c3.wCamYaw -= dx * 0.007;
+          c3.wCamPitch = Math.max(0.12, Math.min(1.1, (c3.wCamPitch || 0.38) + dy * 0.005));
+        });
+        const stopCarWalkCam = (e) => { if (e.pointerId === c3.wCamPid) { c3.wDragging = false; c3.wCamPid = null; } };
+        window.addEventListener('pointerup', stopCarWalkCam);
+        window.addEventListener('pointercancel', stopCarWalkCam);
+      }
 
       c3.scene = new THREE.Scene();
       c3.camera = new THREE.PerspectiveCamera(64, 16 / 9, 0.1, 460);
@@ -19166,15 +19184,29 @@
         if (Array.isArray(c3.exteriorGlass)) c3.exteriorGlass.forEach(m => { m.visible = true; });
         if (c3.windshieldMat) c3.windshieldMat.opacity = 0.34;
         if (c3.driverAvatar) c3.driverAvatar.visible = false;
-        const turnIn = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
-        const moveIn = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0);
-        c3.wyaw += turnIn * 0.055;
-        const walkSpd = 0.22;
+        // Show Mega Obby Roblox Analog Thumbstick & Round Jump Button when walking around Paris!
+        const joyEl = document.getElementById('robloxJoystickBase');
+        const jmpEl = document.getElementById('btnHubJump');
+        if (joyEl) joyEl.classList.remove('hidden');
+        if (jmpEl) jmpEl.classList.remove('hidden');
+
+        // Exact Mega Obby 3D camera-relative 360 movement (WASD + Arrows + Roblox Thumbstick!)
+        let fwd = (miniKeys.up ? 1 : 0) - (miniKeys.down ? 1 : 0) - (miniKeys.joyY || 0);
+        let strafe = (miniKeys.right ? 1 : 0) - (miniKeys.left ? 1 : 0) + (miniKeys.joyX || 0);
+        const walkSpd = 0.21;
         const pwx = c3.wx, pwz = c3.wz;
-        if (moveIn !== 0) {
-          c3.wx -= Math.sin(c3.wyaw) * moveIn * walkSpd;
-          c3.wz -= Math.cos(c3.wyaw) * moveIn * walkSpd;
-          c3.wWalkPhase += 0.22;
+        const isWalking = Math.hypot(fwd, strafe) > 0.05;
+        if (isWalking) {
+          const len = Math.hypot(fwd, strafe);
+          if (len > 1) { fwd /= len; strafe /= len; }
+          const sinC = Math.sin(c3.wCamYaw || 0);
+          const cosC = Math.cos(c3.wCamYaw || 0);
+          const vx = (-sinC * fwd + cosC * strafe) * walkSpd;
+          const vz = (-cosC * fwd - sinC * strafe) * walkSpd;
+          c3.wx += vx;
+          c3.wz += vz;
+          c3.wyaw = Math.atan2(-vx, -vz);
+          c3.wWalkPhase += 0.24;
         }
         c3.wx = Math.max(-155, Math.min(180, c3.wx));
         c3.wz = Math.max(-180, Math.min(180, c3.wz));
@@ -19195,8 +19227,15 @@
           c3.wz = pwz;
         }
         const groundY = (insideCarFootprint && c3.wy >= 1.15) ? 1.28 : 0;
-        if (miniKeys.jump && c3.wy <= groundY + 0.02) c3.wvy = 0.24;
-        c3.wvy -= 0.014;
+        const onG = c3.wy <= groundY + 0.02;
+        if (onG) c3.wJumpsLeft = 2;
+        if (miniKeys.jump && !c3.wJumpHeld && (onG || (c3.wJumpsLeft || 0) > 0)) {
+          const isDbl = !onG;
+          c3.wvy = isDbl ? 0.26 : 0.30;
+          c3.wJumpsLeft = isDbl ? 0 : 1;
+        }
+        c3.wJumpHeld = !!miniKeys.jump;
+        c3.wvy -= 0.016;
         c3.wy += c3.wvy;
         if (c3.wy < groundY) { c3.wy = groundY; c3.wvy = 0; }
 
@@ -19204,7 +19243,7 @@
           c3.walkerGrp.visible = true;
           c3.walkerGrp.position.set(c3.wx, c3.wy, c3.wz);
           c3.walkerGrp.rotation.y = c3.wyaw;
-          const sw = moveIn !== 0 ? Math.sin(c3.wWalkPhase) * 0.55 : 0;
+          const sw = (isWalking && onG) ? Math.sin(c3.wWalkPhase) * 0.65 : 0;
           if (c3.walkerParts) {
             if (c3.walkerParts.lLeg) c3.walkerParts.lLeg.rotation.x = sw;
             if (c3.walkerParts.rLeg) c3.walkerParts.rLeg.rotation.x = -sw;
@@ -19217,22 +19256,26 @@
           c3.sunLight.target.position.set(c3.wx, 0, c3.wz);
           c3.sunLight.target.updateMatrixWorld();
         }
-        const sW = Math.sin(c3.wyaw), cW = Math.cos(c3.wyaw);
-        const desX = c3.wx + sW * 5.2, desY = 2.6 + c3.wy * 0.5, desZ = c3.wz + cW * 5.2;
-        c3.camX += (desX - c3.camX) * 0.16;
-        c3.camY += (desY - c3.camY) * 0.16;
-        c3.camZ += (desZ - c3.camZ) * 0.16;
+        const wDist = 7.4;
+        const wPitch = c3.wCamPitch || 0.38;
+        const wHoriz = Math.cos(wPitch) * wDist;
+        const desX = c3.wx + Math.sin(c3.wCamYaw || 0) * wHoriz;
+        const desZ = c3.wz + Math.cos(c3.wCamYaw || 0) * wHoriz;
+        const desY = c3.wy + 1.6 + Math.sin(wPitch) * wDist;
+        c3.camX = desX; c3.camY = desY; c3.camZ = desZ;
         c3.camera.position.set(c3.camX, c3.camY, c3.camZ);
-        c3.camera.lookAt(c3.wx - sW * 4, 1.35 + c3.wy * 0.5, c3.wz - cW * 4);
+        c3.camera.lookAt(c3.wx, c3.wy + 1.4, c3.wz);
         if (c3.frame % 3 === 0) {
           const spEl = document.getElementById('car3DSpeedVal');
-          if (spEl) spEl.textContent = moveIn !== 0 ? '8' : '0';
+          if (spEl) spEl.textContent = isWalking ? '8' : '0';
           drawFH6Minimap();
         }
         c3.renderer.render(c3.scene, c3.camera);
         return;
       }
-      const gas = miniKeys.up;
+      const joyElDrv = document.getElementById('robloxJoystickBase');
+      if (joyElDrv && !joyElDrv.classList.contains('hidden')) joyElDrv.classList.add('hidden');
+            const gas = miniKeys.up;
       const brake = miniKeys.down;
       const handbrake = miniKeys.jump;
       const steerInput = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
@@ -21756,7 +21799,16 @@
           // 2) MINI-GAME MODAL (MEGA OBBY 3D, PARIS RACING, ARENA FIGHTERS, SURVIVAL, TYCOON)
           else if (typeof miniGameModal !== 'undefined' && miniGameModal && !miniGameModal.classList.contains('hidden')) {
             if (typeof miniKeys !== 'undefined') {
-              if (miniGameMode === 'car') {
+              if (miniGameMode === 'car' && typeof c3 !== 'undefined' && c3.onFoot) {
+                // On-foot Paris walking with Mega Obby controller controls!
+                miniKeys.joyX = moveX; miniKeys.joyY = moveY;
+                miniKeys.left = moveX < -0.3; miniKeys.right = moveX > 0.3;
+                miniKeys.up = moveY < -0.3; miniKeys.down = moveY > 0.3;
+                miniKeys.jump = btnDown(gp, 0); // Cross / A jumps
+                if (rx !== 0) c3.wCamYaw = (c3.wCamYaw || 0) - rx * 0.055;
+                if (ry !== 0) c3.wCamPitch = Math.max(0.12, Math.min(1.1, (c3.wCamPitch || 0.38) + ry * 0.038));
+                if (btnJustPressed(gp, 12) || btnJustPressed(gp, 4)) fireKeyEdge('KeyX', 'x', true);
+              } else if (miniGameMode === 'car') {
                 // Paris Racing: PS5 Cross (0) = E (Gear Up), PS5 Square (2) = Q (Gear Down), R2 Gas, L2 Brake, Triangle Rewind, D-Pad Up Exit/Enter, Circle Horn
                 miniKeys.left = moveX < -0.22;
                 miniKeys.right = moveX > 0.22;
