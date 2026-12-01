@@ -18930,24 +18930,68 @@
                 pin.position.set(fx, 1.24, 1.72); pin.rotation.x = 0.14; wrap.add(pin);
               });
             } else if (spec.style === 13) {
-              // FERRARI F40 GT / LM REAL HIGH-POLY AERO KIT (exact match to user's photo!)
-              const f40RedM = new THREE.MeshPhysicalMaterial({ color: '#d90429', metalness: 0.25, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05 });
-              // Tall integrated Rosso Corsa red side wing uprights + wide black carbon LM wing blade
-              [-0.96, 0.96].forEach(wx => {
-                const up = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, 0.44), f40RedM);
-                up.position.set(wx, 1.14, 1.98); up.rotation.x = -0.14; up.castShadow = true; wrap.add(up);
+              // FERRARI F40 (EXACT MATCH TO USER'S FRONT & REAR 'F40 FNB' PHOTOS!)
+              const f40RedM = new THREE.MeshPhysicalMaterial({ color: '#d90429', metalness: 0.24, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+              const f40BlackM = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.85 });
+              const f40TailRed = new THREE.MeshBasicMaterial({ color: '#dc2626' });
+              const f40TailAmber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
+              const f40Chrome = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.92, roughness: 0.15 });
+
+              // 1) Tall ALL-RED Integrated Boxy F40 Rear Wing (red uprights + red blade!)
+              [-0.95, 0.95].forEach(wx => {
+                const up = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.62, 0.62), f40RedM);
+                up.position.set(wx, 1.14, 1.98); up.castShadow = true; wrap.add(up);
               });
-              const lmBlade = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.07, 0.42), cCarb);
-              lmBlade.position.set(0, 1.40, 2.04); lmBlade.rotation.x = -0.10; lmBlade.castShadow = true; wrap.add(lmBlade);
-              // Wide matte-black carbon LM front splitter + curved vertical corner dive-plane endplates
+              const redBlade = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.08, 0.44), f40RedM);
+              redBlade.position.set(0, 1.43, 2.06); redBlade.castShadow = true; wrap.add(redBlade);
+
+              // 2) Slotted Black Louvered Rear Engine Window Slats!
+              for (let sl = 0; sl < 6; sl++) {
+                const louver = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.03, 0.08), f40BlackM);
+                louver.position.set(0, 1.16 - sl * 0.045, 0.72 + sl * 0.18);
+                wrap.add(louver);
+              }
+
+              // 3) Full-Width Black Rear Mesh Grille + Outer Amber & Inner Red Round F40 Taillights + Yellow 'F40 FNB' Plate!
+              const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.34, 0.08), f40BlackM);
+              rearMesh.position.set(0, 0.72, 2.27); wrap.add(rearMesh);
+              [[-0.76, f40TailAmber], [-0.52, f40TailRed], [0.52, f40TailRed], [0.76, f40TailAmber]].forEach(([tx, tMat]) => {
+                const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 18), tMat);
+                tl.rotation.x = Math.PI / 2;
+                tl.position.set(tx, 0.72, 2.31); wrap.add(tl);
+              });
+              // Yellow UK-style 'F40 FNB' License Plate centered between taillights
+              const lpCanvas = document.createElement('canvas');
+              lpCanvas.width = 256; lpCanvas.height = 64;
+              const lpg = lpCanvas.getContext('2d');
+              lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
+              lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
+              lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
+              lpg.fillText('F40 FNB', 128, 35);
+              const lpTex = new THREE.CanvasTexture(lpCanvas);
+              const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.16), new THREE.MeshBasicMaterial({ map: lpTex }));
+              lpMesh.position.set(0, 0.72, 2.33); wrap.add(lpMesh);
+
+              // 4) 4 Vertical Side Fender Vent Slots behind each rear wheel + Triple Central Round Exhausts!
+              [-1.01, 1.01].forEach(sx => {
+                for (let v = 0; v < 4; v++) {
+                  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.05), f40BlackM);
+                  slot.position.set(sx, 0.64, 1.78 + v * 0.11); wrap.add(slot);
+                }
+              });
+              [-0.14, 0, 0.14].forEach(ex => {
+                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), f40Chrome);
+                pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.30); wrap.add(pipe);
+              });
+
+              // 5) Wide matte-black carbon LM front splitter + corner endplates + center hood NACA duct
               const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.05, 0.52), cCarb);
               fSplit.position.set(0, 0.16, -2.18); fSplit.castShadow = true; wrap.add(fSplit);
               [-1.06, 1.06].forEach(ex => {
                 const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.30, 0.40), cCarb);
                 ep.position.set(ex, 0.29, -2.16); ep.rotation.z = ex < 0 ? 0.14 : -0.14; wrap.add(ep);
               });
-              // Center hood triangular NACA duct
-              const naca = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.24), new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.9 }));
+              const naca = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.24), f40BlackM);
               naca.position.set(0, 0.72, -1.72); naca.rotation.x = 0.22; wrap.add(naca);
             } else if (spec.style === 8 || spec.style === 9 || spec.style === 3) {
               // GT Track / Active Swan-Neck Rear Wing
