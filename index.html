@@ -17579,7 +17579,7 @@
     // =========================================================================
     const car3DContainer = document.getElementById('car3DContainer');
     const FH6_CARS = [
-      { name: 'Ferrari F40 GT',   col: '#d90429', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, plate: 'F40-GT-LM' },
+      { name: 'Ferrari F40 GT',   col: '#d90429', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM' },
       { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, plate: 'F1-SF24' },
       { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, plate: 'CYBR-TRK' },
       { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, plate: 'AMG-G63-P' },
@@ -18829,10 +18829,14 @@
         f40Tunnel.position.set(0, 0.56, 0.02); grp.add(f40Tunnel);
         const gatePlate = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 0.15), titaniumMat);
         gatePlate.position.set(0, 0.66, -0.14); grp.add(gatePlate);
+        const f40ShifterPivot = new THREE.Group();
+        f40ShifterPivot.position.set(0, 0.66, -0.14);
         const shiftStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.22, 8), titaniumMat);
-        shiftStalk.position.set(0, 0.76, -0.14); grp.add(shiftStalk);
+        shiftStalk.position.set(0, 0.11, 0); f40ShifterPivot.add(shiftStalk);
         const shiftKnob = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), f40Black);
-        shiftKnob.position.set(0, 0.88, -0.14); grp.add(shiftKnob);
+        shiftKnob.position.set(0, 0.22, 0); f40ShifterPivot.add(shiftKnob);
+        grp.add(f40ShifterPivot);
+        if (typeof c3 !== 'undefined') c3.f40Shifter = f40ShifterPivot;
         // Black Handbrake Lever behind shifter
         const hbLever = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.22, 8), f40Black);
         hbLever.rotation.x = -0.55; hbLever.position.set(0, 0.70, 0.16); grp.add(hbLever);
@@ -19616,14 +19620,25 @@
       bindHoldTouch('btnCarTouchRight', 'right');
       bindHoldTouch('btnCarTouchGas', 'up');
       bindHoldTouch('btnCarTouchBrake', 'down');
+      const updateShifterPose = (gVal) => {
+        if (!c3.f40Shifter) return;
+        // Authentic Ferrari F40 dog-leg 5-speed + Reverse H-gate positions!
+        const poses = { '-1': [-0.18, -0.18], '1': [-0.18, 0.18], '2': [0, -0.18], '3': [0, 0.18], '4': [0.18, -0.18], '5': [0.18, 0.18] };
+        const p = poses[String(gVal)] || [0, 0];
+        c3.f40Shifter.rotation.z = -p[0];
+        c3.f40Shifter.rotation.x = p[1];
+      };
       const shiftGear = (delta) => {
+        const curSpec = FH6_CARS[c3.carIdx % FH6_CARS.length] || {};
+        const maxG = curSpec.gears || 6;
         let nextG = c3.gear + delta;
         if (nextG === 0) nextG = delta > 0 ? 1 : -1;
-        nextG = Math.max(-1, Math.min(6, nextG));
+        nextG = Math.max(-1, Math.min(maxG, nextG));
         if (nextG !== c3.gear) {
           c3.gear = nextG;
           const grEl = document.getElementById('car3DGearVal');
           if (grEl) grEl.textContent = c3.gear === -1 ? 'R' : String(c3.gear);
+          updateShifterPose(c3.gear);
           if (typeof playSFX === 'function') playSFX('eat');
         }
       };
@@ -19923,12 +19938,20 @@
       const keySteer = (miniKeys.left ? 1 : 0) - (miniKeys.right ? 1 : 0);
       const steerInput = keySteer !== 0 ? keySteer : -(miniKeys.joyX || 0);
 
-      const gearTops = [55, 105, 155, 210, 265, spec.maxKmh];
+      const maxGears = spec.gears || 6;
+      if (c3.gear > maxGears) {
+        c3.gear = maxGears;
+        const grEl = document.getElementById('car3DGearVal');
+        if (grEl) grEl.textContent = String(c3.gear);
+      }
+      const gearTops = maxGears === 5
+        ? [82, 138, 198, 262, spec.maxKmh]
+        : [55, 105, 155, 210, 265, spec.maxKmh];
       if (gas) {
         if (c3.gear === -1) {
           c3.kmh = Math.max(-65, c3.kmh - 1.4);
         } else if (c3.gear >= 1) {
-          const gCap = gearTops[Math.min(5, c3.gear - 1)];
+          const gCap = gearTops[Math.min(gearTops.length - 1, c3.gear - 1)];
           if (c3.kmh < gCap) {
             const acc = Math.max(0.45, spec.accel - (c3.kmh / (spec.maxKmh + 40)));
             c3.kmh = Math.min(gCap, c3.kmh + acc);
