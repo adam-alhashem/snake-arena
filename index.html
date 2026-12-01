@@ -17580,6 +17580,7 @@
     const car3DContainer = document.getElementById('car3DContainer');
     const FH6_CARS = [
       { name: 'Ferrari F40 GT',   col: '#d90429', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM' },
+      { name: 'F40 Competizione', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 367, accel: 2.42, style: 14, gears: 5, plate: 'F40-COMP' },
       { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, plate: 'F1-SF24' },
       { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, plate: 'CYBR-TRK' },
       { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, plate: 'AMG-G63-P' },
@@ -18559,7 +18560,7 @@
       const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlR.position.set(0.68, 0.52, -2.28); grp.add(hlR);
       const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
       const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#78350f' });
-      if (modelIdx !== 13) {
+      if (modelIdx !== 13 && modelIdx !== 14) {
         if (mIdx === 0 || mIdx === 1) {
           [-0.70, -0.42, 0.42, 0.70].forEach(tx => {
             const ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.032, 8, 18), brakeLightMat);
@@ -18726,7 +18727,8 @@
         // Central Trapezoidal Exhaust
         const trapEx = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.14), titaniumMat);
         trapEx.position.set(0, 0.68, 2.38); grp.add(trapEx);
-      } else if (modelIdx === 13) {
+      } else if (modelIdx === 13 || modelIdx === 14) {
+        const isComp = (modelIdx === 14);
         // FERRARI F40 GT / F40 FNB (exact flush kit on proven hollow-cockpit beveled supercar chassis!)
         const f40Red = paint;
         const f40Black = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.85 });
@@ -18763,7 +18765,7 @@
         lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
         lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
         lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
-        lpg.fillText('F40 FNB', 128, 35);
+        lpg.fillStyle = isComp ? '#f8fafc' : '#facc15'; lpg.fillRect(0, 0, 256, 64); lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58); lpg.fillStyle = '#111827'; lpg.fillText(isComp ? 'F40 COMP' : 'F40 FNB', 128, 35);
         const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
         lpMesh.position.set(0, 0.62, 2.34); grp.add(lpMesh);
 
@@ -18772,9 +18774,22 @@
           const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 14), titaniumMat);
           pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.31); grp.add(pipe);
         });
+        // Visible Red Twin-Turbo V8 Engine Intake Plenums under the Vented Rear Deck!
+        const v8Red = new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.45, roughness: 0.35 });
+        [-0.22, 0.22].forEach(vx => {
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.78), v8Red);
+          bank.position.set(vx, 0.88, 1.32); grp.add(bank);
+        });
         for (let lv = 0; lv < 6; lv++) {
           const slat = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.02, 0.06), f40Black);
           slat.position.set(0, 1.06 - lv * 0.032, 0.96 + lv * 0.15); grp.add(slat);
+        }
+        // Dark Matte-Black Competition OZ Wheels on F40 Competizione!
+        if (isComp && Array.isArray(wheels)) {
+          const compRimMat = new THREE.MeshStandardMaterial({ color: '#18181b', metalness: 0.65, roughness: 0.35 });
+          wheels.forEach(w => {
+            w.children.forEach((ch, ci) => { if (ci > 0) ch.material = compRimMat; });
+          });
         }
         [-1.045, 1.045].forEach(sx => {
           const shield = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.10), f40Scud);
