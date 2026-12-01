@@ -18794,6 +18794,64 @@
         naca.position.set(0, 0.70, -1.78); naca.rotation.x = 0.14; grp.add(naca);
         const crest = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 0.13), f40Scud);
         crest.position.set(0, 0.64, -2.12); crest.rotation.x = 0.18; grp.add(crest);
+
+        // 5) EXACT FERRARI F40 COCKPIT INTERIOR (FROM USER'S INTERIOR PHOTO — visible in Cam: Cockpit!)
+        const feltGrey = new THREE.MeshStandardMaterial({ color: '#44444c', roughness: 0.96, metalness: 0.02 });
+        const seatScarlet = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.85 });
+        const gaugeRed = new THREE.MeshBasicMaterial({ color: '#dc2626' });
+        const kevlarMat = new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.55, metalness: 0.35 });
+
+        // Charcoal-Grey Felt Dashboard + Raised Instrument Binnacle
+        const f40Dash = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.24, 0.42), feltGrey);
+        f40Dash.position.set(0, 0.82, -0.56); grp.add(f40Dash);
+        const f40Binnacle = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.28), feltGrey);
+        f40Binnacle.position.set(-0.34, 0.96, -0.58); grp.add(f40Binnacle);
+
+        // Red-Backlit Analog Gauges (2 main dials + 3 small center dash gauges!)
+        [-0.44, -0.24].forEach(gx => {
+          const dial = new THREE.Mesh(new THREE.CircleGeometry(0.055, 16), gaugeRed);
+          dial.position.set(gx, 0.93, -0.43); grp.add(dial);
+        });
+        [0.02, 0.13, 0.24].forEach(gx => {
+          const smDial = new THREE.Mesh(new THREE.CircleGeometry(0.036, 14), gaugeRed);
+          smDial.position.set(gx, 0.84, -0.345); grp.add(smDial);
+        });
+
+        // Yellow Circular Ferrari Horn Crest right in the center of the 3-spoke MOMO Steering Wheel!
+        if (steeringWheel) {
+          const hornBtn = new THREE.Mesh(new THREE.CircleGeometry(0.042, 16), f40Scud);
+          hornBtn.position.set(0, 0, 0.028);
+          steeringWheel.add(hornBtn);
+        }
+
+        // Narrow Grey Felt Center Tunnel + Iconic Chrome Open-Gate Manual Shifter Plate + Tall Chrome Stalk + Black Knob!
+        const f40Tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 1.15), feltGrey);
+        f40Tunnel.position.set(0, 0.56, 0.02); grp.add(f40Tunnel);
+        const gatePlate = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 0.15), titaniumMat);
+        gatePlate.position.set(0, 0.66, -0.14); grp.add(gatePlate);
+        const shiftStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.22, 8), titaniumMat);
+        shiftStalk.position.set(0, 0.76, -0.14); grp.add(shiftStalk);
+        const shiftKnob = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), f40Black);
+        shiftKnob.position.set(0, 0.88, -0.14); grp.add(shiftKnob);
+        // Black Handbrake Lever behind shifter
+        const hbLever = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.22, 8), f40Black);
+        hbLever.rotation.x = -0.55; hbLever.position.set(0, 0.70, 0.16); grp.add(hbLever);
+
+        // Bright Scarlet Red F40 Racing Bucket Seats (Driver + Passenger) with Carbon-Kevlar Outer Shells!
+        [-0.36, 0.36].forEach(sx => {
+          const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.44), seatScarlet);
+          cushion.position.set(sx, 0.54, 0.10); grp.add(cushion);
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.10), seatScarlet);
+          backrest.position.set(sx, 0.80, 0.30); backrest.rotation.x = -0.20; grp.add(backrest);
+          const shell = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.04), kevlarMat);
+          shell.position.set(sx, 0.80, 0.35); shell.rotation.x = -0.20; grp.add(shell);
+        });
+
+        // 3 Drilled Silver Aluminum Racing Pedals in the Driver Footwell!
+        [-0.48, -0.36, -0.24].forEach(px => {
+          const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.11, 0.02), titaniumMat);
+          pedal.position.set(px, 0.56, -0.58); pedal.rotation.x = 0.28; grp.add(pedal);
+        });
       }
 
       return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
