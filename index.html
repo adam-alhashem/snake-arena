@@ -18195,19 +18195,19 @@
       splitter.position.set(0, 0.22, -2.02); grp.add(splitter);
       const grille = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.22, 0.08), dark);
       grille.position.set(0, 0.36, -2.17); grp.add(grille);
-      const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.18, 0.22), dark);
-      diffuser.position.set(0, 0.26, 2.14); grp.add(diffuser);
-      // Dual chrome exhaust tips
-      const exL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 10), chrome);
-      exL.rotation.x = Math.PI / 2; exL.position.set(-0.56, 0.26, 2.22); grp.add(exL);
-      const exR = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 10), chrome);
-      exR.rotation.x = Math.PI / 2; exR.position.set(0.56, 0.26, 2.22); grp.add(exR);
-      // Crisp French/Paris Rear License Plate (FR 75) with Car Model Tag!
       const mIdx = (typeof modelIdx === 'number') ? modelIdx : 0;
-      const plateTags = ['F-488-GT', 'GT-R35-75', 'LB-610-FR', 'GT3-911-P', 'GR-90-PAR'];
-      const plateTex = makeParisPlateTexture(plateTags[mIdx % plateTags.length]);
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.15), new THREE.MeshBasicMaterial({ map: plateTex }));
-      plate.position.set(0, 0.38, 2.275); grp.add(plate);
+      if (modelIdx !== 13 && modelIdx !== 14) {
+        const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.18, 0.22), dark);
+        diffuser.position.set(0, 0.26, 2.14); grp.add(diffuser);
+        const exL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 10), chrome);
+        exL.rotation.x = Math.PI / 2; exL.position.set(-0.56, 0.26, 2.22); grp.add(exL);
+        const exR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 10), chrome);
+        exR.rotation.x = Math.PI / 2; exR.position.set(0.56, 0.26, 2.22); grp.add(exR);
+        const plateTags = ['F-488-GT', 'GT-R35-75', 'LB-610-FR', 'GT3-911-P', 'GR-90-PAR'];
+        const plateTex = makeParisPlateTexture(plateTags[mIdx % plateTags.length]);
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.15), new THREE.MeshBasicMaterial({ map: plateTex }));
+        plate.position.set(0, 0.38, 2.275); grp.add(plate);
+      }
 
       // Real-Life Brand Logo Emblems mounted 100% FLUSH on the front bumper & rear trunk (zero floating!)
       const badgeTex = makeCarBadgeTexture(mIdx);
@@ -18735,12 +18735,16 @@
         const f40Amber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
         const f40Scud = new THREE.MeshBasicMaterial({ color: '#facc15' });
 
-        // 1) Swept-Back Integrated ALL-RED F40 Rear Wing (100% FLUSH on rear fenders z = 1.60..2.28!)
+        // 0) SOLID SQUARED-OFF F40 REAR TAIL & FULL RED LOWER BUMPER (exact real-life F40 shape, zero gap!)
+        const f40TailBlock = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.64, 0.56), f40Red);
+        f40TailBlock.position.set(0, 0.56, 2.02); f40TailBlock.castShadow = true; f40TailBlock.receiveShadow = true; grp.add(f40TailBlock);
+
+        // 1) Swept-Back Integrated ALL-RED F40 Rear Wing (flush into top of squared-off F40 fenders!)
         const upShape = new THREE.Shape();
-        upShape.moveTo(1.60, 0.80);
-        upShape.lineTo(2.28, 0.80);
-        upShape.lineTo(2.24, 1.38);
-        upShape.lineTo(1.90, 1.38);
+        upShape.moveTo(1.64, 0.86);
+        upShape.lineTo(2.30, 0.86);
+        upShape.lineTo(2.26, 1.40);
+        upShape.lineTo(1.92, 1.40);
         upShape.closePath();
         const upGeo = new THREE.ExtrudeGeometry(upShape, { depth: 0.09, bevelEnabled: false });
         upGeo.translate(0, 0, -0.045);
@@ -18749,18 +18753,16 @@
           up.rotation.y = -Math.PI / 2;
           up.castShadow = true; grp.add(up);
         });
-        const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.07, 0.38), f40Red);
-        topWing.position.set(0, 1.36, 2.07); topWing.castShadow = true; grp.add(topWing);
+        const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.075, 0.38), f40Red);
+        topWing.position.set(0, 1.38, 2.09); topWing.castShadow = true; grp.add(topWing);
 
-        // 2) 100% FLUSH Black Rear Mesh Grille + Outer Amber & Inner Red Round F40 Lights + Yellow 'F40 FNB' Plate!
-        const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.30, 0.05), f40Black);
-        rearMesh.position.set(0, 0.62, 2.30); grp.add(rearMesh);
-        // Rear F40 4 round lights: outer left = blinkerLMat (F), outer right = blinkerRMat (G), inner = red taillights!
-        [[-0.76, blinkerLMat], [-0.52, ledRedMat], [0.52, ledRedMat], [0.76, blinkerRMat]].forEach(([tx, tMat]) => {
-          const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 20), tMat);
-          tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.62, 2.33); grp.add(tl);
+        // 2) Exact Real-Life F40 Rear Fascia: Full-Width Black Mesh Grille + Thin Red Top Border + 4 Big Round Lights + Yellow 'F40 FNB' Plate!
+        const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.28, 0.03), f40Black);
+        rearMesh.position.set(0, 0.69, 2.305); grp.add(rearMesh);
+        [[-0.78, blinkerLMat], [-0.54, ledRedMat], [0.54, ledRedMat], [0.78, blinkerRMat]].forEach(([tx, tMat]) => {
+          const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 22), tMat);
+          tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.69, 2.325); grp.add(tl);
         });
-        // Front F40 yellow turn-signal spots right in the headlight corners (flashes bright yellow on F / G!)
         const f40FrontSigL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.09), blinkerLMat);
         f40FrontSigL.position.set(-0.88, 0.52, -2.30); grp.add(f40FrontSigL);
         const f40FrontSigR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.09), blinkerRMat);
@@ -18768,17 +18770,19 @@
         const lpC = document.createElement('canvas');
         lpC.width = 256; lpC.height = 64;
         const lpg = lpC.getContext('2d');
-        lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
+        lpg.fillStyle = isComp ? '#f8fafc' : '#facc15'; lpg.fillRect(0, 0, 256, 64);
         lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
         lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
-        lpg.fillStyle = isComp ? '#f8fafc' : '#facc15'; lpg.fillRect(0, 0, 256, 64); lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58); lpg.fillStyle = '#111827'; lpg.fillText(isComp ? 'F40 COMP' : 'F40 FNB', 128, 35);
-        const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
-        lpMesh.position.set(0, 0.62, 2.34); grp.add(lpMesh);
+        lpg.fillText(isComp ? 'F40 COMP' : 'F40 FNB', 128, 35);
+        const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
+        lpMesh.position.set(0, 0.69, 2.33); grp.add(lpMesh);
 
-        // 3) Triple Central Chrome Exhausts + Slotted Rear Deck Louvers + Yellow Scuderia Fender Shields + 4 Side Gills!
-        [-0.14, 0, 0.14].forEach(ex => {
-          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 14), titaniumMat);
-          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.31); grp.add(pipe);
+        // 3) Small Black Center Exhaust Cutout + Triple Central Chrome Exhausts tucked into the solid red lower rear bumper!
+        const exCutout = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.04), f40Black);
+        exCutout.position.set(0, 0.33, 2.305); grp.add(exCutout);
+        [-0.12, 0, 0.12].forEach(ex => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.10, 14), titaniumMat);
+          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.33, 2.33); grp.add(pipe);
         });
         // Visible Red Twin-Turbo V8 Engine Intake Plenums under the Vented Rear Deck!
         const v8Red = new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.45, roughness: 0.35 });
