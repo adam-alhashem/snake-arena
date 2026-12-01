@@ -18382,7 +18382,7 @@
       // =========================================================================
       // BESPOKE REAL-WORLD SILHOUETTES: G-WAGON (10), CYBERTRUCK (11), F1 SF-24 (12)
       // =========================================================================
-      if (modelIdx === 10 || modelIdx === 11 || modelIdx === 12 || modelIdx === 13) {
+      if (modelIdx === 10 || modelIdx === 11 || modelIdx === 12) {
         const wheels = [];
         const brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
         const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#451a03' });
@@ -18572,193 +18572,6 @@
             rimRing.rotation.y = Math.PI / 2;
             wGrp.add(tire, cover, rimRing); wGrp.position.set(wx, wy, wz); grp.add(wGrp); wheels.push(wGrp);
           });
-        } else if (modelIdx === 13) {
-          // =========================================================================
-          // SCULPTED 3D FERRARI F40 (EXACT MATCH TO USER'S FRONT & REAR F40 FNB PHOTOS!)
-          // Proper wide muscular F40 fenders + narrower glass greenhouse + flush flat rear!
-          // =========================================================================
-          const f40Red = (typeof THREE.MeshPhysicalMaterial === 'function')
-            ? new THREE.MeshPhysicalMaterial({ color: '#d90429', metalness: 0.22, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05 })
-            : new THREE.MeshStandardMaterial({ color: '#d90429', metalness: 0.25, roughness: 0.16 });
-          const f40Black = new THREE.MeshStandardMaterial({ color: '#0a0a0c', roughness: 0.85 });
-          const f40Carbon = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.42, metalness: 0.35 });
-          const f40Glass = new THREE.MeshPhysicalMaterial({ color: '#0f172a', metalness: 0.2, roughness: 0.06, transparent: true, opacity: 0.52 });
-          const f40Amber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
-          const f40TailR = new THREE.MeshBasicMaterial({ color: '#dc2626' });
-          const f40Silver = new THREE.MeshStandardMaterial({ color: '#e2e8f0', map: _cachedCarRimTex, metalness: 0.9, roughness: 0.18 });
-          const f40Seat = new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.75 });
-
-          // 1) Lower Wide Muscular F40 Body Tub (2.02m wide, low wedge nose to squared-off flat F40 tail!)
-          const lowerProfile = new THREE.Shape();
-          lowerProfile.moveTo(-2.34, 0.22); // front lip
-          lowerProfile.lineTo(-2.32, 0.54); // front bumper
-          lowerProfile.lineTo(-2.08, 0.64); // front hood nose
-          lowerProfile.lineTo(-0.85, 0.86); // hood up to windshield
-          lowerProfile.lineTo(2.28, 0.90);  // flat muscular F40 shoulder line all the way to the tail!
-          lowerProfile.lineTo(2.30, 0.26);  // clean vertical squared-off F40 rear face!
-          lowerProfile.closePath();
-          const lowerGeo = new THREE.ExtrudeGeometry(lowerProfile, { depth: 2.02, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2 });
-          lowerGeo.translate(0, 0, -1.01);
-          const lowerBody = new THREE.Mesh(lowerGeo, f40Red);
-          lowerBody.rotation.y = -Math.PI / 2;
-          lowerBody.castShadow = true; lowerBody.receiveShadow = true;
-          grp.add(lowerBody);
-
-          // 2) Smooth Curved F40 Teardrop Greenhouse Cabin (exact side-view silhouette!)
-          const cabinShape = new THREE.Shape();
-          cabinShape.moveTo(-1.05, 0.84);
-          cabinShape.quadraticCurveTo(-0.42, 1.28, 0.25, 1.26); // sleek curved F40 roof arch!
-          cabinShape.lineTo(1.55, 0.90); // smooth fastback slope down to rear deck
-          cabinShape.lineTo(-1.05, 0.84);
-          cabinShape.closePath();
-          const cabinGeo = new THREE.ExtrudeGeometry(cabinShape, { depth: 1.44, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2 });
-          cabinGeo.translate(0, 0, -0.72);
-          const cabinMesh = new THREE.Mesh(cabinGeo, f40Red);
-          cabinMesh.rotation.y = -Math.PI / 2;
-          cabinMesh.castShadow = true;
-          grp.add(cabinMesh);
-          // Flush Tinted Windshield + Curved Side Door & Quarter Windows + Red Mirrors + Yellow Scuderia Fender Shields!
-          const fWind = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.03, 0.88), f40Glass);
-          fWind.position.set(0, 1.06, -0.66); fWind.rotation.x = 0.48; grp.add(fWind);
-          [-0.76, 0.76].forEach(px => {
-            const sWin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.30, 1.22), f40Glass);
-            sWin.position.set(px, 1.03, 0.12); grp.add(sWin);
-            // Red F40 door mirrors
-            const mir = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.16), f40Red);
-            mir.position.set(px < 0 ? -1.10 : 1.10, 0.94, -0.58); grp.add(mir);
-          });
-          // Yellow Scuderia Ferrari Fender Shields behind front wheels!
-          const scudMat = new THREE.MeshBasicMaterial({ color: '#facc15' });
-          [-1.055, 1.055].forEach(sx => {
-            const shield = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.13, 0.11), scudMat);
-            shield.position.set(sx, 0.78, -0.92); grp.add(shield);
-            // Upper beltline side air scoop behind door window!
-            const upScoop = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.56), f40Black);
-            upScoop.position.set(sx, 0.78, 0.72); grp.add(upScoop);
-          });
-          [-0.34, 0.34].forEach(rx => {
-            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.46, 0.18), f40Seat);
-            seat.position.set(rx, 0.96, 0.24); seat.rotation.x = -0.18; grp.add(seat);
-          });
-
-          // 3) Sloping Clear Lexan Louvered Rear Engine Window (flush between the two red rear fenders!)
-          const engGlass = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.04, 1.38), f40Glass);
-          engGlass.position.set(0, 1.06, 1.18); engGlass.rotation.x = -0.22; grp.add(engGlass);
-          for (let lv = 0; lv < 7; lv++) {
-            const slat = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.025, 0.07), f40Black);
-            slat.position.set(0, 1.18 - lv * 0.042, 0.68 + lv * 0.17);
-            grp.add(slat);
-          }
-
-          // 4) Iconic ALL-RED Swept-Back F40 Rear Wing (exact side-view tapered upright profile!)
-          const upShape = new THREE.Shape();
-          upShape.moveTo(1.55, 0.86);
-          upShape.lineTo(2.30, 0.86);
-          upShape.lineTo(2.26, 1.44);
-          upShape.lineTo(1.88, 1.44);
-          upShape.closePath();
-          const upGeo = new THREE.ExtrudeGeometry(upShape, { depth: 0.09, bevelEnabled: false });
-          upGeo.translate(0, 0, -0.045);
-          [-0.99, 0.99].forEach(wx => {
-            const up = new THREE.Mesh(upGeo, f40Red);
-            up.rotation.y = -Math.PI / 2;
-            up.position.set(wx, 0, 0);
-            up.castShadow = true; grp.add(up);
-          });
-          const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.075, 0.42), f40Red);
-          topWing.position.set(0, 1.41, 2.07); topWing.castShadow = true; grp.add(topWing);
-
-          // 5) Exact Flush Flat F40 Rear Fascia (Black Mesh Grille + Outer Amber & Inner Red Round Lights + Yellow 'F40 FNB' Plate + Triple Exhausts!)
-          const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.32, 0.05), f40Black);
-          rearMesh.position.set(0, 0.68, 2.33); grp.add(rearMesh);
-          [[-0.78, f40Amber], [-0.54, f40TailR], [0.54, f40TailR], [0.78, f40Amber]].forEach(([tx, tMat]) => {
-            const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.05, 20), tMat);
-            tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.68, 2.36); grp.add(tl);
-          });
-          const lpC = document.createElement('canvas');
-          lpC.width = 256; lpC.height = 64;
-          const lpg = lpC.getContext('2d');
-          lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
-          lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
-          lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
-          lpg.fillText('F40 FNB', 128, 35);
-          const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
-          lpMesh.position.set(0, 0.68, 2.37); grp.add(lpMesh);
-          // Triple Central Round Exhausts + Rear Lower Cutout
-          const exCut = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.06), f40Black);
-          exCut.position.set(0, 0.34, 2.33); grp.add(exCut);
-          [-0.14, 0, 0.14].forEach(ex => {
-            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.14, 14), chrome);
-            pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.36); grp.add(pipe);
-          });
-          // 4 Vertical Side Fender Vent Slots behind each rear wheel + black side beltline crease
-          [-1.05, 1.05].forEach(sx => {
-            const crease = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 3.8), f40Black);
-            crease.position.set(sx, 0.64, 0.0); grp.add(crease);
-            const sideNaca = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.78), f40Black);
-            sideNaca.position.set(sx, 0.52, 0.85); grp.add(sideNaca);
-            for (let v = 0; v < 4; v++) {
-              const gill = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.045), f40Black);
-              gill.position.set(sx, 0.62, 1.82 + v * 0.11); grp.add(gill);
-            }
-          });
-
-          // 6) Exact Front End from User's First Photo: Carbon LM Splitter, Twin Covered Headlights, NACA Duct, Yellow Ferrari Badge!
-          const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.05, 0.50), f40Carbon);
-          fSplit.position.set(0, 0.19, -2.24); grp.add(fSplit);
-          [-1.06, 1.06].forEach(ex => {
-            const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.30, 0.38), f40Carbon);
-            ep.position.set(ex, 0.32, -2.24); ep.rotation.z = ex < 0 ? 0.14 : -0.14; grp.add(ep);
-          });
-          const fGrille = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.22, 0.08), f40Black);
-          fGrille.position.set(0, 0.38, -2.35); grp.add(fGrille);
-          [-0.82, 0.82].forEach(dx => {
-            const dBox = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.18, 0.08), f40Black);
-            dBox.position.set(dx, 0.38, -2.34); grp.add(dBox);
-          });
-          [-0.76, 0.76].forEach(hx => {
-            const hBox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.48), f40Black);
-            hBox.position.set(hx, 0.66, -2.02); hBox.rotation.x = 0.18; grp.add(hBox);
-            [-0.10, 0.10].forEach(ox => {
-              const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 14), headMat);
-              bulb.rotation.x = Math.PI / 2; bulb.position.set(hx + ox, 0.66, -2.14); grp.add(bulb);
-            });
-            const cov = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.50), f40Glass);
-            cov.position.set(hx, 0.70, -2.02); cov.rotation.x = 0.18; grp.add(cov);
-          });
-          const naca = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.24), f40Black);
-          naca.position.set(0, 0.73, -1.78); naca.rotation.x = 0.18; grp.add(naca);
-          const hoodVent = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.05, 0.42), f40Black);
-          hoodVent.position.set(0, 0.84, -1.16); hoodVent.rotation.x = 0.16; grp.add(hoodVent);
-          const badge = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 0.13), new THREE.MeshBasicMaterial({ color: '#facc15' }));
-          badge.position.set(0, 0.68, -2.08); badge.rotation.x = 0.18; grp.add(badge);
-
-          steeringWheel.position.set(-0.34, 0.88, -0.34); grp.add(steeringWheel);
-          if (driverAvatar) { driverAvatar.position.set(-0.34, 0.36, 0.10); grp.add(driverAvatar); }
-
-          // Deep-Dish 5-Spoke Silver Star Speedline F40 Wheels!
-          const dishMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', metalness: 0.92, roughness: 0.14 });
-          const starMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.22 });
-          [[-1.02, 0.37, -1.46], [1.02, 0.37, -1.46], [-1.04, 0.39, 1.44], [1.04, 0.39, 1.44]].forEach(([wx, wy, wz], wi) => {
-            const wGrp = new THREE.Group();
-            const rad = wi >= 2 ? 0.39 : 0.37;
-            const sign = wx < 0 ? -1 : 1;
-            const tire = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.34, 24), wheelMat);
-            tire.rotation.z = Math.PI / 2; tire.castShadow = true;
-            const rimBarrel = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.72, 0.045, 8, 22), dishMat);
-            rimBarrel.rotation.y = Math.PI / 2; rimBarrel.position.x = sign * 0.16;
-            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.36, 12), dark);
-            hub.rotation.z = Math.PI / 2;
-            wGrp.add(tire, rimBarrel, hub);
-            for (let sp = 0; sp < 5; sp++) {
-              const ang = (sp / 5) * Math.PI * 2;
-              const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.04, rad * 0.68, 0.075), starMat);
-              spoke.position.set(sign * 0.14, Math.cos(ang) * rad * 0.34, Math.sin(ang) * rad * 0.34);
-              spoke.rotation.x = ang;
-              wGrp.add(spoke);
-            }
-            wGrp.position.set(wx, wy, wz); grp.add(wGrp); wheels.push(wGrp);
-          });
         }
 
         return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
@@ -18911,6 +18724,76 @@
         // Central Trapezoidal Exhaust
         const trapEx = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.14), titaniumMat);
         trapEx.position.set(0, 0.68, 2.38); grp.add(trapEx);
+      } else if (modelIdx === 13) {
+        // FERRARI F40 GT / F40 FNB (exact flush kit on proven hollow-cockpit beveled supercar chassis!)
+        const f40Red = paint;
+        const f40Black = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.85 });
+        const f40Amber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
+        const f40Scud = new THREE.MeshBasicMaterial({ color: '#facc15' });
+
+        // 1) Swept-Back Integrated ALL-RED F40 Rear Wing (exact side-view tapered upright profile!)
+        const upShape = new THREE.Shape();
+        upShape.moveTo(1.62, 0.84);
+        upShape.lineTo(2.34, 0.84);
+        upShape.lineTo(2.30, 1.40);
+        upShape.lineTo(1.94, 1.40);
+        upShape.closePath();
+        const upGeo = new THREE.ExtrudeGeometry(upShape, { depth: 0.09, bevelEnabled: false });
+        upGeo.translate(0, 0, -0.045);
+        [-0.98, 0.98].forEach(wx => {
+          const up = new THREE.Mesh(upGeo, f40Red);
+          up.rotation.y = -Math.PI / 2;
+          up.castShadow = true; grp.add(up);
+        });
+        const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.075, 0.40), f40Red);
+        topWing.position.set(0, 1.38, 2.12); topWing.castShadow = true; grp.add(topWing);
+
+        // 2) Flush Black Rear Mesh Grille + Outer Amber & Inner Red Round F40 Lights + Yellow 'F40 FNB' Plate!
+        const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.30, 0.05), f40Black);
+        rearMesh.position.set(0, 0.72, 2.39); grp.add(rearMesh);
+        [[-0.76, f40Amber], [-0.52, ledRedMat], [0.52, ledRedMat], [0.76, f40Amber]].forEach(([tx, tMat]) => {
+          const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 20), tMat);
+          tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.72, 2.42); grp.add(tl);
+        });
+        const lpC = document.createElement('canvas');
+        lpC.width = 256; lpC.height = 64;
+        const lpg = lpC.getContext('2d');
+        lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
+        lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
+        lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
+        lpg.fillText('F40 FNB', 128, 35);
+        const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
+        lpMesh.position.set(0, 0.72, 2.43); grp.add(lpMesh);
+
+        // 3) Triple Central Chrome Exhausts + Slotted Rear Deck Louvers + Yellow Scuderia Fender Shields + 4 Side Gills!
+        [-0.14, 0, 0.14].forEach(ex => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 14), titaniumMat);
+          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.36, 2.40); grp.add(pipe);
+        });
+        for (let lv = 0; lv < 6; lv++) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.02, 0.06), f40Black);
+          slat.position.set(0, 1.06 - lv * 0.032, 0.96 + lv * 0.15); grp.add(slat);
+        }
+        [-1.045, 1.045].forEach(sx => {
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.10), f40Scud);
+          shield.position.set(sx, 0.76, -0.88); grp.add(shield);
+          for (let v = 0; v < 4; v++) {
+            const gill = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.22, 0.04), f40Black);
+            gill.position.set(sx, 0.62, 1.82 + v * 0.10); grp.add(gill);
+          }
+        });
+
+        // 4) Matte-Black Carbon LM Front Splitter + Curved Corner Endplates + Hood NACA Duct + Yellow Ferrari Nose Crest!
+        const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.05, 0.36), carbonMat);
+        fSplit.position.set(0, 0.22, -2.34); grp.add(fSplit);
+        [-1.06, 1.06].forEach(ex => {
+          const ep = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.26, 0.32), carbonMat);
+          ep.position.set(ex, 0.33, -2.32); ep.rotation.z = ex < 0 ? 0.12 : -0.12; grp.add(ep);
+        });
+        const naca = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.22), f40Black);
+        naca.position.set(0, 0.70, -1.78); naca.rotation.x = 0.14; grp.add(naca);
+        const crest = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 0.13), f40Scud);
+        crest.position.set(0, 0.64, -2.12); crest.rotation.x = 0.18; grp.add(crest);
       }
 
       return { grp, wheels, brakeLightMat, steeringWheel, blinkerLMat, blinkerRMat, headMat, headlightBeams, exteriorGlass: [], windshieldMat: wsGlass, driverAvatar };
