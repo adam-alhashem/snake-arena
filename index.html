@@ -18666,7 +18666,12 @@
             seat.position.set(rx, 0.82, 0.22); seat.rotation.x = -0.18; grp.add(seat);
           });
 
-          // Clean wingless rear
+          [-0.98, 0.98].forEach(wx => {
+            const upright = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.56, 0.44), f40Red);
+            upright.position.set(wx, 1.16, 2.08); upright.rotation.x = -0.16; upright.castShadow = true; grp.add(upright);
+          });
+          const f40WingBlade = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.42), f40Red);
+          f40WingBlade.position.set(0, 1.42, 2.14); f40WingBlade.rotation.x = -0.12; f40WingBlade.castShadow = true; grp.add(f40WingBlade);
 
           // Rear Black Mesh Grille + 4 Iconic Round Ferrari F40 Taillights + 3 Central Round Exhausts!
           const rearGrille = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.34, 0.08), f40DarkRecess);
@@ -18931,7 +18936,13 @@
               const f40TailAmber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
               const f40Chrome = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.92, roughness: 0.15 });
 
-              // Clean wingless rear (red rear wing removed)
+              // 1) RECOVERED: Tall ALL-RED Integrated Boxy F40 Rear Wing (up on the back!)
+              [-0.95, 0.95].forEach(wx => {
+                const up = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.62, 0.62), f40RedM);
+                up.position.set(wx, 1.14, 1.98); up.castShadow = true; wrap.add(up);
+              });
+              const redBlade = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.08, 0.44), f40RedM);
+              redBlade.position.set(0, 1.43, 2.06); redBlade.castShadow = true; wrap.add(redBlade);
 
               // 2) Slotted Black Louvered Rear Engine Window Slats!
               for (let sl = 0; sl < 6; sl++) {
@@ -18939,38 +18950,7 @@
                 louver.position.set(0, 1.16 - sl * 0.045, 0.72 + sl * 0.18);
                 wrap.add(louver);
               }
-
-              // 3) Full-Width Black Rear Mesh Grille + Outer Amber & Inner Red Round F40 Taillights + Yellow 'F40 FNB' Plate!
-              const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.34, 0.08), f40BlackM);
-              rearMesh.position.set(0, 0.72, 2.27); wrap.add(rearMesh);
-              [[-0.76, f40TailAmber], [-0.52, f40TailRed], [0.52, f40TailRed], [0.76, f40TailAmber]].forEach(([tx, tMat]) => {
-                const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 18), tMat);
-                tl.rotation.x = Math.PI / 2;
-                tl.position.set(tx, 0.72, 2.31); wrap.add(tl);
-              });
-              // Yellow UK-style 'F40 FNB' License Plate centered between taillights
-              const lpCanvas = document.createElement('canvas');
-              lpCanvas.width = 256; lpCanvas.height = 64;
-              const lpg = lpCanvas.getContext('2d');
-              lpg.fillStyle = '#facc15'; lpg.fillRect(0, 0, 256, 64);
-              lpg.strokeStyle = '#111827'; lpg.lineWidth = 6; lpg.strokeRect(3, 3, 250, 58);
-              lpg.fillStyle = '#111827'; lpg.font = '900 40px system-ui, sans-serif'; lpg.textAlign = 'center'; lpg.textBaseline = 'middle';
-              lpg.fillText('F40 FNB', 128, 35);
-              const lpTex = new THREE.CanvasTexture(lpCanvas);
-              const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.16), new THREE.MeshBasicMaterial({ map: lpTex }));
-              lpMesh.position.set(0, 0.72, 2.33); wrap.add(lpMesh);
-
-              // 4) 4 Vertical Side Fender Vent Slots behind each rear wheel + Triple Central Round Exhausts!
-              [-1.01, 1.01].forEach(sx => {
-                for (let v = 0; v < 4; v++) {
-                  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.05), f40BlackM);
-                  slot.position.set(sx, 0.64, 1.78 + v * 0.11); wrap.add(slot);
-                }
-              });
-              [-0.14, 0, 0.14].forEach(ex => {
-                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), f40Chrome);
-                pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.30); wrap.add(pipe);
-              });
+              // (Lower rear add-on pieces cancelled so the real GLB Ferrari rear stays completely clean!)
 
               // 5) Wide matte-black carbon LM front splitter + corner endplates + center hood NACA duct
               const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.05, 0.52), cCarb);
