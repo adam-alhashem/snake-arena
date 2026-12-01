@@ -18305,56 +18305,66 @@
         }
       }
 
-      // Seamless Gap-Free Greenhouse: trapezoidal side windows + flush front/rear glass matching the exact door & roof edges!
+      // Seamless Gap-Free Curved Greenhouse: curved front windshield + curved teardrop side windows + sleek flat red roof (matching F40 photo!)
       const wsGlass = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 })
-        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-      // 1. Front Windshield (full cabin width 1.76, sealed into hood & roof!)
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.62, 0.02), wsGlass);
-      windshield.position.set(0, 1.01, -0.62); windshield.rotation.x = 0.52; grp.add(windshield);
-      // 2. Rear Window (full cabin width 1.76, sealed into roof & rear deck!)
-      const rearWin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.62, 0.02), wsGlass);
-      rearWin.position.set(0, 1.01, 0.98); rearWin.rotation.x = -0.52; grp.add(rearWin);
-      // 3 & 4. Trapezoidal Left & Right Side Windows filling every corner up to the sloped A-pillars & C-pillars (zero gaps!)
+        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 })
+        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide });
+      // 1. Gently Curved Wraparound Front Windshield (real automotive glass curve!)
+      const wsCurveGeo = new THREE.CylinderGeometry(2.6, 2.6, 0.64, 24, 1, true, Math.PI - 0.34, 0.68);
+      wsCurveGeo.translate(0, 0, 2.6);
+      const windshield = new THREE.Mesh(wsCurveGeo, wsGlass);
+      windshield.position.set(0, 1.01, -0.64);
+      windshield.rotation.x = 0.52;
+      grp.add(windshield);
+      // 2. Gently Curved Fastback Rear Window sloping cleanly into the engine deck
+      const rwCurveGeo = new THREE.CylinderGeometry(2.8, 2.8, 0.64, 24, 1, true, -0.31, 0.62);
+      rwCurveGeo.translate(0, 0, -2.8);
+      const rearWin = new THREE.Mesh(rwCurveGeo, wsGlass);
+      rearWin.position.set(0, 1.01, 0.98);
+      rearWin.rotation.x = -0.52;
+      grp.add(rearWin);
+      // 3 & 4. Smooth Curved Teardrop Side Windows (matching real F40 photo: curved roofline arch + curved rear quarter sweep!)
       const sideWinShape = new THREE.Shape();
       sideWinShape.moveTo(-1.14, 0.74);
-      sideWinShape.lineTo(-0.84, 1.28);
-      sideWinShape.lineTo(0.48, 1.28);
-      sideWinShape.lineTo(0.78, 0.74);
+      sideWinShape.bezierCurveTo(-0.96, 1.08, -0.68, 1.27, -0.32, 1.27);
+      sideWinShape.quadraticCurveTo(0.14, 1.29, 0.48, 1.24);
+      sideWinShape.quadraticCurveTo(0.66, 1.02, 0.78, 0.74);
       sideWinShape.closePath();
-      const sideWinGeo = new THREE.ShapeGeometry(sideWinShape);
+      const sideWinGeo = new THREE.ShapeGeometry(sideWinShape, 20);
       const sideWinL = new THREE.Mesh(sideWinGeo, wsGlass);
       sideWinL.rotation.y = Math.PI / 2;
       sideWinL.position.set(-0.88, 0, 0); grp.add(sideWinL);
       const sideWinR = new THREE.Mesh(sideWinGeo, wsGlass);
       sideWinR.rotation.y = Math.PI / 2;
       sideWinR.position.set(0.88, 0, 0); grp.add(sideWinR);
-      // Top windshield & rear header bars + C-pillars flush with edges
-      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.05, 0.06), dark);
-      wsTopBar.position.set(0, 1.27, -0.47); grp.add(wsTopBar);
-      const rwTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.05, 0.06), dark);
-      rwTopBar.position.set(0, 1.27, 0.84); grp.add(rwTopBar);
+      // Curved sleek black window trim & F40 side window divider bar
+      const winArchPts = [
+        new THREE.Vector3(0, 0.74, 1.14),
+        new THREE.Vector3(0, 1.08, 0.88),
+        new THREE.Vector3(0, 1.26, 0.42),
+        new THREE.Vector3(0, 1.26, -0.46),
+        new THREE.Vector3(0, 0.74, -0.78)
+      ];
+      const winArchCurve = new THREE.CatmullRomCurve3(winArchPts);
+      const winArchGeo = new THREE.TubeGeometry(winArchCurve, 24, 0.024, 8, false);
       [-0.88, 0.88].forEach(px => {
-        const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), dark);
-        cPillar.position.set(px, 1.01, 0.98);
-        cPillar.rotation.x = -0.52;
-        grp.add(cPillar);
-        const roofRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 1.36), dark);
-        roofRail.position.set(px, 1.27, 0.18);
-        grp.add(roofRail);
+        const trimArch = new THREE.Mesh(winArchGeo, dark);
+        trimArch.position.x = px;
+        grp.add(trimArch);
+        // Subtle F40 B-pillar vertical divider inside the curved side window
+        const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.48, 0.035), dark);
+        divBar.position.set(px, 1.00, 0.28);
+        divBar.rotation.x = -0.14;
+        grp.add(divBar);
       });
-      // Curved Aerodynamic Dome Roof (replaces flat square roof block!)
-      const roofShape = new THREE.Shape();
-      roofShape.moveTo(-0.68, 0.0);
-      roofShape.quadraticCurveTo(0.0, 0.11, 0.68, 0.0);
-      roofShape.lineTo(0.64, -0.04);
-      roofShape.quadraticCurveTo(0.0, 0.04, -0.64, -0.04);
-      roofShape.closePath();
-      const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 1.62, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 6, curveSegments: 14 });
-      roofGeo.translate(0, 0, -0.81);
-      const roof = new THREE.Mesh(roofGeo, paint);
-      roof.rotation.y = -Math.PI / 2;
-      roof.position.set(0, 1.25, 0.18); roof.castShadow = true; grp.add(roof);
+      // Top windshield & rear header bars flush with the sleek flat roof
+      const wsTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.04, 0.05), dark);
+      wsTopBar.position.set(0, 1.26, -0.47); grp.add(wsTopBar);
+      const rwTopBar = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.04, 0.05), dark);
+      rwTopBar.position.set(0, 1.26, 0.80); grp.add(rwTopBar);
+      // Sleek, thin, flat red roof flush with the curved windows (NO puffy curved dome on top!)
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.04, 1.26), paint);
+      roof.position.set(0, 1.27, 0.16); roof.castShadow = true; grp.add(roof);
 
       // Sleek Teardrop Aerodynamic Side Mirrors (no boxy squares!)
       [-1.04, 1.04].forEach(mx => {
@@ -18846,16 +18856,9 @@
           up.position.x = wx;
           up.castShadow = true; grp.add(up);
         });
-        const wingBladeShape = new THREE.Shape();
-        wingBladeShape.moveTo(-0.19, 0.0);
-        wingBladeShape.quadraticCurveTo(-0.06, 0.055, 0.19, 0.02);
-        wingBladeShape.quadraticCurveTo(0.0, -0.025, -0.19, 0.0);
-        wingBladeShape.closePath();
-        const wingBladeGeo = new THREE.ExtrudeGeometry(wingBladeShape, { depth: 1.98, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.02, bevelSegments: 5, curveSegments: 12 });
-        wingBladeGeo.translate(0, 0, -0.99);
-        const topWing = new THREE.Mesh(wingBladeGeo, f40Red);
-        topWing.rotation.y = -Math.PI / 2;
-        topWing.position.set(0, 1.37, 2.09); topWing.castShadow = true; grp.add(topWing);
+        // Sleek flat straight-across F40 rear wing blade (matching the real F40 photo!)
+        const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.055, 0.36), f40Red);
+        topWing.position.set(0, 1.38, 2.09); topWing.castShadow = true; grp.add(topWing);
 
         // 2) Exact Real-Life F40 Rear Fascia: Full-Width Black Mesh Grille + Thin Red Top Border + 4 Big Round Lights + Yellow 'F40 FNB' Plate!
         const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.28, 0.03), f40Black);
