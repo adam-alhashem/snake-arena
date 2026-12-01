@@ -5,7 +5,20 @@
   <meta name="viewport"content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Player Platform</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    window.THREE = Object.assign({}, THREE, { GLTFLoader, DRACOLoader });
+  </script>
   <style>
     html, body {
       margin: 0;
@@ -18735,6 +18748,97 @@
       c3.playerCar.position.set(c3.px, 0, c3.pz);
       c3.playerCar.rotation.y = c3.heading;
       c3.scene.add(c3.playerCar);
+
+      // Upgrade all supercars/hypercars (style < 10) with the REAL photorealistic high-poly 3D GLB supercar model!
+      if (typeof spec.style === 'number' && spec.style < 10 && THREE.GLTFLoader && THREE.DRACOLoader) {
+        const expectedIdx = c3.carIdx;
+        const applyRealGLB = (baseGltf) => {
+          if (!c3.scene || c3.carIdx !== expectedIdx) return;
+          try {
+            const clone = baseGltf.scene.clone(true);
+            const bodyPaint = new THREE.MeshPhysicalMaterial({
+              color: new THREE.Color(spec.col),
+              metalness: 0.78,
+              roughness: 0.14,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.05
+            });
+            const detailMat = new THREE.MeshStandardMaterial({ color: spec.stripe || '#111827', metalness: 0.85, roughness: 0.25 });
+            const glassMat = new THREE.MeshPhysicalMaterial({ color: '#0f172a', metalness: 0.2, roughness: 0.05, transmission: 0.75, transparent: true, opacity: 0.65 });
+            const glbWheels = [];
+            clone.traverse((child) => {
+              if (!child.isMesh) return;
+              child.castShadow = true;
+              child.receiveShadow = true;
+              const nm = (child.name || '').toLowerCase();
+              const mName = (child.material && child.material.name ? child.material.name : '').toLowerCase();
+              if (nm.includes('body') || mName.includes('body') || mName.includes('paint')) {
+                child.material = bodyPaint;
+              } else if (mName.includes('glass') || nm.includes('glass') || nm.includes('windshield')) {
+                child.material = glassMat;
+              } else if (mName.includes('rim') || mName.includes('trim')) {
+                child.material = detailMat;
+              }
+            });
+            ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].forEach(wn => {
+              const wObj = clone.getObjectByName(wn);
+              if (wObj) glbWheels.push(wObj);
+            });
+            // Real ferrari.glb faces -Z natively and is ~4.5m long — exact 1:1 scale for our Paris roads!
+            clone.scale.set(1.06, 1.06, 1.06);
+            clone.position.set(0, 0, 0);
+
+            const wrap = new THREE.Group();
+            wrap.add(clone);
+            // Attach bespoke hypercar aero wings/fins onto the real high-poly GLB chassis!
+            const cCarb = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.3, metalness: 0.6 });
+            const cAcc = new THREE.MeshStandardMaterial({ color: spec.stripe || '#f97316', roughness: 0.25, metalness: 0.35 });
+            if (spec.style === 5) {
+              // Jesko Absolut Twin Vertical Fighter-Jet Rear Fins
+              [-0.52, 0.52].forEach(fx => {
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 1.15), cCarb);
+                fin.position.set(fx, 1.02, 1.72); fin.rotation.x = 0.14; fin.castShadow = true; wrap.add(fin);
+                const pin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 1.15), cAcc);
+                pin.position.set(fx, 1.24, 1.72); pin.rotation.x = 0.14; wrap.add(pin);
+              });
+            } else if (spec.style === 8 || spec.style === 9 || spec.style === 3) {
+              // GT Track / Active Swan-Neck Rear Wing
+              const wb = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.06, 0.38), cCarb);
+              wb.position.set(0, 1.18, 2.08); wb.castShadow = true; wrap.add(wb);
+              [-0.48, 0.48].forEach(px => {
+                const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.32, 0.20), cCarb);
+                st.position.set(px, 1.02, 2.02); wrap.add(st);
+              });
+              [-1.03, 1.03].forEach(ex => {
+                const ep = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.46), cAcc);
+                ep.position.set(ex, 1.16, 2.08); wrap.add(ep);
+              });
+            }
+
+            if (c3.playerCar) c3.scene.remove(c3.playerCar);
+            c3.playerCar = wrap;
+            if (glbWheels.length === 4) c3.wheels = glbWheels;
+            c3.playerCar.position.set(c3.px, 0, c3.pz);
+            c3.playerCar.rotation.y = c3.heading;
+            c3.scene.add(c3.playerCar);
+          } catch (e) {}
+        };
+
+        if (window._cachedFerrariGLB) {
+          applyRealGLB(window._cachedFerrariGLB);
+        } else if (!window._loadingFerrariGLB) {
+          window._loadingFerrariGLB = true;
+          const draco = new THREE.DRACOLoader();
+          draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+          const loader = new THREE.GLTFLoader();
+          loader.setDRACOLoader(draco);
+          loader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/ferrari.glb', (gltf) => {
+            window._cachedFerrariGLB = gltf;
+            window._loadingFerrariGLB = false;
+            applyRealGLB(gltf);
+          }, undefined, () => { window._loadingFerrariGLB = false; });
+        }
+      }
       const btnModel = document.getElementById('btnCar3DModel');
       if (btnModel) btnModel.textContent = `Car: ${spec.name}`;
     }
