@@ -17947,8 +17947,8 @@
       if (modelIdx === 10 || modelIdx === 11 || modelIdx === 12) {
         const wheels = [];
         const brakeLightMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
-        const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#3b2f06' });
-        const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#3b2f06' });
+        const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#856404' });
+        const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#856404' });
         const headMat = new THREE.MeshBasicMaterial({ color: '#fef9c3' });
         const headlightBeams = [];
         const wsGlass = new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.85, roughness: 0.12, transparent: true, opacity: 0.42 });
@@ -18558,8 +18558,8 @@
       const headMat = new THREE.MeshBasicMaterial({ color: '#cbd5e1' });
       const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlL.position.set(-0.68, 0.52, -2.28); grp.add(hlL);
       const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.08), headMat); hlR.position.set(0.68, 0.52, -2.28); grp.add(hlR);
-      const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#3b2f06' });
-      const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#3b2f06' });
+      const blinkerLMat = new THREE.MeshBasicMaterial({ color: '#856404' });
+      const blinkerRMat = new THREE.MeshBasicMaterial({ color: '#856404' });
       if (modelIdx !== 13 && modelIdx !== 14) {
         if (mIdx === 0 || mIdx === 1) {
           [-0.70, -0.42, 0.42, 0.70].forEach(tx => {
@@ -20051,8 +20051,8 @@
       const blinkOn = (Math.floor(c3.frame / 16) % 2) === 0;
       const leftActive = c3.blinkSignal === -1 && blinkOn;
       const rightActive = c3.blinkSignal === 1 && blinkOn;
-      if (c3.blinkerL) c3.blinkerL.color.set(leftActive ? '#fef08a' : '#3b2f06');
-      if (c3.blinkerR) c3.blinkerR.color.set(rightActive ? '#fef08a' : '#3b2f06');
+      if (c3.blinkerL) c3.blinkerL.color.set(leftActive ? '#fef08a' : '#856404');
+      if (c3.blinkerR) c3.blinkerR.color.set(rightActive ? '#fef08a' : '#856404');
       const blHud = document.getElementById('car3DBlinkLeftHud');
       const brHud = document.getElementById('car3DBlinkRightHud');
       if (blHud) blHud.className = leftActive ? 'text-[10px] font-black text-emerald-400' : 'text-[10px] font-black text-slate-600';
