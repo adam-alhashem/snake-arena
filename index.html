@@ -18957,11 +18957,16 @@
         const f40Dash = new THREE.Mesh(dashGeo, feltGrey);
         f40Dash.rotation.y = -Math.PI / 2;
         f40Dash.position.set(0, 0.82, -0.56); grp.add(f40Dash);
-        const binnacleGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.46, 16, 1, false, 0, Math.PI);
+        const binnShape = new THREE.Shape();
+        binnShape.moveTo(-0.22, 0);
+        binnShape.quadraticCurveTo(0, 0.11, 0.22, 0);
+        binnShape.lineTo(0.18, -0.01);
+        binnShape.quadraticCurveTo(0, 0.075, -0.18, -0.01);
+        binnShape.closePath();
+        const binnacleGeo = new THREE.ExtrudeGeometry(binnShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 4 });
+        binnacleGeo.translate(0, 0, -0.07);
         const f40Binnacle = new THREE.Mesh(binnacleGeo, feltGrey);
-        f40Binnacle.rotation.z = Math.PI / 2;
-        f40Binnacle.rotation.y = Math.PI / 2;
-        f40Binnacle.position.set(-0.34, 0.91, -0.55); grp.add(f40Binnacle);
+        f40Binnacle.position.set(-0.34, 0.92, -0.51); grp.add(f40Binnacle);
 
         // Red-Backlit Analog Gauges (2 main dials + 3 small center dash gauges!)
         [-0.44, -0.24].forEach(gx => {
