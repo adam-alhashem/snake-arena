@@ -17937,8 +17937,8 @@
         _cachedCarRimTex = loadNanoTex(NANO_BANANA_CAR_RIM_URI, 1, 1);
       }
       const paint = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.66, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.45 })
-        : new THREE.MeshStandardMaterial({ color: bodyCol, map: _cachedCarPaintTex, metalness: 0.72, roughness: 0.16 });
+        ? new THREE.MeshPhysicalMaterial({ color: bodyCol, metalness: 0.78, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.45 })
+        : new THREE.MeshStandardMaterial({ color: bodyCol, metalness: 0.72, roughness: 0.16 });
       const dark = new THREE.MeshStandardMaterial({ color: '#0b101b', roughness: 0.36, metalness: 0.35 });
       const chrome = new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.96, roughness: 0.08, envMapIntensity: 1.6 });
       // =========================================================================
@@ -18767,6 +18767,7 @@
         [-0.98, 0.98].forEach(wx => {
           const up = new THREE.Mesh(upGeo, f40Red);
           up.rotation.y = -Math.PI / 2;
+          up.position.x = wx;
           up.castShadow = true; grp.add(up);
         });
         const topWing = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.075, 0.38), f40Red);
@@ -18838,11 +18839,11 @@
         const crest = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 0.13), f40Scud);
         crest.position.set(0, 0.64, -2.12); crest.rotation.x = 0.18; grp.add(crest);
 
-        // 5) EXACT FERRARI F40 COCKPIT INTERIOR (FROM USER'S INTERIOR PHOTO — visible in Cam: Cockpit!)
-        const feltGrey = new THREE.MeshStandardMaterial({ color: '#44444c', roughness: 0.96, metalness: 0.02 });
-        const seatScarlet = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.85 });
+        // 5) FERRARI F40 COCKPIT INTERIOR (F40 layout with sleek Lambo Revuelto dark obsidian-charcoal interior color palette!)
+        const feltGrey = new THREE.MeshStandardMaterial({ color: '#111318', roughness: 0.62, metalness: 0.08 });
+        const seatScarlet = new THREE.MeshStandardMaterial({ color: '#181a20', roughness: 0.68, metalness: 0.06 });
         const gaugeRed = new THREE.MeshBasicMaterial({ color: '#dc2626' });
-        const kevlarMat = new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.55, metalness: 0.35 });
+        const kevlarMat = new THREE.MeshStandardMaterial({ color: '#0b0d12', roughness: 0.42, metalness: 0.35 });
 
         // Charcoal-Grey Felt Dashboard + Raised Instrument Binnacle
         const f40Dash = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.24, 0.42), feltGrey);
