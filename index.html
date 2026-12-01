@@ -18735,9 +18735,25 @@
         const f40Amber = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
         const f40Scud = new THREE.MeshBasicMaterial({ color: '#facc15' });
 
-        // 0) SOLID SQUARED-OFF F40 REAR TAIL & FULL RED LOWER BUMPER (exact real-life F40 shape, zero gap!)
-        const f40TailBlock = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.64, 0.56), f40Red);
-        f40TailBlock.position.set(0, 0.56, 2.02); f40TailBlock.castShadow = true; f40TailBlock.receiveShadow = true; grp.add(f40TailBlock);
+        // 0) EXACT REAL-LIFE FERRARI F40 SCULPTED REAR TAIL & 3-SECTION LOWER BUMPER (matching F40 FNB photo!)
+        // Upper squared-off rear quarter/bumper body (y = 0.42..0.88)
+        const f40TailUpper = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.46, 0.56), f40Red);
+        f40TailUpper.position.set(0, 0.65, 2.02); f40TailUpper.castShadow = true; f40TailUpper.receiveShadow = true; grp.add(f40TailUpper);
+        // Horizontal dark bumper crease line directly below upper bumper
+        const f40BumperSeam = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.02, 0.03), f40Black);
+        f40BumperSeam.position.set(0, 0.42, 2.30); grp.add(f40BumperSeam);
+        // Left & Right lower red corner valance aprons (creating the iconic recessed center F40 diffuser tunnel!)
+        [-0.73, 0.73].forEach(bx => {
+          const cornerApron = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.20, 0.52), f40Red);
+          cornerApron.position.set(bx, 0.32, 2.04); cornerApron.castShadow = true; grp.add(cornerApron);
+        });
+        // Recessed center F40 rear undertray & twin vertical red diffuser strakes flanking the exhaust tunnel
+        const centerTray = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.42), f40Black);
+        centerTray.position.set(0, 0.34, 1.98); grp.add(centerTray);
+        [-0.36, 0.36].forEach(fx => {
+          const strake = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.28), f40Red);
+          strake.position.set(fx, 0.34, 2.16); grp.add(strake);
+        });
 
         // 1) Swept-Back Integrated ALL-RED F40 Rear Wing (flush into top of squared-off F40 fenders!)
         const upShape = new THREE.Shape();
@@ -18777,12 +18793,12 @@
         const lpMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lpC) }));
         lpMesh.position.set(0, 0.69, 2.33); grp.add(lpMesh);
 
-        // 3) Small Black Center Exhaust Cutout + Triple Central Chrome Exhausts tucked into the solid red lower rear bumper!
-        const exCutout = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.04), f40Black);
-        exCutout.position.set(0, 0.33, 2.305); grp.add(exCutout);
+        // 3) Iconic F40 Triple Central Round Exhaust Pipes tucked cleanly inside the recessed center tunnel!
+        const exBox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.12), f40Black);
+        exBox.position.set(0, 0.34, 2.22); grp.add(exBox);
         [-0.12, 0, 0.12].forEach(ex => {
-          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.10, 14), titaniumMat);
-          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.33, 2.33); grp.add(pipe);
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.14, 14), titaniumMat);
+          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.34, 2.26); grp.add(pipe);
         });
         // Visible Red Twin-Turbo V8 Engine Intake Plenums under the Vented Rear Deck!
         const v8Red = new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.45, roughness: 0.35 });
