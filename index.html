@@ -18317,68 +18317,94 @@
         }
       }
 
-      // Exact Ferrari F40 Curved Teardrop Greenhouse (matches real side photo: RED curved A-pillar + RED roof arch + RED sweeping C-pillar fastback, thin black window seal, curved glass!)
+      // Exact Ferrari F40 Curved Teardrop Greenhouse (matches real side photo: sleek raked windshield, curved teardrop side windows with flush hollow black gasket, red A/C pillars & flat red roof!)
       const wsGlass = (typeof THREE.MeshPhysicalMaterial === 'function')
-        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 })
-        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide });
-      // 1. Sleek Raked & Gently Curved Front Windshield flush with red A-pillars (z = -0.82..-0.22, y = 0.76..1.24)
-      const wsCurveGeo = new THREE.CylinderGeometry(4.5, 4.5, 0.78, 24, 1, true, Math.PI - 0.18, 0.36);
-      wsCurveGeo.translate(0, 0, 4.5);
-      const windshield = new THREE.Mesh(wsCurveGeo, wsGlass);
-      windshield.position.set(0, 1.00, -0.52);
-      windshield.rotation.x = 0.89;
+        ? new THREE.MeshPhysicalMaterial({ color: '#bae6fd', metalness: 0.15, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 })
+        : new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+      // Helper for flush tapered front/rear glass (wider at bottom, narrower at roof to match inward side-window tumblehome!)
+      const makeTaperedGlass = (botW, topW, h) => {
+        const s = new THREE.Shape();
+        s.moveTo(-botW / 2, -h / 2);
+        s.lineTo(botW / 2, -h / 2);
+        s.lineTo(topW / 2, h / 2);
+        s.lineTo(-topW / 2, h / 2);
+        s.closePath();
+        return new THREE.ShapeGeometry(s);
+      };
+      // 1. Sleek Raked Front Windshield (z = -0.84..-0.22, y = 0.76..1.22, tapers cleanly from 1.72m hood to 1.50m roof!)
+      const windshield = new THREE.Mesh(makeTaperedGlass(1.72, 1.50, 0.77), wsGlass);
+      windshield.position.set(0, 0.99, -0.53);
+      windshield.rotation.x = 0.93;
       grp.add(windshield);
-      // 2. Sleek Fastback Curved Rear Window sloping cleanly down to the engine deck (z = +0.42..+1.06, y = 1.24..0.76)
-      const rwCurveGeo = new THREE.CylinderGeometry(4.5, 4.5, 0.79, 24, 1, true, -0.175, 0.35);
-      rwCurveGeo.translate(0, 0, -4.5);
-      const rearWin = new THREE.Mesh(rwCurveGeo, wsGlass);
-      rearWin.position.set(0, 0.99, 0.74);
-      rearWin.rotation.x = -0.94;
+      // 2. Sleek Fastback Rear Engine-Cover Window (z = +0.44..+1.14, y = 1.22..0.78, tapers from 1.50m roof to 1.74m deck!)
+      const rearWin = new THREE.Mesh(makeTaperedGlass(1.74, 1.50, 0.83), wsGlass);
+      rearWin.position.set(0, 1.00, 0.79);
+      rearWin.rotation.x = -1.01;
       grp.add(rearWin);
-      // 3 & 4. Exact F40 Curved Teardrop Side Windows framed by RED bodywork A-pillar / roof rail / C-pillar fastback!
+      // 3 & 4. Exact F40 Curved Teardrop Side Windows + 100% Flush Hollow Black Gasket Ring (ZERO overhanging black loops!)
       const sideWinShape = new THREE.Shape();
-      sideWinShape.moveTo(0.80, 0.77);
-      sideWinShape.quadraticCurveTo(0.55, 1.11, 0.22, 1.225);
-      sideWinShape.bezierCurveTo(-0.20, 1.255, -0.66, 1.10, -1.03, 0.77);
-      sideWinShape.lineTo(0.80, 0.77);
+      sideWinShape.moveTo(0.76, 0.78);
+      sideWinShape.lineTo(0.24, 1.18);
+      sideWinShape.bezierCurveTo(-0.08, 1.21, -0.54, 1.08, -0.98, 0.78);
+      sideWinShape.lineTo(0.76, 0.78);
       sideWinShape.closePath();
-      const sideWinGeo = new THREE.ShapeGeometry(sideWinShape, 28);
-      // Outer RED bodywork arch (A-pillar -> roof edge -> sweeping C-pillar fastback buttress, matching photo!)
-      const redArchCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.75, -0.83),
-        new THREE.Vector3(0, 1.06, -0.56),
-        new THREE.Vector3(0, 1.245, -0.22),
-        new THREE.Vector3(0, 1.245, 0.24),
-        new THREE.Vector3(0, 1.08, 0.72),
-        new THREE.Vector3(0, 0.75, 1.08)
-      ]);
-      const redArchGeo = new THREE.TubeGeometry(redArchCurve, 36, 0.036, 10, false);
-      // Razor-thin recessed black window seal right inside the red arch
-      const sealPts = sideWinShape.getPoints(36).map(pt => new THREE.Vector3(0, pt.y, -pt.x));
-      const winSealGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sealPts, true), 44, 0.009, 6, true);
+      const sideWinGeo = new THREE.ShapeGeometry(sideWinShape, 32);
+      // Outer gasket shape (only 0.022m border around the exact teardrop window, with inner hole = exact window!)
+      const gasketOuter = new THREE.Shape();
+      gasketOuter.moveTo(0.80, 0.76);
+      gasketOuter.lineTo(0.25, 1.205);
+      gasketOuter.bezierCurveTo(-0.08, 1.235, -0.56, 1.105, -1.03, 0.76);
+      gasketOuter.lineTo(0.80, 0.76);
+      gasketOuter.closePath();
+      const gasketHole = new THREE.Path();
+      gasketHole.moveTo(0.76, 0.78);
+      gasketHole.lineTo(0.24, 1.18);
+      gasketHole.bezierCurveTo(-0.08, 1.21, -0.54, 1.08, -0.98, 0.78);
+      gasketHole.lineTo(0.76, 0.78);
+      gasketHole.closePath();
+      gasketOuter.holes.push(gasketHole);
+      const gasketGeo = new THREE.ExtrudeGeometry(gasketOuter, { depth: 0.02, bevelEnabled: false, curveSegments: 32 });
+      gasketGeo.translate(0, 0, -0.01);
+      // Red swept fastback C-pillar / roofline sail panel behind the curved window (matching F40 photo!)
+      const cPillarShape = new THREE.Shape();
+      cPillarShape.moveTo(0.26, 1.21);
+      cPillarShape.lineTo(-0.44, 1.21);
+      cPillarShape.lineTo(-1.14, 0.76);
+      cPillarShape.lineTo(-1.02, 0.76);
+      cPillarShape.bezierCurveTo(-0.56, 1.105, -0.08, 1.235, 0.25, 1.205);
+      cPillarShape.closePath();
+      const cPillarGeo = new THREE.ExtrudeGeometry(cPillarShape, { depth: 0.045, bevelEnabled: false, curveSegments: 24 });
+      cPillarGeo.translate(0, 0, -0.022);
       [-1, 1].forEach(side => {
         const winGrp = new THREE.Group();
-        winGrp.position.set(side * 0.88, 0.76, 0);
-        winGrp.rotation.z = side * 0.14;
+        winGrp.position.set(side * 0.87, 0.76, 0);
+        winGrp.rotation.z = side * 0.22; // sleek supercar inward tumblehome!
         const swMesh = new THREE.Mesh(sideWinGeo, wsGlass);
         swMesh.rotation.y = Math.PI / 2;
         swMesh.position.y = -0.76;
         winGrp.add(swMesh);
-        const redPillarArch = new THREE.Mesh(redArchGeo, paint);
-        redPillarArch.position.y = -0.76;
-        winGrp.add(redPillarArch);
-        const sealMesh = new THREE.Mesh(winSealGeo, dark);
-        sealMesh.position.y = -0.76;
-        winGrp.add(sealMesh);
-        // Thin vertical F40 sliding-window divider bar inside the side glass
-        const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.43, 0.018), dark);
-        divBar.position.set(0, 0.22, 0.04);
+        const gasketMesh = new THREE.Mesh(gasketGeo, dark);
+        gasketMesh.rotation.y = Math.PI / 2;
+        gasketMesh.position.y = -0.76;
+        winGrp.add(gasketMesh);
+        const sailMesh = new THREE.Mesh(cPillarGeo, paint);
+        sailMesh.rotation.y = Math.PI / 2;
+        sailMesh.position.y = -0.76;
+        winGrp.add(sailMesh);
+        // Thin red A-pillar framing the front edge of the side window
+        const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.76, 0.05), paint);
+        aPillar.position.set(0, 0.23, -0.53);
+        aPillar.rotation.x = 0.93;
+        winGrp.add(aPillar);
+        // Clean thin vertical F40 sliding-window divider bar inside the side glass
+        const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.36, 0.022), dark);
+        divBar.position.set(0, 0.20, 0.22);
         winGrp.add(divBar);
         grp.add(winGrp);
       });
-      // Sleek, thin, flat red roof flush between the left & right red window arches (NO puffy curved dome on top!)
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.036, 0.68), paint);
-      roof.position.set(0, 1.245, 0.10); roof.castShadow = true; grp.add(roof);
+      // Sleek, thin, flat red roof flush between the angled red A-pillars & C-pillars (NO puffy curved dome on top!)
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.035, 0.70), paint);
+      roof.position.set(0, 1.215, 0.10); roof.castShadow = true; grp.add(roof);
 
       // Sleek Teardrop Aerodynamic Side Mirrors (no boxy squares!)
       [-1.04, 1.04].forEach(mx => {
