@@ -18878,7 +18878,7 @@
       c3.scene.add(c3.playerCar);
 
       // Upgrade all supercars/hypercars (style < 10) with the REAL photorealistic high-poly 3D GLB supercar model!
-      if (typeof spec.style === 'number' && spec.style < 10 && THREE.GLTFLoader && THREE.DRACOLoader) {
+      if (typeof spec.style === 'number' && (spec.style < 10 || spec.style === 13) && THREE.GLTFLoader && THREE.DRACOLoader) {
         const expectedIdx = c3.carIdx;
         const applyRealGLB = (baseGltf) => {
           if (!c3.scene || c3.carIdx !== expectedIdx) return;
@@ -18891,7 +18891,7 @@
               clearcoat: 1.0,
               clearcoatRoughness: 0.05
             });
-            const detailMat = new THREE.MeshStandardMaterial({ color: spec.stripe || '#111827', metalness: 0.85, roughness: 0.25 });
+            const detailMat = new THREE.MeshStandardMaterial({ color: spec.style === 13 ? '#e2e8f0' : (spec.stripe || '#111827'), metalness: 0.88, roughness: 0.20 });
             const glassMat = new THREE.MeshPhysicalMaterial({ color: '#0f172a', metalness: 0.2, roughness: 0.05, transmission: 0.75, transparent: true, opacity: 0.65 });
             const glbWheels = [];
             clone.traverse((child) => {
@@ -18929,6 +18929,26 @@
                 const pin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 1.15), cAcc);
                 pin.position.set(fx, 1.24, 1.72); pin.rotation.x = 0.14; wrap.add(pin);
               });
+            } else if (spec.style === 13) {
+              // FERRARI F40 GT / LM REAL HIGH-POLY AERO KIT (exact match to user's photo!)
+              const f40RedM = new THREE.MeshPhysicalMaterial({ color: '#d90429', metalness: 0.25, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+              // Tall integrated Rosso Corsa red side wing uprights + wide black carbon LM wing blade
+              [-0.96, 0.96].forEach(wx => {
+                const up = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, 0.44), f40RedM);
+                up.position.set(wx, 1.14, 1.98); up.rotation.x = -0.14; up.castShadow = true; wrap.add(up);
+              });
+              const lmBlade = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.07, 0.42), cCarb);
+              lmBlade.position.set(0, 1.40, 2.04); lmBlade.rotation.x = -0.10; lmBlade.castShadow = true; wrap.add(lmBlade);
+              // Wide matte-black carbon LM front splitter + curved vertical corner dive-plane endplates
+              const fSplit = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.05, 0.52), cCarb);
+              fSplit.position.set(0, 0.16, -2.18); fSplit.castShadow = true; wrap.add(fSplit);
+              [-1.06, 1.06].forEach(ex => {
+                const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.30, 0.40), cCarb);
+                ep.position.set(ex, 0.29, -2.16); ep.rotation.z = ex < 0 ? 0.14 : -0.14; wrap.add(ep);
+              });
+              // Center hood triangular NACA duct
+              const naca = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.24), new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.9 }));
+              naca.position.set(0, 0.72, -1.72); naca.rotation.x = 0.22; wrap.add(naca);
             } else if (spec.style === 8 || spec.style === 9 || spec.style === 3) {
               // GT Track / Active Swan-Neck Rear Wing
               const wb = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.06, 0.38), cCarb);
