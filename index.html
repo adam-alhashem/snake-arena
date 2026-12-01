@@ -20051,8 +20051,8 @@
       const blinkOn = (Math.floor(c3.frame / 16) % 2) === 0;
       const leftActive = c3.blinkSignal === -1 && blinkOn;
       const rightActive = c3.blinkSignal === 1 && blinkOn;
-      if (c3.blinkerL) c3.blinkerL.color.set(leftActive ? '#fef08a' : '#856404');
-      if (c3.blinkerR) c3.blinkerR.color.set(rightActive ? '#fef08a' : '#856404');
+      if (c3.blinkerL) c3.blinkerL.color.set(leftActive ? '#facc15' : '#856404');
+      if (c3.blinkerR) c3.blinkerR.color.set(rightActive ? '#facc15' : '#856404');
       const blHud = document.getElementById('car3DBlinkLeftHud');
       const brHud = document.getElementById('car3DBlinkRightHud');
       if (blHud) blHud.className = leftActive ? 'text-[10px] font-black text-emerald-400' : 'text-[10px] font-black text-slate-600';
