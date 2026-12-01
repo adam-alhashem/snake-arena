@@ -18755,10 +18755,16 @@
         // 2) 100% FLUSH Black Rear Mesh Grille + Outer Amber & Inner Red Round F40 Lights + Yellow 'F40 FNB' Plate!
         const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.30, 0.05), f40Black);
         rearMesh.position.set(0, 0.62, 2.30); grp.add(rearMesh);
-        [[-0.76, f40Amber], [-0.52, ledRedMat], [0.52, ledRedMat], [0.76, f40Amber]].forEach(([tx, tMat]) => {
+        // Rear F40 4 round lights: outer left = blinkerLMat (F), outer right = blinkerRMat (G), inner = red taillights!
+        [[-0.76, blinkerLMat], [-0.52, ledRedMat], [0.52, ledRedMat], [0.76, blinkerRMat]].forEach(([tx, tMat]) => {
           const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 20), tMat);
           tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.62, 2.33); grp.add(tl);
         });
+        // Front F40 yellow turn-signal spots right in the headlight corners (flashes bright yellow on F / G!)
+        const f40FrontSigL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.09), blinkerLMat);
+        f40FrontSigL.position.set(-0.88, 0.52, -2.30); grp.add(f40FrontSigL);
+        const f40FrontSigR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.09), blinkerRMat);
+        f40FrontSigR.position.set(0.88, 0.52, -2.30); grp.add(f40FrontSigR);
         const lpC = document.createElement('canvas');
         lpC.width = 256; lpC.height = 64;
         const lpg = lpC.getContext('2d');
