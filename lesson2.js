@@ -5559,34 +5559,34 @@ function initParisPhoneUI() {
       <button id="btnPhoneBuyNow" type="button" style="width:100%;padding:12px;border-radius:16px;border:none;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#090d16;font-weight:900;font-size:12px;cursor:pointer;">🛒 Buy iPhone 16 Pro ($200)</button>
       <button id="btnPhoneLockedJobs" type="button" style="width:100%;padding:10px;border-radius:14px;border:1px solid rgba(16,185,129,0.5);background:#064e3b;color:#a7f3d0;font-weight:900;font-size:12px;cursor:pointer;">💼 Work a Paris Job for Cash</button>
     </div>
-    <div id="phoneAppsBox" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
-      <div id="phoneStats" style="background:#1e293b;border-radius:14px;padding:10px;font-size:11px;font-weight:800;line-height:1.5;color:#e2e8f0;"></div>
-      <div id="phoneSimBuyBox" style="display:none;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1.5px solid #818cf8;border-radius:16px;padding:10px;text-align:center;flex-direction:column;gap:6px;">
-        <div id="phoneSimBuyTitle" style="font-size:12px;font-weight:900;color:#e0e7ff;">📵 No Local SIM Card</div>
-        <div id="phoneSimBuyDesc" style="font-size:10px;font-weight:700;color:#c7d2fe;">Buy a local 5G SIM card for this country to make calls!</div>
-        <button id="btnPhoneBuySim" type="button" style="width:100%;padding:9px;border-radius:12px;border:none;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#090d16;font-weight:900;font-size:12px;cursor:pointer;">📶 Open SIM Store</button>
+    <div id="phoneAppsBox" style="padding:12px;display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow-y:auto;">
+      <div id="phoneStats" style="background:#1e293b;border-radius:14px;padding:9px;font-size:11px;font-weight:800;line-height:1.45;color:#e2e8f0;"></div>
+      <button id="btnPhoneCamera" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#f8fafc;border:none;border-radius:16px;padding:10px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:13px;">📸 iPhone Camera</div><div id="phoneCamSub" style="font-size:10px;opacity:0.9;">Take 3D Photos, Videos &amp; Gallery</div></div>
+        <span style="font-size:18px;">📷</span>
+      </button>
+      <div id="phoneSimBuyBox" style="display:none;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1.5px solid #818cf8;border-radius:16px;padding:9px;text-align:center;flex-direction:column;gap:5px;">
+        <div id="phoneSimBuyTitle" style="font-size:11px;font-weight:900;color:#e0e7ff;">📵 No Local SIM Card</div>
+        <div id="phoneSimBuyDesc" style="font-size:10px;font-weight:700;color:#c7d2fe;">Get a local 5G SIM card for this country to make calls!</div>
+        <button id="btnPhoneBuySim" type="button" style="width:100%;padding:8px;border-radius:12px;border:none;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#090d16;font-weight:900;font-size:11px;cursor:pointer;">📶 Open SIM Store</button>
         <div id="phoneSimMsg" style="display:none;font-size:10px;font-weight:900;"></div>
       </div>
-      <div id="phoneSimWelcomeBox" style="display:none;background:#064e3b;border:1.5px solid #34d399;border-radius:14px;padding:9px;text-align:center;font-size:11px;font-weight:900;color:#a7f3d0;"></div>
-      <button id="btnPhoneOpenSims" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e293b,#334155);color:#f8fafc;border:1.5px solid #38bdf8;border-radius:16px;padding:10px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+      <div id="phoneSimWelcomeBox" style="display:none;background:#064e3b;border:1.5px solid #34d399;border-radius:14px;padding:8px;text-align:center;font-size:11px;font-weight:900;color:#a7f3d0;"></div>
+      <button id="btnPhoneOpenSims" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e293b,#334155);color:#f8fafc;border:1.5px solid #38bdf8;border-radius:16px;padding:9px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
         <div><div style="font-size:13px;">💳 SIMs</div><div id="phoneSimsBtnSub" style="font-size:10px;color:#7dd3fc;">Manage &amp; Switch SIM Cards</div></div>
         <span style="font-size:16px;">📶</span>
       </button>
-      <button id="btnPhoneCallMech" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#b45309,#f59e0b);color:#090d16;border:none;border-radius:16px;padding:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+      <button id="btnPhoneCallMech" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#b45309,#f59e0b);color:#090d16;border:none;border-radius:16px;padding:10px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
         <div><div style="font-size:13px;">🔧 Paris Mechanic</div><div id="phoneMechSub" style="font-size:10px;opacity:0.85;">Call Tow Truck &amp; Fix Car</div></div>
         <span style="font-size:18px;">📞</span>
       </button>
-      <button id="btnPhoneCallDoc" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;border:none;border-radius:16px;padding:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-        <div><div style="font-size:13px;">🚑 Paris Doctor (SAMU)</div><div id="phoneDocSub" style="font-size:10px;opacity:0.9;">Call 3D Ambulance ($50)</div></div>
+      <button id="btnPhoneCallDoc" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;border:none;border-radius:16px;padding:10px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:13px;">🚑 Paris Doctor (SAMU)</div><div id="phoneDocSub" style="font-size:10px;opacity:0.9;">Call 3D Ambulance (FREE)</div></div>
         <span style="font-size:18px;">📞</span>
       </button>
-      <button id="btnPhoneJobs" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#047857,#10b981);color:#052e16;border:none;border-radius:16px;padding:11px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+      <button id="btnPhoneJobs" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#047857,#10b981);color:#052e16;border:none;border-radius:16px;padding:10px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
         <div><div style="font-size:13px;">💼 Paris Jobs App</div><div style="font-size:10px;opacity:0.85;">Work &amp; earn cash</div></div>
         <span style="font-size:16px;">💵</span>
-      </button>
-      <button id="btnPhoneCamera" type="button" style="width:100%;text-align:left;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#f8fafc;border:none;border-radius:16px;padding:11px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-        <div><div style="font-size:13px;">📸 iPhone Camera</div><div id="phoneCamSub" style="font-size:10px;opacity:0.9;">Take 3D Photos &amp; Gallery</div></div>
-        <span style="font-size:18px;">📷</span>
       </button>
     </div>
   `;
