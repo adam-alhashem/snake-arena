@@ -229,6 +229,21 @@ class GameServerHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"error": str(e)})
             return
 
+        if path == "/lesson2.js":
+            try:
+                js_path = os.path.join(BASE_DIR, "lesson2.js")
+                with open(js_path, "rb") as f:
+                    js_data = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(js_data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(js_data)
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
+            return
+
         if path == "/api/health":
             self._send_json(200, {"ok": True, "rooms": len(rooms), "players": len(players_db)})
             return
