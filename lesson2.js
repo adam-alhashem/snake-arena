@@ -4908,7 +4908,7 @@ const SIM_COUNTRIES = [
 ];
 let currentCountry = localStorage.getItem('parisCurrentCountry_v1') || 'FR';
 let carParkedCountry = localStorage.getItem('parisCarParkedCountry_v1') || 'FR';
-let parisHasIphone = localStorage.getItem('parisHasIphone_v1') === '1';
+let parisHasIphone = true;
 let parisOwnedSims = {};
 try {
   const rawSims = JSON.parse(localStorage.getItem('parisOwnedSims_v1') || '{}');
@@ -5585,7 +5585,7 @@ function refreshParisPhoneUI() {
   const pBtn = document.getElementById('parisPhoneBtn');
   if (pBtn) {
     const keyTxt = typeof formatKeyCode === 'function' ? formatKeyCode(c3Controls.phone) : 'P';
-    pBtn.textContent = parisHasIphone ? ('📱 iPhone (' + keyTxt + ')') : ('🔒 Buy iPhone ($' + IPHONE_PRICE + ')');
+    pBtn.textContent = '📱 Phone (' + keyTxt + ')';
   }
   if (lockedBox && appsBox) {
     lockedBox.style.display = parisHasIphone ? 'none' : 'flex';
