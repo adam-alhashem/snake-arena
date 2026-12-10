@@ -3438,17 +3438,60 @@ function initReal3DCar() {
   sGlass.position.set(0, 2.1, 3.25); storeGrp.add(sGlass);
   const sTrim = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.45, 8.2), sDarkMat);
   sTrim.position.set(0, 5.3, -0.6); storeGrp.add(sTrim);
-  // Glowing 'iPHONE STORE — $200' Sign
+  // Glowing 'iPHONE 16 PRO & SIM STORE' Sign with iconic Apple Triple-Lens Camera graphics on BOTH sides!
   const isC = document.createElement('canvas'); isC.width = 512; isC.height = 128;
   const isG = isC.getContext('2d');
   isG.fillStyle = '#090d16'; isG.fillRect(0, 0, 512, 128);
   isG.strokeStyle = '#38bdf8'; isG.lineWidth = 8; isG.strokeRect(6, 6, 500, 116);
-  isG.fillStyle = '#f8fafc'; isG.font = '900 42px system-ui, sans-serif'; isG.textAlign = 'center'; isG.textBaseline = 'middle';
-  isG.fillText('iPHONE STORE', 256, 50);
-  isG.fillStyle = '#38bdf8'; isG.font = '800 22px system-ui, sans-serif';
-  isG.fillText('BUY iPHONE 16 PRO — $200', 256, 98);
-  const sSign = new THREE.Mesh(new THREE.BoxGeometry(8.4, 2.0, 0.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(isC) }));
+  // Draw iconic Apple 3-lens triangular camera bump on left & right of signboard!
+  [22, 422].forEach(bx => {
+    isG.fillStyle = '#334155'; isG.strokeStyle = '#cbd5e1'; isG.lineWidth = 3;
+    isG.fillRect(bx, 28, 68, 72); isG.strokeRect(bx, 28, 68, 72);
+    [[bx + 20, 48], [bx + 20, 80], [bx + 48, 64]].forEach(([lx, ly]) => {
+      isG.beginPath(); isG.arc(lx, ly, 12, 0, Math.PI * 2); isG.fillStyle = '#020617'; isG.fill();
+      isG.lineWidth = 3; isG.strokeStyle = '#e2e8f0'; isG.stroke();
+      isG.beginPath(); isG.arc(lx - 2, ly - 2, 4, 0, Math.PI * 2); isG.fillStyle = '#38bdf8'; isG.fill();
+    });
+    isG.beginPath(); isG.arc(bx + 48, 40, 4.5, 0, Math.PI * 2); isG.fillStyle = '#fef08a'; isG.fill();
+  });
+  isG.fillStyle = '#f8fafc'; isG.font = '900 36px system-ui, sans-serif'; isG.textAlign = 'center'; isG.textBaseline = 'middle';
+  isG.fillText('iPHONE & SIM STORE', 256, 50);
+  isG.fillStyle = '#38bdf8'; isG.font = '800 20px system-ui, sans-serif';
+  isG.fillText('iPHONE 16 PRO • ALL SIMS FREE', 256, 94);
+  const sSign = new THREE.Mesh(new THREE.BoxGeometry(8.8, 2.1, 0.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(isC) }));
   sSign.position.set(0, 6.55, 3.35); storeGrp.add(sSign);
+
+  // 3 Giant 3D iPhone 16 Pro Back-Camera Display Stands facing the street in front of the Store!
+  const addStoreBackCameraPhone = (px, bodyHex) => {
+    const ph = new THREE.Group();
+    const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.55, 0.16), new THREE.MeshStandardMaterial({ color: bodyHex, metalness: 0.6, roughness: 0.28 }));
+    pBody.position.y = 1.65; ph.add(pBody);
+    const ped = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 0.6), sDarkMat);
+    ped.position.y = 0.18; ph.add(ped);
+    // Frosted Square Camera Bump facing +Z (straight toward the street!)
+    const bump = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.06), new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.65, roughness: 0.25 }));
+    bump.position.set(-0.24, 2.45, 0.10); ph.add(bump);
+    const rMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.92, roughness: 0.12 });
+    const lMat = new THREE.MeshStandardMaterial({ color: '#020617', metalness: 0.95, roughness: 0.05 });
+    const gMat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
+    [[-0.38, 2.61], [-0.38, 2.29], [-0.08, 2.45]].forEach(([lx, ly]) => {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 16), rMat);
+      r.rotation.x = Math.PI / 2; r.position.set(lx, ly, 0.14); ph.add(r);
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.065, 16), lMat);
+      l.rotation.x = Math.PI / 2; l.position.set(lx, ly, 0.145); ph.add(l);
+      const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.07, 10), gMat);
+      gl.rotation.x = Math.PI / 2; gl.position.set(lx - 0.02, ly + 0.02, 0.15); ph.add(gl);
+    });
+    const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 12), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+    fl.rotation.x = Math.PI / 2; fl.position.set(-0.08, 2.66, 0.14); ph.add(fl);
+    const ld = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 12), lMat);
+    ld.rotation.x = Math.PI / 2; ld.position.set(-0.08, 2.24, 0.14); ph.add(ld);
+    ph.position.set(px, 0, 3.55);
+    storeGrp.add(ph);
+  };
+  addStoreBackCameraPhone(-3.4, '#64748b'); // Natural Titanium
+  addStoreBackCameraPhone(0,    '#d4a373'); // Desert Titanium
+  addStoreBackCameraPhone(3.4,  '#1e293b'); // Black Titanium
   // Giant Spinning 3D Display iPhone on Roof Pedestal!
   const dispPhone = new THREE.Group();
   const dpFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.25, 0.16), sDarkMat);
@@ -5514,6 +5557,17 @@ function initParisPhoneUI() {
   pBtn.style.cssText = 'pointer-events:auto;background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;border:2px solid #38bdf8;border-radius:14px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.55);white-space:nowrap;';
   pBtn.onclick = () => toggleParisPhone();
   topBar.appendChild(pBtn);
+
+  // Direct 📸 Camera Shortcut Button right in the Top-Right Bar (accessible from anywhere!)
+  if (!document.getElementById('parisQuickCamBtn')) {
+    const qCam = document.createElement('button');
+    qCam.id = 'parisQuickCamBtn';
+    qCam.type = 'button';
+    qCam.textContent = '📸 Camera';
+    qCam.style.cssText = 'pointer-events:auto;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#f8fafc;border:2px solid #c4b5fd;border-radius:14px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.55);white-space:nowrap;';
+    qCam.onclick = () => { if (typeof openParisIphoneCamera === 'function') openParisIphoneCamera(); };
+    topBar.appendChild(qCam);
+  }
 
   // Smartphone Screen Overlay (Locked until you buy an iPhone at the 3D Paris iPhone Store!)
   const phone = document.createElement('div');
@@ -7798,17 +7852,7 @@ function updateCarPresenceForCountry() {
   if (c3.playerCar) c3.playerCar.visible = hasCarHere;
   const btnEx = document.getElementById('btnCar3DExit');
   if (!hasCarHere) {
-    c3.onFoot = true;
-    c3.kmh = 0;
-    if (!c3.walkerGrp && typeof build3DCharacterGroup === 'function') {
-      const builtAv = build3DCharacterGroup(avatarConfig);
-      c3.walkerGrp = builtAv.group;
-      c3.walkerParts = builtAv;
-      c3.walkerGrp.scale.set(0.68, 0.68, 0.68);
-      c3.scene.add(c3.walkerGrp);
-    }
-    if (c3.walkerGrp) c3.walkerGrp.visible = true;
-    if (btnEx) btnEx.textContent = 'Rent Car ($35)';
+    if (btnEx) btnEx.textContent = 'Rent Car (FREE)';
   } else {
     if (btnEx) btnEx.textContent = c3.onFoot ? 'Enter Car (X)' : 'Exit Car (X)';
   }
