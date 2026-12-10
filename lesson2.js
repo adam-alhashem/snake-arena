@@ -3453,7 +3453,22 @@ function initReal3DCar() {
   dpScreen.position.z = 0.085;
   const dpIsland = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.02), new THREE.MeshBasicMaterial({ color: '#020617' }));
   dpIsland.position.set(0, 0.86, 0.092);
-  dispPhone.add(dpFrame, dpScreen, dpIsland);
+  // Iconic Apple iPhone 16 Pro Back Triple-Lens Triangular Camera Plateau on the 3D Display iPhone!
+  const camBump = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.05), new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.55, roughness: 0.3 }));
+  camBump.position.set(0.22, 0.72, -0.095);
+  const ringMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.9, roughness: 0.15 });
+  const lensMat = new THREE.MeshStandardMaterial({ color: '#020617', metalness: 0.95, roughness: 0.08 });
+  [[0.34, 0.86], [0.34, 0.58], [0.09, 0.72]].forEach(([lx, ly]) => {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.05, 16), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.set(lx, ly, -0.125); dispPhone.add(ring);
+    const gls = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.055, 16), lensMat);
+    gls.rotation.x = Math.PI / 2; gls.position.set(lx, ly, -0.13); dispPhone.add(gls);
+  });
+  const flashDot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), new THREE.MeshBasicMaterial({ color: '#fef9c3' }));
+  flashDot.rotation.x = Math.PI / 2; flashDot.position.set(0.09, 0.90, -0.12);
+  const lidarDot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), lensMat);
+  lidarDot.rotation.x = Math.PI / 2; lidarDot.position.set(0.09, 0.54, -0.12);
+  dispPhone.add(dpFrame, dpScreen, dpIsland, camBump, flashDot, lidarDot);
   dispPhone.position.set(0, 3.0, 4.15);
   storeGrp.add(dispPhone);
   c3.iphoneStoreDisplay = dispPhone;
@@ -5489,10 +5504,40 @@ function initParisPhoneUI() {
   phone.id = 'parisPhoneModal';
   phone.style.cssText = 'display:none;pointer-events:auto;position:absolute;bottom:20px;right:20px;z-index:45;width:284px;background:#090d16;color:#f8fafc;border:4px solid #334155;border-radius:34px;box-shadow:0 24px 60px rgba(0,0,0,0.8);overflow:hidden;font-family:system-ui,sans-serif;';
   phone.innerHTML = `
-    <div style="background:#0f172a;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);">
+    <div style="background:#0f172a;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);">
       <span id="phoneSignalStatus" style="font-size:11px;font-weight:900;color:#fb7185;">📵 NO SIM</span>
-      <span style="width:54px;height:14px;background:#020617;border-radius:999px;display:inline-block;"></span>
-      <button id="btnPhoneClose" type="button" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:999px;width:22px;height:22px;font-weight:900;cursor:pointer;">✕</button>
+      <span style="width:46px;height:14px;background:#020617;border-radius:999px;display:inline-block;"></span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button id="btnPhoneFlipBack" type="button" title="Flip iPhone to see Back Camera" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;cursor:pointer;">🔄 Back</button>
+        <button id="btnPhoneClose" type="button" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:999px;width:22px;height:22px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <!-- Iconic Apple iPhone 16 Pro Back View (Triple-Lens Triangular Camera Bump + Flash + LiDAR!) -->
+    <div id="phoneBackBox" style="display:none;padding:18px 18px 20px 18px;min-height:365px;background:linear-gradient(145deg,#475569,#334155 48%,#1e293b);flex-direction:column;justify-content:space-between;position:relative;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+        <!-- Rounded-Square Frosted Titanium Camera Plateau -->
+        <button id="btnPhoneBackCamLens" type="button" title="Tap Triple Camera to open Camera!" style="width:124px;height:124px;border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,0.16),rgba(15,23,42,0.55));border:2px solid rgba(226,232,240,0.45);box-shadow:0 10px 24px rgba(0,0,0,0.55),inset 0 1px 2px rgba(255,255,255,0.3);position:relative;cursor:pointer;padding:0;">
+          <!-- Top-Left Pro Lens -->
+          <span style="position:absolute;top:11px;left:11px;width:44px;height:44px;border-radius:999px;background:radial-gradient(circle at 35% 35%,#1e3a8a 0%,#020617 55%,#0f172a 100%);border:4px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,0.7),inset 0 0 8px rgba(56,189,248,0.45);display:block;"><span style="position:absolute;top:11px;left:11px;width:12px;height:12px;border-radius:999px;background:radial-gradient(circle,#38bdf8,#020617);opacity:0.85;"></span></span>
+          <!-- Bottom-Left Pro Lens -->
+          <span style="position:absolute;bottom:11px;left:11px;width:44px;height:44px;border-radius:999px;background:radial-gradient(circle at 35% 35%,#312e81 0%,#020617 55%,#0f172a 100%);border:4px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,0.7),inset 0 0 8px rgba(129,140,248,0.45);display:block;"><span style="position:absolute;top:11px;left:11px;width:12px;height:12px;border-radius:999px;background:radial-gradient(circle,#818cf8,#020617);opacity:0.85;"></span></span>
+          <!-- Center-Right Pro Lens (Signature Apple Triangle!) -->
+          <span style="position:absolute;top:50%;right:11px;transform:translateY(-50%);width:44px;height:44px;border-radius:999px;background:radial-gradient(circle at 35% 35%,#0f766e 0%,#020617 55%,#0f172a 100%);border:4px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,0.7),inset 0 0 8px rgba(45,212,191,0.45);display:block;"><span style="position:absolute;top:11px;left:11px;width:12px;height:12px;border-radius:999px;background:radial-gradient(circle,#2dd4bf,#020617);opacity:0.85;"></span></span>
+          <!-- True Tone LED Flash (Top-Right) -->
+          <span style="position:absolute;top:13px;right:24px;width:17px;height:17px;border-radius:999px;background:radial-gradient(circle,#fffbeb,#fde68a 65%,#ca8a04);border:1.5px solid #cbd5e1;box-shadow:0 0 6px rgba(254,240,138,0.6);display:block;"></span>
+          <!-- LiDAR Scanner (Bottom-Right) -->
+          <span style="position:absolute;bottom:13px;right:24px;width:17px;height:17px;border-radius:999px;background:#020617;border:1.5px solid #64748b;display:block;"></span>
+          <!-- Tiny Mic Dot -->
+          <span style="position:absolute;bottom:29px;right:12px;width:4px;height:4px;border-radius:999px;background:#020617;display:block;"></span>
+        </button>
+        <div style="text-align:right;font-size:10px;font-weight:900;color:#cbd5e1;opacity:0.85;padding-top:6px;">iPhone 16 Pro<br><span style="color:#94a3b8;font-size:9px;">Titanium</span></div>
+      </div>
+      <!-- Centered Metallic Apple-Style Back Emblem -->
+      <div style="text-align:center;margin:22px 0;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.22),rgba(255,255,255,0.04));border:1px solid rgba(255,255,255,0.16);font-size:28px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45));"></div>
+        <div style="font-size:10px;font-weight:800;color:#cbd5e1;margin-top:8px;">Tap the 3 camera lenses to take a photo or video!</div>
+      </div>
+      <button id="btnPhoneFlipToFront" type="button" style="width:100%;padding:10px;border-radius:14px;border:1.5px solid rgba(255,255,255,0.25);background:rgba(15,23,42,0.8);color:#fff;font-weight:900;font-size:12px;cursor:pointer;">🔄 Flip to Front Screen</button>
     </div>
     <div id="phoneLockedBox" style="display:none;padding:16px;flex-direction:column;gap:10px;text-align:center;">
       <div style="font-size:36px;">📱🔒</div>
@@ -5543,6 +5588,20 @@ function initParisPhoneUI() {
   host.appendChild(storeBan);
 
   document.getElementById('btnPhoneClose').onclick = () => toggleParisPhone(false);
+  const flipBackBtn = document.getElementById('btnPhoneFlipBack');
+  const flipFrontBtn = document.getElementById('btnPhoneFlipToFront');
+  const backCamLens = document.getElementById('btnPhoneBackCamLens');
+  const setPhoneBackMode = (showBack) => {
+    c3._phoneShowingBack = !!showBack;
+    const backBox = document.getElementById('phoneBackBox');
+    const appsBox = document.getElementById('phoneAppsBox');
+    if (backBox) backBox.style.display = c3._phoneShowingBack ? 'flex' : 'none';
+    if (appsBox) appsBox.style.display = c3._phoneShowingBack ? 'none' : 'flex';
+    if (flipBackBtn) flipBackBtn.textContent = c3._phoneShowingBack ? '🔄 Front' : '🔄 Back';
+  };
+  if (flipBackBtn) flipBackBtn.onclick = () => setPhoneBackMode(!c3._phoneShowingBack);
+  if (flipFrontBtn) flipFrontBtn.onclick = () => setPhoneBackMode(false);
+  if (backCamLens) backCamLens.onclick = () => { setPhoneBackMode(false); toggleParisPhone(false); if (typeof openParisIphoneCamera === 'function') openParisIphoneCamera(); };
   document.getElementById('btnPhoneBuyNow').onclick = () => buyParisIphone();
   const simBtn = document.getElementById('btnPhoneBuySim');
   if (simBtn) simBtn.onclick = () => buyParisSimCard();
@@ -5589,7 +5648,7 @@ function refreshParisPhoneUI() {
   }
   if (lockedBox && appsBox) {
     lockedBox.style.display = parisHasIphone ? 'none' : 'flex';
-    appsBox.style.display = parisHasIphone ? 'flex' : 'none';
+    appsBox.style.display = (parisHasIphone && !c3._phoneShowingBack) ? 'flex' : 'none';
   }
   const curX = c3.onFoot ? c3.wx : c3.px;
   const curZ = c3.onFoot ? c3.wz : c3.pz;
