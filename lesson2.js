@@ -2864,6 +2864,9 @@ function applyFH6SkyTheme() {
 }
 
 function resetReal3DCar() {
+  c3.onFoot = false;
+  if (c3.walkerGrp) c3.walkerGrp.visible = false;
+  if (c3.playerCar) c3.playerCar.visible = true;
   c3.px = 0; c3.pz = 110; c3.heading = 0; c3.kmh = 0; c3.steerAng = 0; c3.driftSlip = 0; c3.camX = 0; c3.camY = 3.05; c3.camZ = 117.2; c3.pitchAng = 0;
   c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.onFoot = false; if (c3.walkerGrp) c3.walkerGrp.visible = false; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
 }
@@ -4935,7 +4938,7 @@ const SIM_COUNTRIES = [
   { code: 'AU', flightNo: 'QF 108', flag: '🇦🇺', name: 'Australia',    city: 'Sydney',      label: '🇦🇺 Australia (+61 / 04)',     carrier: 'TELSTRA 5G',  skyBg: '#0ea5e9', fogCol: '#bae6fd', sunCol: '#fffbeb', gen: () => { const d = (n) => Array.from({length: n}, () => Math.floor(Math.random()*10)).join(''); return '+61 4' + d(2) + ' ' + d(3) + ' ' + d(3) + ' (04' + d(8) + ')'; } }
 ];
 let currentCountry = localStorage.getItem('parisCurrentCountry_v1') || 'FR';
-let carParkedCountry = localStorage.getItem('parisCarParkedCountry_v1') || 'FR';
+let carParkedCountry = currentCountry;
 let parisHasIphone = true;
 let parisOwnedSims = {};
 try {
