@@ -4231,15 +4231,28 @@ function stepAndRenderReal3DCar() {
         c3.wx = pwx; c3.wz = pwz; break;
       }
     }
-    // Solid rotated collision box around the parked supercar so your avatar cannot walk inside it!
+    // Solid rotated collision box around the parked supercar (only when car is visible in this country!)
+    // If avatar ever ends up inside the car body, automatically push them cleanly outside the nearest door!
+    const carIsHere = !!(c3.playerCar && c3.playerCar.visible);
     const cSin = Math.sin(c3.heading), cCos = Math.cos(c3.heading);
     const relX = c3.wx - c3.px, relZ = c3.wz - c3.pz;
     const locX = relX * cCos - relZ * cSin;
     const locZ = relX * cSin + relZ * cCos;
-    const insideCarFootprint = Math.abs(locX) < 1.48 && Math.abs(locZ) < 2.68;
+    const insideCarFootprint = carIsHere && Math.abs(locX) < 1.48 && Math.abs(locZ) < 2.68;
     if (insideCarFootprint && c3.wy < 1.15) {
-      c3.wx = pwx;
-      c3.wz = pwz;
+      const pRelX = pwx - c3.px, pRelZ = pwz - c3.pz;
+      const pLocX = pRelX * cCos - pRelZ * cSin;
+      const pLocZ = pRelX * cSin + pRelZ * cCos;
+      const wasAlreadyInside = Math.abs(pLocX) < 1.48 && Math.abs(pLocZ) < 2.68;
+      if (wasAlreadyInside) {
+        // Push smoothly out to the nearest side of the car so you can NEVER be stuck inside!
+        const pushSide = locX >= 0 ? 1.85 : -1.85;
+        c3.wx = c3.px + pushSide * cCos + locZ * cSin;
+        c3.wz = c3.pz - pushSide * cSin + locZ * cCos;
+      } else {
+        c3.wx = pwx;
+        c3.wz = pwz;
+      }
     }
     const groundY = (insideCarFootprint && c3.wy >= 1.15) ? 1.28 : 0;
     const onG = c3.wy <= groundY + 0.02;
