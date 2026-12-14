@@ -7844,7 +7844,7 @@ function build3DInternationalAirport() {
 }
 
 function isCarAvailableInCurrentCountry() {
-  return (currentCountry === carParkedCountry) || (c3.rentedCarCountry === currentCountry);
+  return true;
 }
 
 function updateCarPresenceForCountry() {
@@ -8405,10 +8405,12 @@ function stepAirportAndFlight() {
       // Place your walking avatar outside the new country's Airport facing the Welcome Arch!
       // Your personal car stays parked in whichever country you left it in (carParkedCountry)!
       c3.wx = -114; c3.wz = -78; c3.wy = 0; c3.wyaw = Math.PI;
-      c3.onFoot = true;
-      if (currentCountry === carParkedCountry) {
-        c3.px = -114; c3.pz = -74; c3.heading = Math.PI;
-      }
+      // Your car is ALWAYS waiting for you at the airport in every country, and you land sitting inside it!
+      c3.rentedCarCountry = currentCountry;
+      carParkedCountry = currentCountry;
+      c3.px = -114; c3.pz = -74; c3.heading = Math.PI; c3.kmh = 0; c3.steerAng = 0;
+      c3.onFoot = false;
+      if (c3.walkerGrp) c3.walkerGrp.visible = false;
       applyCurrentCountryAtmosphere();
       const ban = document.getElementById('parisFlightBanner');
       if (ban) ban.style.display = 'none';
