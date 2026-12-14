@@ -4515,7 +4515,26 @@ function stepAndRenderReal3DCar() {
         if (c3.walkerParts.lLeg) c3.walkerParts.lLeg.rotation.x = sw;
         if (c3.walkerParts.rLeg) c3.walkerParts.rLeg.rotation.x = -sw;
         if (c3.walkerParts.lArm) c3.walkerParts.lArm.rotation.x = -sw * 0.8;
-        if (c3.walkerParts.rArm) c3.walkerParts.rArm.rotation.x = sw * 0.8;
+        const holdingPhone = (typeof isUsingParisPhone === 'function') && isUsingParisPhone();
+        if (c3.walkerParts.rArm) {
+          if (!c3.walkerParts._heldPhone && typeof buildHeld3DIphoneMesh === 'function') {
+            const hp = buildHeld3DIphoneMesh();
+            hp.position.set(0.0, -0.82, -0.14);
+            hp.rotation.set(-1.05, 0, 0);
+            hp.visible = false;
+            c3.walkerParts.rArm.add(hp);
+            c3.walkerParts._heldPhone = hp;
+          }
+          if (c3.walkerParts._heldPhone) c3.walkerParts._heldPhone.visible = holdingPhone;
+          if (holdingPhone) {
+            const targetX = c3.iphoneCameraOpen ? 1.56 : 1.32;
+            c3.walkerParts.rArm.rotation.x += (targetX - c3.walkerParts.rArm.rotation.x) * 0.25;
+            c3.walkerParts.rArm.rotation.z += (0.24 - (c3.walkerParts.rArm.rotation.z || 0)) * 0.25;
+          } else {
+            c3.walkerParts.rArm.rotation.x = sw * 0.8;
+            c3.walkerParts.rArm.rotation.z = 0;
+          }
+        }
       }
     }
     if (c3.sunLight) {
@@ -4948,6 +4967,18 @@ function stepAndRenderReal3DCar() {
   if (c3.brakeLightMat) c3.brakeLightMat.color.set((brake && c3.kmh > 0) || handbrake ? '#ff2a2a' : '#991b1b');
   if (c3.engineOn !== false) {
     if (c3.steeringWheel) c3.steeringWheel.rotation.z = c3.steerAng * 1.05;
+    if (c3.playerCar && typeof isUsingParisPhone === 'function') {
+      const drvPhoneOn = !c3.onFoot && isUsingParisPhone();
+      if (drvPhoneOn && !c3.playerCar._driverHeldPhone && typeof buildHeld3DIphoneMesh === 'function') {
+        const dp = buildHeld3DIphoneMesh();
+        dp.scale.set(0.55, 0.55, 0.55);
+        dp.position.set(-0.15, 0.90, -0.34);
+        dp.rotation.set(-0.22, -0.18, 0);
+        c3.playerCar.add(dp);
+        c3.playerCar._driverHeldPhone = dp;
+      }
+      if (c3.playerCar._driverHeldPhone) c3.playerCar._driverHeldPhone.visible = drvPhoneOn;
+    }
     c3.wheels.forEach((w, idx) => {
       w.rotation.order = 'YXZ';
       w.rotation.x -= worldStep * 1.4;
@@ -6018,6 +6049,41 @@ function refreshParisPhoneUI() {
     const cnt = getIphonePhotosList().length;
     cSub.textContent = cnt > 0 ? ('Take Photos • ' + cnt + ' Saved in Gallery') : 'Take 3D Photos & View Gallery';
   }
+}
+
+function isUsingParisPhone() {
+  if (c3.phoneOpen || c3.iphoneCameraOpen) return true;
+  const simsM = document.getElementById('parisMySimsModal');
+  if (simsM && simsM.style.display === 'flex') return true;
+  return false;
+}
+
+function buildHeld3DIphoneMesh() {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.72, roughness: 0.25 });
+  const scrMat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#020617', metalness: 0.9, roughness: 0.1 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.92, roughness: 0.12 });
+  // Titanium iPhone 16 Pro Chassis
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, 0.045), bodyMat);
+  g.add(body);
+  // Bright Glowing Front Screen (+Z facing the player's eyes) + Dynamic Island
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.44), scrMat);
+  scr.position.z = 0.024; g.add(scr);
+  const isl = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.018, 0.008), darkMat);
+  isl.position.set(0, 0.18, 0.026); g.add(isl);
+  // Iconic Apple Triple-Lens Camera Plateau on the Back (-Z)
+  const bump = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.115, 0.014), new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.6, roughness: 0.25 }));
+  bump.position.set(0.045, 0.155, -0.026); g.add(bump);
+  [[0.072, 0.184], [0.072, 0.126], [0.018, 0.155]].forEach(([lx, ly]) => {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.014, 12), ringMat);
+    r.rotation.x = Math.PI / 2; r.position.set(lx, ly, -0.034); g.add(r);
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.016, 12), darkMat);
+    l.rotation.x = Math.PI / 2; l.position.set(lx, ly, -0.035); g.add(l);
+  });
+  const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.012, 10), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+  fl.rotation.x = Math.PI / 2; fl.position.set(0.018, 0.192, -0.033); g.add(fl);
+  return g;
 }
 
 function toggleParisPhone(forceState) {
