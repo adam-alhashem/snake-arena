@@ -61,9 +61,23 @@ function isParisCarOwned(car) {
 function buyOrSelectParisCar(idx) {
   const car = FH6_CARS[idx];
   if (!car) return { ok: false, msg: '' };
+  const deliverFromStoreIfInside = () => {
+    const insideStore = c3.carStorePos && c3.onFoot && Math.hypot(c3.wx - c3.carStorePos.x, c3.wz - c3.carStorePos.z) < 13.5;
+    const insideAnyBldg = c3.onFoot && Array.isArray(c3.walkInBuildings) && c3.walkInBuildings.some(b =>
+      c3.wx > b.minX - 0.5 && c3.wx < b.maxX + 0.5 && c3.wz > b.minZ - 0.5 && c3.wz < b.maxZ + 0.5
+    );
+    if (insideStore) {
+      c3.px = -22; c3.pz = 109.5; c3.heading = -Math.PI / 2;
+      c3.wx = -22; c3.wz = 109.5;
+    } else if (insideAnyBldg) {
+      c3.px = 0; c3.pz = 104; c3.heading = 0;
+      c3.wx = 0; c3.wz = 104;
+    }
+  };
   if (isParisCarOwned(car)) {
     c3.carIdx = idx;
     rebuildPlayerFH6Car();
+    deliverFromStoreIfInside();
     if (c3.playerCar) c3.playerCar.visible = true;
     c3.onFoot = false;
     if (c3.walkerGrp) c3.walkerGrp.visible = false;
@@ -88,6 +102,7 @@ function buyOrSelectParisCar(idx) {
   if (hadNone) {
     c3.px = c3.wx; c3.pz = c3.wz; c3.heading = c3.wyaw || 0;
   }
+  deliverFromStoreIfInside();
   if (c3.playerCar) c3.playerCar.visible = true;
   c3.onFoot = false;
   if (c3.walkerGrp) c3.walkerGrp.visible = false;
@@ -96,7 +111,7 @@ function buyOrSelectParisCar(idx) {
   if (typeof updateMiniGameHUD === 'function') updateMiniGameHUD();
   if (typeof playSFX === 'function') playSFX('powerup');
   if (typeof addFH6Skill === 'function') addFH6Skill('🎉 BOUGHT ' + car.name.toUpperCase() + '!', 150);
-  return { ok: true, msg: '🎉 Bought ' + car.name + ' for $' + price + '! Hop in & drive!' };
+  return { ok: true, msg: '🎉 Bought ' + car.name + ' for $' + price + '! Delivered outside on the boulevard!' };
 }
 const FH6_SKIES = [
   { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
@@ -3764,6 +3779,102 @@ function initReal3DCar() {
   c3.scene.add(vipGrp);
   c3.colliders.push({ minX: 22 - 5.6, maxX: 22 + 5.6, minZ: -94 - 3.4, maxZ: -94 + 4.5 });
 
+  // =========================================================================
+  // 🚗 3D WALK-IN PARIS CAR STORE (LUXURY DEALERSHIP SHOWROOM at x=-22, z=119!)
+  // Right across South Boulevard from the iPhone Store & spawn point!
+  // =========================================================================
+  const csX = -22, csZ = 119;
+  const carStoreGrp = new THREE.Group();
+  const csWallMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.35, metalness: 0.35 });
+  const csRoofMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.5 });
+  const csAccentMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.3, metalness: 0.4 });
+  const csGoldMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.25, metalness: 0.78 });
+  // Polished Showroom Floor
+  const csFlr = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.12, 11.6), new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.22, metalness: 0.18 }));
+  csFlr.position.set(0, 0.06, 0); carStoreGrp.add(csFlr);
+  // Bright Showroom Spotlights
+  const csLight1 = new THREE.PointLight('#ffffff', 2.4, 24); csLight1.position.set(-4.0, 5.2, 0); carStoreGrp.add(csLight1);
+  const csLight2 = new THREE.PointLight('#fef3c7', 2.4, 24); csLight2.position.set(4.0, 5.2, 0); carStoreGrp.add(csLight2);
+  // Back (+Z), Left (-X), Right (+X) walls & Roof with red dealership trim
+  const csBack = new THREE.Mesh(new THREE.BoxGeometry(15.0, 6.2, 0.45), csWallMat); csBack.position.set(0, 3.1, 5.6); csBack.castShadow = true; carStoreGrp.add(csBack);
+  const csLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.2, 11.6), csWallMat); csLeft.position.set(-7.3, 3.1, 0); csLeft.castShadow = true; carStoreGrp.add(csLeft);
+  const csRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.2, 11.6), csWallMat); csRight.position.set(7.3, 3.1, 0); csRight.castShadow = true; carStoreGrp.add(csRight);
+  const csRoof = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.55, 12.2), csRoofMat); csRoof.position.set(0, 6.35, 0); carStoreGrp.add(csRoof);
+  const csTrim = new THREE.Mesh(new THREE.BoxGeometry(15.8, 0.35, 12.4), csAccentMat); csTrim.position.set(0, 6.1, 0); carStoreGrp.add(csTrim);
+  // Panoramic Glass Front Wall facing NORTH (-Z, directly toward South Boulevard!) with wide 3.0m Doorway (-1.5..+1.5)
+  const csGlassL = new THREE.Mesh(new THREE.BoxGeometry(5.8, 4.4, 0.22), sGlassMat); csGlassL.position.set(-4.4, 2.3, -5.6); carStoreGrp.add(csGlassL);
+  const csGlassR = new THREE.Mesh(new THREE.BoxGeometry(5.8, 4.4, 0.22), sGlassMat); csGlassR.position.set(4.4, 2.3, -5.6); carStoreGrp.add(csGlassR);
+  const csFrontTop = new THREE.Mesh(new THREE.BoxGeometry(15.0, 1.7, 0.45), csWallMat); csFrontTop.position.set(0, 5.35, -5.6); carStoreGrp.add(csFrontTop);
+  const csPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.6, 0.45), csWallMat); csPillarL.position.set(-1.55, 2.3, -5.6); carStoreGrp.add(csPillarL);
+  const csPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.6, 0.45), csWallMat); csPillarR.position.set(1.55, 2.3, -5.6); carStoreGrp.add(csPillarR);
+  // Swinging Hinged Glass Entrance Door facing North (z = -5.6)
+  const csDoorPivot = new THREE.Group();
+  csDoorPivot.position.set(-1.4, 0, -5.6);
+  const csDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.14), new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.35, metalness: 0.4 }));
+  csDoorFrame.position.set(1.4, 1.7, 0); csDoorPivot.add(csDoorFrame);
+  const csDoorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 0.18), sGlassMat);
+  csDoorGlass.position.set(1.4, 1.9, 0); csDoorPivot.add(csDoorGlass);
+  const csHandle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, 0.26), csGoldMat);
+  csHandle.position.set(2.5, 1.5, 0); csDoorPivot.add(csHandle);
+  carStoreGrp.add(csDoorPivot);
+  // Glowing Rooftop Signboard facing North toward the Boulevard!
+  const csSign = new THREE.Mesh(new THREE.BoxGeometry(11.2, 2.2, 0.28), makeBuildingSign('PARIS CAR STORE', 'BUY SUPER & SPORTS CARS!', '#ef4444', '#facc15'));
+  csSign.position.set(0, 7.6, -5.5); csSign.rotation.y = Math.PI; carStoreGrp.add(csSign);
+  // 2 Illuminated Circular Showroom Turntables with REAL 3D Spinning Supercars inside!
+  c3.carStoreDisplays = [];
+  [
+    { x: -4.2, z: -0.6, col: '#ef4444', stripe: '#ffffff', style: 1 },
+    { x:  4.2, z: -0.6, col: '#f59e0b', stripe: '#0f172a', style: 4 }
+  ].forEach(dc => {
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.55, 0.24, 28), new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.3, metalness: 0.6 }));
+    plat.position.set(dc.x, 0.18, dc.z); carStoreGrp.add(plat);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.35, 2.6, 28), new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(dc.x, 0.31, dc.z); carStoreGrp.add(ring);
+    if (typeof build3DSupercarMesh === 'function') {
+      const builtDisp = build3DSupercarMesh(dc.col, dc.stripe, false, dc.style);
+      builtDisp.grp.scale.set(0.76, 0.76, 0.76);
+      builtDisp.grp.position.set(dc.x, 0.30, dc.z);
+      carStoreGrp.add(builtDisp.grp);
+      c3.carStoreDisplays.push(builtDisp.grp);
+    }
+  });
+  // Dealership Sales Counter & 3D Car Salesperson at the back of the showroom (local z = +3.6)
+  const csDesk = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.08, 1.1), new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.45 }));
+  csDesk.position.set(0, 0.56, 3.6); carStoreGrp.add(csDesk);
+  const csDeskTop = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.1, 1.25), csAccentMat);
+  csDeskTop.position.set(0, 1.12, 3.6); carStoreGrp.add(csDeskTop);
+  const csWallSign = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.35, 0.16), makeBuildingSign('CAR DEALERSHIP', 'STEP ON PAD TO BUY CARS', '#facc15', '#ffffff'));
+  csWallSign.position.set(0, 4.0, 5.25); csWallSign.rotation.y = Math.PI; carStoreGrp.add(csWallSign);
+  // 3D Car Salesperson NPC behind the desk
+  const csNpc = new THREE.Group();
+  const csSuit = new THREE.MeshStandardMaterial({ color: '#1e3a8a', roughness: 0.6 });
+  const csSkin = new THREE.MeshStandardMaterial({ color: '#f1c27d', roughness: 0.7 });
+  const csTorso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.74, 0.30), csSuit); csTorso.position.y = 1.15; csNpc.add(csTorso);
+  const csHead = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), csSkin); csHead.position.y = 1.72; csNpc.add(csHead);
+  const csTie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.04), csAccentMat); csTie.position.set(0, 1.18, -0.17); csNpc.add(csTie);
+  csNpc.position.set(0, 0.1, 4.55); carStoreGrp.add(csNpc);
+  // Glowing Gold Showroom Buy Pad (inside in front of desk) & Entrance Pad (outside front door)
+  const csPad = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.9, 28), new THREE.MeshBasicMaterial({ color: '#facc15', transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
+  csPad.rotation.x = -Math.PI / 2; csPad.position.set(0, 0.15, 1.6); carStoreGrp.add(csPad);
+  c3.carStorePad = csPad;
+  const csOutPad = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.4, 28), new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  csOutPad.rotation.x = -Math.PI / 2; csOutPad.position.set(0, 0.11, -7.4); carStoreGrp.add(csOutPad);
+  carStoreGrp.position.set(csX, 0, csZ);
+  c3.scene.add(carStoreGrp);
+  c3.carStorePos = { x: csX, z: csZ };
+  c3.carStoreEntrancePos = { x: csX, z: csZ - 7.4 };
+  // Solid Perimeter Colliders + Swinging Door Collider + Walk-In Camera Bounds
+  c3.colliders.push({ minX: csX - 7.6, maxX: csX + 7.6, minZ: csZ + 5.3, maxZ: csZ + 5.9 }); // back (+Z)
+  c3.colliders.push({ minX: csX - 7.6, maxX: csX - 7.0, minZ: csZ - 5.9, maxZ: csZ + 5.9 }); // left
+  c3.colliders.push({ minX: csX + 7.0, maxX: csX + 7.6, minZ: csZ - 5.9, maxZ: csZ + 5.9 }); // right
+  c3.colliders.push({ minX: csX - 7.6, maxX: csX - 1.5, minZ: csZ - 5.9, maxZ: csZ - 5.3 }); // front-left
+  c3.colliders.push({ minX: csX + 1.5, maxX: csX + 7.6, minZ: csZ - 5.9, maxZ: csZ - 5.3 }); // front-right
+  c3.colliders.push({ minX: csX - 2.6, maxX: csX + 2.6, minZ: csZ + 3.0, maxZ: csZ + 4.3 }); // sales counter
+  const csDoorCol = { minX: csX - 1.5, maxX: csX + 1.5, minZ: csZ - 5.9, maxZ: csZ - 5.3, isDoor: true, isOpen: false };
+  c3.colliders.push(csDoorCol);
+  c3.jobDoors.push({ label: 'Paris Car Store Door', x: csX, z: csZ - 5.6, pivot: csDoorPivot, collider: csDoorCol, isOpen: false, angle: 0 });
+  c3.walkInBuildings.push({ minX: csX - 7.4, maxX: csX + 7.4, minZ: csZ - 5.6, maxZ: csZ + 5.6, hideList: [] });
+
   // Dynamic 3D Paris Rain Particle System (active in Paris Rain weather)
   c3.rainGroup = new THREE.Group();
   const rainMat = new THREE.MeshBasicMaterial({ color: '#cbd5e1', transparent: true, opacity: 0.42 });
@@ -4086,6 +4197,10 @@ function drawFH6Minimap() {
     mctx.fillStyle = '#38bdf8';
     mctx.fillRect(cx + c3.iphoneStorePos.x * sc - 3.5, cy + c3.iphoneStorePos.z * sc - 3.5, 7, 7);
   }
+  if (c3.carStorePos) {
+    mctx.fillStyle = '#ef4444';
+    mctx.fillRect(cx + c3.carStorePos.x * sc - 4, cy + c3.carStorePos.z * sc - 4, 8, 8);
+  }
   if (c3.jobTarget) {
     mctx.fillStyle = '#fbbf24';
     mctx.beginPath(); mctx.arc(cx + c3.jobTarget.x * sc, cy + c3.jobTarget.z * sc, 4.2, 0, Math.PI * 2); mctx.fill();
@@ -4151,6 +4266,31 @@ function stepAndRenderReal3DCar() {
   }
   if (c3.iphoneStoreDisplay) c3.iphoneStoreDisplay.rotation.y += 0.03;
   if (c3.iphoneStorePad) c3.iphoneStorePad.material.opacity = 0.32 + Math.sin(c3.frame * 0.08) * 0.18;
+  if (Array.isArray(c3.carStoreDisplays)) {
+    c3.carStoreDisplays.forEach((d, idx) => { d.rotation.y += (idx % 2 === 0 ? 0.012 : -0.012); });
+  }
+  if (c3.carStorePad) c3.carStorePad.material.opacity = 0.45 + Math.sin(c3.frame * 0.09) * 0.25;
+  if (c3.frame % 6 === 0 && c3.carStorePos) {
+    let csBtn = document.getElementById('btnParisCarStorePrompt');
+    if (!csBtn) {
+      const host = document.getElementById('car3DHudOverlay') || document.body;
+      csBtn = document.createElement('button');
+      csBtn.id = 'btnParisCarStorePrompt';
+      csBtn.type = 'button';
+      csBtn.style.cssText = 'display:none;pointer-events:auto;position:absolute;bottom:146px;left:50%;transform:translateX(-50%);z-index:47;background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;border:2px solid #fef08a;border-radius:16px;padding:11px 22px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,0.65);text-shadow:0 1px 2px rgba(0,0,0,0.4);';
+      host.appendChild(csBtn);
+    }
+    const cx = c3.onFoot ? c3.wx : c3.px, cz = c3.onFoot ? c3.wz : c3.pz;
+    const dCsIn = Math.hypot(cx - c3.carStorePos.x, cz - c3.carStorePos.z);
+    const dCsOut = c3.carStoreEntrancePos ? Math.hypot(cx - c3.carStoreEntrancePos.x, cz - c3.carStoreEntrancePos.z) : 999;
+    if (dCsIn < 9.5 || dCsOut < 5.5) {
+      csBtn.style.display = 'block';
+      csBtn.textContent = '🚗 Welcome to Paris Car Store! Click to Buy Cars (Cash: $' + carCoins + ')';
+      csBtn.onclick = () => openCarStoreModal();
+    } else {
+      csBtn.style.display = 'none';
+    }
+  }
   if (c3.frame % 6 === 0 && c3.iphoneStorePos) {
     const ipPrompt = document.getElementById('btnParisIphoneStorePrompt');
     if (ipPrompt) {
@@ -6404,6 +6544,7 @@ function drawFullParisMap() {
   drawPin(0, 56, '#78716c', '🏛️', '');
   drawPin(22, 96, '#10b981', '🔧', 'Mechanic');
   drawPin(-22, 96, '#38bdf8', '📱', 'iPhone Store');
+  drawPin(-22, 119, '#ef4444', '🚗', 'Car Store');
   drawPin(-104, -104, '#0ea5e9', '✈️', 'Airport');
 
   // Always show all 3 Paris Job Buildings right on the map (synced 1:1 with PARIS_JOBS_DEF!)
@@ -6565,6 +6706,7 @@ function initParisMapUI() {
       </div>
       <div style="padding:10px 14px;background:#0f172a;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
         <button id="btnPinMech" type="button" style="padding:6px 10px;border-radius:10px;background:#065f46;color:#a7f3d0;border:none;font-size:11px;font-weight:900;cursor:pointer;">🔧 Mechanic</button>
+        <button id="btnPinCarStore" type="button" style="padding:6px 10px;border-radius:10px;background:#b91c1c;color:#fef08a;border:none;font-size:11px;font-weight:900;cursor:pointer;">🚗 Car Store</button>
         <button id="btnPinIphone" type="button" style="padding:6px 10px;border-radius:10px;background:#0369a1;color:#e0f2fe;border:none;font-size:11px;font-weight:900;cursor:pointer;">📱 iPhone</button>
         <button id="btnMapJobCafe" type="button" style="padding:6px 10px;border-radius:10px;background:#b45309;color:#fef3c7;border:none;font-size:11px;font-weight:900;cursor:pointer;">🥐 Café ($60)</button>
         <button id="btnMapJobCourier" type="button" style="padding:6px 10px;border-radius:10px;background:#0284c7;color:#e0f2fe;border:none;font-size:11px;font-weight:900;cursor:pointer;">📦 Courier ($85)</button>
@@ -6579,6 +6721,7 @@ function initParisMapUI() {
 
   document.getElementById('btnMapClose').onclick = () => toggleParisMapModal(false);
   document.getElementById('btnPinMech').onclick = () => setParisGpsPin(22, 99, 'Paris Mechanic');
+  document.getElementById('btnPinCarStore').onclick = () => setParisGpsPin(-22, 111.5, 'Paris Car Store');
   document.getElementById('btnPinIphone').onclick = () => setParisGpsPin(-22, 99, 'iPhone Store');
   document.getElementById('btnMapJobCafe').onclick = () => { toggleParisMapModal(false); startParisJob('cafe'); };
   document.getElementById('btnMapJobCourier').onclick = () => { toggleParisMapModal(false); startParisJob('courier'); };
@@ -8591,6 +8734,73 @@ function stepAirportAndFlight() {
     airBtn.style.display = 'none';
   }
 }
+
+// ============================================================================
+// 🚗 PARIS CAR STORE (LUXURY DEALERSHIP SHOWROOM MODAL)
+// ============================================================================
+function openCarStoreModal(noticeMsg) {
+  let modal = document.getElementById('parisCarStoreModal');
+  if (!modal) {
+    const host = document.getElementById('car3DHudOverlay') || document.body;
+    modal = document.createElement('div');
+    modal.id = 'parisCarStoreModal';
+    modal.style.cssText = 'display:none;pointer-events:auto;position:absolute;inset:0;z-index:74;background:rgba(2,6,23,0.86);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif;';
+    host.appendChild(modal);
+  }
+  const owned = getOwnedCarsList();
+  const cardsHtml = FH6_CARS.map((car, idx) => {
+    const isOwned = owned.includes(car.name);
+    const isActive = isOwned && playerHasAnyCar() && (c3.carIdx === idx);
+    const canBuy = !isOwned && carCoins >= (car.price || 0);
+    const borderCol = isActive ? '#34d399' : (isOwned ? '#38bdf8' : (canBuy ? '#facc15' : 'rgba(255,255,255,0.12)'));
+    const bgCol = isActive ? 'rgba(16,185,129,0.18)' : (isOwned ? 'rgba(56,189,248,0.12)' : (canBuy ? 'rgba(250,204,21,0.12)' : 'rgba(15,23,42,0.85)'));
+    const btnText = isActive ? '✅ Driving' : (isOwned ? '🔑 Drive Out' : (canBuy ? ('💵 Buy — $' + car.price) : ('🔒 $' + car.price)));
+    const btnBg = isActive ? '#10b981' : (isOwned ? '#0284c7' : (canBuy ? '#f59e0b' : '#334155'));
+    const pct = Math.min(100, Math.round((car.maxKmh / 420) * 100));
+    return `
+      <div data-car-idx="${idx}" class="carStoreCard" style="background:${bgCol};border:2px solid ${borderCol};border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:transform 0.12s;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="width:20px;height:20px;border-radius:999px;background:${car.col};border:2px solid rgba(255,255,255,0.65);display:inline-block;flex-shrink:0;"></span>
+          <span style="font-size:10px;font-weight:900;color:#fde68a;">${car.maxKmh} KM/H</span>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${car.name}</div>
+        <div style="width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,0.14);overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ef4444,#facc15);"></div>
+        </div>
+        <div style="margin-top:2px;padding:5px 8px;border-radius:10px;background:${btnBg};color:#fff;font-size:11px;font-weight:900;text-align:center;">${btnText}</div>
+      </div>`;
+  }).join('');
+
+  modal.innerHTML = `
+    <div style="width:100%;max-width:680px;max-height:88vh;background:#0f172a;border:2px solid #ef4444;border-radius:24px;box-shadow:0 24px 64px rgba(0,0,0,0.9);overflow:hidden;color:#fff;display:flex;flex-direction:column;">
+      <div style="padding:14px 18px;background:linear-gradient(90deg,#7f1d1d,#0f172a);border-bottom:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:#fef08a;">🚗 Paris Car Store — Showroom</div>
+          <div style="font-size:11px;color:#e2e8f0;font-weight:700;">Your Cash: <span style="color:#4ade80;font-weight:900;">$${carCoins}</span> • Owned: ${owned.length} / ${FH6_CARS.length} cars • Buy a car to drive it straight off the lot!</div>
+        </div>
+        <button id="btnCloseCarStore" type="button" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;border:none;font-weight:900;cursor:pointer;font-size:15px;">✕</button>
+      </div>
+      ${noticeMsg ? `<div style="padding:8px 16px;background:#1e293b;border-bottom:1px solid rgba(255,255,255,0.1);font-size:12px;font-weight:900;color:#fde047;text-align:center;">${noticeMsg}</div>` : ''}
+      <div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;overflow-y:auto;flex:1;">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+  modal.style.display = 'flex';
+  document.getElementById('btnCloseCarStore').onclick = () => { modal.style.display = 'none'; };
+  modal.querySelectorAll('.carStoreCard').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.getAttribute('data-car-idx'), 10);
+      const res = buyOrSelectParisCar(idx);
+      if (res.ok) {
+        modal.style.display = 'none';
+      } else {
+        openCarStoreModal(res.msg);
+      }
+    });
+  });
+}
+
 
 
 
