@@ -20,7 +20,7 @@ window.addEventListener('error', (ev) => {
 // =========================================================================
 const car3DContainer = document.getElementById('car3DContainer');
 const FH6_CARS = [
-  { name: 'Ferrari F40 GT',   col: '#d90429', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM', price: 0 },
+  { name: 'Ferrari F40 GT',   col: '#ddb5bc', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM', price: 0 },
   { name: 'F40 Competizione', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 367, accel: 2.42, style: 14, gears: 5, plate: 'F40-COMP',  price: 0 },
   { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, gears: 5, plate: 'F1-SF24',   price: 0 },
   { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, gears: 5, plate: 'CYBR-TRK',  price: 0 },
@@ -4080,6 +4080,18 @@ function drawFH6Minimap() {
 function stepAndRenderReal3DCar() {
   if (!c3.inited || !c3.renderer || !c3.scene || !c3.camera) return;
   const rect = car3DContainer.getBoundingClientRect();
+  const gameNowVisible = rect.width > 10 && rect.height > 10;
+  if (gameNowVisible && !c3._gameWasVisible && !c3.flightActive && !c3.inPlaneCabin) {
+    // Every time you go INSIDE the game, you are seated in the driver's seat of your car (never outside it!)
+    c3.onFoot = false;
+    c3.kmh = 0;
+    if (c3.walkerGrp) c3.walkerGrp.visible = false;
+    if (c3.playerCar) c3.playerCar.visible = true;
+    const btnExIn = document.getElementById('btnCar3DExit');
+    if (btnExIn) btnExIn.textContent = 'Exit Car (X)';
+    const hornIn = document.getElementById('btnCar3DHorn'); if (hornIn) hornIn.classList.remove('hidden');
+  }
+  c3._gameWasVisible = gameNowVisible;
   if (rect.width > 10 && rect.height > 10) {
     const w = Math.round(rect.width), h = Math.round(rect.height);
     if (c3.renderer.domElement.width !== w || c3.renderer.domElement.height !== h) {
