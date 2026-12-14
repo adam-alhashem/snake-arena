@@ -20,42 +20,42 @@ window.addEventListener('error', (ev) => {
 // =========================================================================
 const car3DContainer = document.getElementById('car3DContainer');
 const FH6_CARS = [
-  { name: 'Ferrari F40 GT',   col: '#ddb5bc', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM', price: 0 },
-  { name: 'F40 Competizione', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 367, accel: 2.42, style: 14, gears: 5, plate: 'F40-COMP',  price: 0 },
-  { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, gears: 5, plate: 'F1-SF24',   price: 0 },
-  { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, gears: 5, plate: 'CYBR-TRK',  price: 0 },
-  { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, gears: 5, plate: 'AMG-G63-P', price: 0 },
-  { name: 'Jesko Absolut',    col: '#475569', stripe: '#f97316', maxKmh: 500, accel: 2.35, style: 5,  gears: 5, plate: 'KG-500-AB', price: 0 },
-  { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6,  gears: 5, plate: 'LB-V12-RV', price: 0 },
-  { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7,  gears: 5, plate: 'FD-GT-LM',  price: 0 },
-  { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8,  gears: 5, plate: 'PG-V12-R',  price: 0 },
-  { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9,  gears: 5, plate: 'MC-P1-HY',  price: 0 },
-  { name: 'Ferrari 488',      col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82, style: 0,  gears: 5, plate: 'F-488-GT',  price: 0 },
-  { name: 'Nissan GT-R',      col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68, style: 1,  gears: 5, plate: 'GT-R35-75', price: 0 },
-  { name: 'Huracan EVO',      col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.86, style: 2,  gears: 5, plate: 'LB-610-FR', price: 0 },
-  { name: 'Porsche GT3',      col: '#f8fafc', stripe: '#dc2626', maxKmh: 320, accel: 1.74, style: 3,  gears: 5, plate: 'GT3-911-P', price: 0 },
-  { name: 'GR Supra',         col: '#1e293b', stripe: '#f97316', maxKmh: 305, accel: 1.62, style: 4,  gears: 5, plate: 'GR-90-PAR', price: 0 },
-  { name: 'Bugatti Chiron',   col: '#1d4ed8', stripe: '#0f172a', maxKmh: 420, accel: 2.15, style: 2,  gears: 5, plate: 'BG-1500-F', price: 0 },
-  { name: 'McLaren 720S',     col: '#f97316', stripe: '#0f172a', maxKmh: 345, accel: 1.90, style: 0,  gears: 5, plate: 'MC-720-75', price: 0 },
-  { name: 'Aston Martin DBS', col: '#065f46', stripe: '#fde047', maxKmh: 335, accel: 1.78, style: 4,  gears: 5, plate: 'AM-715-FR', price: 0 },
-  { name: 'BMW M4 Comp',      col: '#0f766e', stripe: '#ef4444', maxKmh: 310, accel: 1.66, style: 1,  gears: 5, plate: 'BM-M4-75',  price: 0 },
-  { name: 'AMG GT R',         col: '#16a34a', stripe: '#0f172a', maxKmh: 325, accel: 1.76, style: 3,  gears: 5, plate: 'AM-GTR-75', price: 0 },
-  { name: 'Audi R8 V10',      col: '#64748b', stripe: '#dc2626', maxKmh: 330, accel: 1.80, style: 2,  gears: 5, plate: 'AU-R8-75',  price: 0 },
-  { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4,  gears: 5, plate: 'CV-Z06-75', price: 0 }
+  { name: 'Ferrari F40 GT',   col: '#e50000', stripe: '#0f172a', maxKmh: 324, accel: 2.15, style: 13, gears: 5, plate: 'F40-GT-LM', price: 300 },
+  { name: 'F40 Competizione', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 367, accel: 2.42, style: 14, gears: 5, plate: 'F40-COMP',  price: 550 },
+  { name: 'Ferrari SF-24 F1', col: '#dc2626', stripe: '#facc15', maxKmh: 365, accel: 2.45, style: 12, gears: 5, plate: 'F1-SF24',   price: 650 },
+  { name: 'Tesla Cybertruck', col: '#cbd5e1', stripe: '#0f172a', maxKmh: 215, accel: 1.85, style: 11, gears: 5, plate: 'CYBR-TRK',  price: 180 },
+  { name: 'AMG G63 G-Wagon',  col: '#111827', stripe: '#e2e8f0', maxKmh: 240, accel: 1.55, style: 10, gears: 5, plate: 'AMG-G63-P', price: 220 },
+  { name: 'Jesko Absolut',    col: '#475569', stripe: '#f97316', maxKmh: 500, accel: 2.35, style: 5,  gears: 5, plate: 'KG-500-AB', price: 1000 },
+  { name: 'Lambo Revuelto',   col: '#ea580c', stripe: '#0f172a', maxKmh: 350, accel: 2.08, style: 6,  gears: 5, plate: 'LB-V12-RV', price: 480 },
+  { name: 'Ford GT 2022',     col: '#0369a1', stripe: '#f8fafc', maxKmh: 347, accel: 1.98, style: 7,  gears: 5, plate: 'FD-GT-LM',  price: 380 },
+  { name: 'Pagani Huayra R',  col: '#1e293b', stripe: '#eab308', maxKmh: 350, accel: 2.05, style: 8,  gears: 5, plate: 'PG-V12-R',  price: 520 },
+  { name: 'McLaren P1',       col: '#facc15', stripe: '#0f172a', maxKmh: 349, accel: 2.04, style: 9,  gears: 5, plate: 'MC-P1-HY',  price: 440 },
+  { name: 'Ferrari 488',      col: '#d90429', stripe: '#f8fafc', maxKmh: 335, accel: 1.82, style: 0,  gears: 5, plate: 'F-488-GT',  price: 280 },
+  { name: 'Nissan GT-R',      col: '#0284c7', stripe: '#e0f2fe', maxKmh: 315, accel: 1.68, style: 1,  gears: 5, plate: 'GT-R35-75', price: 140 },
+  { name: 'Huracan EVO',      col: '#eab308', stripe: '#1e293b', maxKmh: 340, accel: 1.86, style: 2,  gears: 5, plate: 'LB-610-FR', price: 320 },
+  { name: 'Porsche GT3',      col: '#f8fafc', stripe: '#dc2626', maxKmh: 320, accel: 1.74, style: 3,  gears: 5, plate: 'GT3-911-P', price: 180 },
+  { name: 'GR Supra',         col: '#1e293b', stripe: '#f97316', maxKmh: 305, accel: 1.62, style: 4,  gears: 5, plate: 'GR-90-PAR', price: 60 },
+  { name: 'Bugatti Chiron',   col: '#1d4ed8', stripe: '#0f172a', maxKmh: 420, accel: 2.15, style: 2,  gears: 5, plate: 'BG-1500-F', price: 800 },
+  { name: 'McLaren 720S',     col: '#f97316', stripe: '#0f172a', maxKmh: 345, accel: 1.90, style: 0,  gears: 5, plate: 'MC-720-75', price: 360 },
+  { name: 'Aston Martin DBS', col: '#065f46', stripe: '#fde047', maxKmh: 335, accel: 1.78, style: 4,  gears: 5, plate: 'AM-715-FR', price: 260 },
+  { name: 'BMW M4 Comp',      col: '#0f766e', stripe: '#ef4444', maxKmh: 310, accel: 1.66, style: 1,  gears: 5, plate: 'BM-M4-75',  price: 100 },
+  { name: 'AMG GT R',         col: '#16a34a', stripe: '#0f172a', maxKmh: 325, accel: 1.76, style: 3,  gears: 5, plate: 'AM-GTR-75', price: 200 },
+  { name: 'Audi R8 V10',      col: '#64748b', stripe: '#dc2626', maxKmh: 330, accel: 1.80, style: 2,  gears: 5, plate: 'AU-R8-75',  price: 220 },
+  { name: 'Corvette Z06',     col: '#b91c1c', stripe: '#f8fafc', maxKmh: 320, accel: 1.75, style: 4,  gears: 5, plate: 'CV-Z06-75', price: 150 }
 ];
 function getOwnedCarsList() {
-  let list = ['Ferrari F40 GT', 'GR Supra'];
+  let list = [];
   try {
-    const raw = JSON.parse(localStorage.getItem('parisOwnedCars_v1') || 'null');
-    if (Array.isArray(raw) && raw.length) list = raw;
+    const raw = JSON.parse(localStorage.getItem('parisOwnedCars_v2') || '[]');
+    if (Array.isArray(raw)) list = raw;
   } catch (e) {}
-  if (!list.includes('Ferrari F40 GT')) list.unshift('Ferrari F40 GT');
-  if (!list.includes('GR Supra')) list.push('GR Supra');
   return list;
+}
+function playerHasAnyCar() {
+  return getOwnedCarsList().length > 0;
 }
 function isParisCarOwned(car) {
   if (!car) return false;
-  if (!car.price || car.price <= 0) return true;
   return getOwnedCarsList().includes(car.name);
 }
 function buyOrSelectParisCar(idx) {
@@ -64,25 +64,39 @@ function buyOrSelectParisCar(idx) {
   if (isParisCarOwned(car)) {
     c3.carIdx = idx;
     rebuildPlayerFH6Car();
+    if (c3.playerCar) c3.playerCar.visible = true;
+    c3.onFoot = false;
+    if (c3.walkerGrp) c3.walkerGrp.visible = false;
+    const btnEx = document.getElementById('btnCar3DExit');
+    if (btnEx) btnEx.textContent = 'Exit Car (X)';
     if (typeof playSFX === 'function') playSFX('eat');
     return { ok: true, msg: '🚗 Now driving ' + car.name + '!' };
   }
   const price = car.price || 0;
   if (carCoins < price) {
     if (typeof playSFX === 'function') playSFX('gameover');
-    return { ok: false, msg: '🔒 Need $' + (price - carCoins) + ' more for ' + car.name + '! Work at Café or Courier!' };
+    return { ok: false, msg: '🔒 Need $' + (price - carCoins) + ' more for ' + car.name + '! Work at Café ($60) or Courier ($85)!' };
   }
+  const hadNone = !playerHasAnyCar();
   carCoins -= price;
   try { localStorage.setItem('snakeHubCarCoins_v1', String(carCoins)); } catch (e) {}
   const owned = getOwnedCarsList();
   if (!owned.includes(car.name)) owned.push(car.name);
-  try { localStorage.setItem('parisOwnedCars_v1', JSON.stringify(owned)); } catch (e) {}
+  try { localStorage.setItem('parisOwnedCars_v2', JSON.stringify(owned)); } catch (e) {}
   c3.carIdx = idx;
   rebuildPlayerFH6Car();
+  if (hadNone) {
+    c3.px = c3.wx; c3.pz = c3.wz; c3.heading = c3.wyaw || 0;
+  }
+  if (c3.playerCar) c3.playerCar.visible = true;
+  c3.onFoot = false;
+  if (c3.walkerGrp) c3.walkerGrp.visible = false;
+  const btnEx = document.getElementById('btnCar3DExit');
+  if (btnEx) btnEx.textContent = 'Exit Car (X)';
   if (typeof updateMiniGameHUD === 'function') updateMiniGameHUD();
   if (typeof playSFX === 'function') playSFX('powerup');
   if (typeof addFH6Skill === 'function') addFH6Skill('🎉 BOUGHT ' + car.name.toUpperCase() + '!', 150);
-  return { ok: true, msg: '🎉 Bought ' + car.name + ' for $' + price + '!' };
+  return { ok: true, msg: '🎉 Bought ' + car.name + ' for $' + price + '! Hop in & drive!' };
 }
 const FH6_SKIES = [
   { label: 'Paris Day',     bg: '#60a5fa', fog: '#dbeafe', sunCol: '#fffbeb', hemiTop: '#ffffff', hemiBot: '#94a3b8', sunInt: 1.40, rain: false },
@@ -2864,11 +2878,13 @@ function applyFH6SkyTheme() {
 }
 
 function resetReal3DCar() {
-  c3.onFoot = false;
-  if (c3.walkerGrp) c3.walkerGrp.visible = false;
-  if (c3.playerCar) c3.playerCar.visible = true;
+  const hasCar = playerHasAnyCar();
+  c3.onFoot = !hasCar;
   c3.px = 0; c3.pz = 110; c3.heading = 0; c3.kmh = 0; c3.steerAng = 0; c3.driftSlip = 0; c3.camX = 0; c3.camY = 3.05; c3.camZ = 117.2; c3.pitchAng = 0;
-  c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.onFoot = false; if (c3.walkerGrp) c3.walkerGrp.visible = false; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
+  c3.wx = 0; c3.wz = 104; c3.wy = 0; c3.wvy = 0; c3.wyaw = 0;
+  c3.rpm = 900; c3.gear = 1; c3.dist = 0; c3.skillScore = 0; c3.skillMult = 1; c3.skillTimer = 0;
+  if (c3.playerCar) c3.playerCar.visible = hasCar;
+  if (c3.walkerGrp) c3.walkerGrp.visible = !hasCar;
 }
 
 function initReal3DCar() {
@@ -3911,6 +3927,12 @@ function initReal3DCar() {
       const bH = document.getElementById('btnCar3DHorn'); if (bH) bH.classList.add('hidden');
       if (typeof playSFX === 'function') playSFX('eat');
     } else {
+      // If you don't own ANY car yet, open the Garage so you can buy your first car!
+      if (!playerHasAnyCar()) {
+        if (typeof addFH6Skill === 'function') addFH6Skill('🚗 NO CAR YET! WORK A JOB & BUY ONE IN GARAGE!', 0);
+        openCarLobby();
+        return;
+      }
       // Check if your car is actually in this country (or rented here)!
       if (typeof isCarAvailableInCurrentCountry === 'function' && !isCarAvailableInCurrentCountry()) {
         const parkedDef = (typeof getSimCountryDef === 'function') ? getSimCountryDef(carParkedCountry) : { flag: '🇫🇷', name: 'France' };
@@ -4082,14 +4104,33 @@ function stepAndRenderReal3DCar() {
   const rect = car3DContainer.getBoundingClientRect();
   const gameNowVisible = rect.width > 10 && rect.height > 10;
   if (gameNowVisible && !c3._gameWasVisible && !c3.flightActive && !c3.inPlaneCabin) {
-    // Every time you go INSIDE the game, you are seated in the driver's seat of your car (never outside it!)
-    c3.onFoot = false;
-    c3.kmh = 0;
-    if (c3.walkerGrp) c3.walkerGrp.visible = false;
-    if (c3.playerCar) c3.playerCar.visible = true;
-    const btnExIn = document.getElementById('btnCar3DExit');
-    if (btnExIn) btnExIn.textContent = 'Exit Car (X)';
-    const hornIn = document.getElementById('btnCar3DHorn'); if (hornIn) hornIn.classList.remove('hidden');
+    const hasCar = playerHasAnyCar();
+    if (!hasCar) {
+      // Start ON FOOT with NO CAR — walk to Café ($60) or Courier ($85) and buy your first car in Garage!
+      c3.onFoot = true;
+      c3.kmh = 0;
+      c3.wx = 0; c3.wz = 104; c3.wy = 0; c3.wyaw = 0;
+      if (c3.playerCar) c3.playerCar.visible = false;
+      if (!c3.walkerGrp && typeof build3DCharacterGroup === 'function') {
+        const builtAv = build3DCharacterGroup(avatarConfig);
+        c3.walkerGrp = builtAv.group;
+        c3.walkerParts = builtAv;
+        c3.walkerGrp.scale.set(0.68, 0.68, 0.68);
+        c3.scene.add(c3.walkerGrp);
+      }
+      if (c3.walkerGrp) { c3.walkerGrp.visible = true; c3.walkerGrp.position.set(c3.wx, 0, c3.wz); }
+      const btnExIn = document.getElementById('btnCar3DExit');
+      if (btnExIn) btnExIn.textContent = '🚗 Buy Car (Garage)';
+      if (typeof addFH6Skill === 'function') addFH6Skill('🚶 NO CAR YET! WORK AT CAFÉ & BUY A CAR IN GARAGE!', 0);
+    } else {
+      c3.onFoot = false;
+      c3.kmh = 0;
+      if (c3.walkerGrp) c3.walkerGrp.visible = false;
+      if (c3.playerCar) c3.playerCar.visible = true;
+      const btnExIn = document.getElementById('btnCar3DExit');
+      if (btnExIn) btnExIn.textContent = 'Exit Car (X)';
+      const hornIn = document.getElementById('btnCar3DHorn'); if (hornIn) hornIn.classList.remove('hidden');
+    }
   }
   c3._gameWasVisible = gameNowVisible;
   if (rect.width > 10 && rect.height > 10) {
